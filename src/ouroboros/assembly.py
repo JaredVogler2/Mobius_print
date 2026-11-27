@@ -55,13 +55,15 @@ PART_BUILDERS: dict[str, Callable] = {
     "pin_shaft": lambda c: PD.pin(c.drive.xpin_d, c.drive.journal_d - 0.3),
 }
 
+EXTRA_BUILDERS: dict[str, Callable] = {}      # rig / coupon parts register here
 _SHAPE_CACHE: dict = {}
 
 
 def part_shape(name: str, cfg: Config = CFG) -> cq.Shape:
     key = (name, id(cfg))
     if key not in _SHAPE_CACHE:
-        _SHAPE_CACHE[key] = PART_BUILDERS[name](cfg)
+        builder = PART_BUILDERS.get(name) or EXTRA_BUILDERS[name]
+        _SHAPE_CACHE[key] = builder(cfg)
     return _SHAPE_CACHE[key]
 
 

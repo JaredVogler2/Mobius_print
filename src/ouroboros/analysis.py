@@ -295,7 +295,7 @@ def vertex_sweep(cfg: Config = CFG, step_deg: float = 1.0, vertex: int = 0) -> d
     ins = A.part_shape("insert", cfg)
     # insert without its journal (journal/knuckle is a bearing pair)
     core = cq.Workplane("XY").circle(0.5 * cfg.insert.flange_d + 0.45).extrude(
-        cfg.insert.thrust_z + 0.01).val()
+        cfg.thrust_z + 0.01).val()
     ins_nj = ins.cut(core)
     vane = A.part_shape("vane", cfg)
     names = ["fin-insertA", "fin-insertB", "fin-vaneA", "fin-vaneB", "hoop-vaneA",

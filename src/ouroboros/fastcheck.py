@@ -25,13 +25,21 @@ from .config import CFG, Config
 
 
 class FastChecker:
-    def __init__(self, cfg: Config = CFG, tol: float = 0.02, ang: float = 0.12):
-        self.cfg, self.tol = cfg, tol
+    def __init__(self, cfg: Config = CFG, tol: float = 0.02, ang: float = 0.12,
+                 builder=None):
+        """``builder(phi, lag=...)`` returns the part instances to check
+        (default: the full assembly)."""
+        self.cfg, self.tol, self.ang = cfg, tol, ang
+        self.builder = builder or (lambda phi, lag=None: A.build(phi, cfg, lag=lag))
         self.models: dict = {}
         self.corners: dict = {}
         self.ntri = 0
-        for name in A.PART_BUILDERS:
-            verts, tris = A.part_shape(name, cfg).tessellate(tol, ang)
+        self._dreq = fcl.DistanceRequest(enable_nearest_points=True)
+        self._creq = fcl.CollisionRequest(num_max_contacts=1, enable_contact=False)
+
+    def _model(self, name: str):
+        if name not in self.models:
+            verts, tris = A.part_shape(name, self.cfg).tessellate(self.tol, self.ang)
             V = np.array([v.toTuple() for v in verts], dtype=float)
             T = np.array(tris, dtype=np.int64)
             m = fcl.BVHModel()
@@ -42,8 +50,7 @@ class FastChecker:
             lo, hi = V.min(axis=0), V.max(axis=0)
             self.corners[name] = np.array(list(itertools.product(*zip(lo, hi))))
             self.ntri += len(T)
-        self._dreq = fcl.DistanceRequest(enable_nearest_points=True)
-        self._creq = fcl.CollisionRequest(num_max_contacts=1, enable_contact=False)
+        return self.models[name]
 
     def _aabb(self, p):
         c = self.corners[p.part] @ p.pose[:3, :3].T + p.pose[:3, 3]
@@ -53,8 +60,8 @@ class FastChecker:
         """One pose.  Returns non-mating pair distances (< margin box gap)
         and the list of intended-contact pairs found interpenetrating."""
         cfg = self.cfg
-        parts = A.build(phi, cfg, lag=lag) if parts is None else parts
-        objs = [fcl.CollisionObject(self.models[p.part],
+        parts = self.builder(phi, lag=lag) if parts is None else parts
+        objs = [fcl.CollisionObject(self._model(p.part),
                                     fcl.Transform(np.ascontiguousarray(p.pose[:3, :3]),
                                                   np.ascontiguousarray(p.pose[:3, 3])))
                 for p in parts]
@@ -91,7 +98,7 @@ class FastChecker:
         inst_min: dict = {}
         type_min: dict = {}
         collisions, mating = [], []
-        parts0 = {p.pid: p.part for p in A.build(0.0, self.cfg)}
+        parts0 = {p.pid: p.part for p in self.builder(0.0)}
         for k, phi in enumerate(phis):
             r = self.check(float(phi), lag=lag, margin=margin)
             for a, b, d in r["pairs"]:

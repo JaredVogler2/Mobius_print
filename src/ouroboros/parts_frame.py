@@ -40,7 +40,7 @@ def _revolved_about(profile, direction) -> cq.Shape:
 
 
 def knuckle_end_z(cfg: Config = CFG) -> float:
-    return cfg.insert.thrust_z - cfg.fits.axial_play
+    return cfg.thrust_z - cfg.fits.axial_play
 
 
 def knuckle_cavity_profile(cfg: Config = CFG):
@@ -48,7 +48,7 @@ def knuckle_cavity_profile(cfg: Config = CFG):
     ins, f = cfg.insert, cfg.fits
     rj, rf = 0.5 * ins.journal_d, 0.5 * ins.flange_d
     c, a = f.rotating, f.axial_play
-    z_cyl = ins.flange_tip_z + ins.flange_cyl
+    z_cyl = cfg.flange_tip_z + ins.flange_cyl
     return [(0.0, -3.0), (rf + c, -3.0), (rf + c, z_cyl + a - c),
             (rj + c, z_cyl + (rf - rj) + a - c), (rj + c, 8.0), (0.0, 8.0)]
 
@@ -84,9 +84,9 @@ def fin_stations(cfg: Config = CFG):
     list of (y, thickness, half_height)."""
     h = cfg.hoop
     y_hoop = cfg.hoop_r_in - cfg.ring.r_vertex + 1.5      # buried in the hoop
-    return [(2.0, h.fin_t_neck, h.fin_neck_half_h),
-            (6.2, h.fin_t_neck, h.fin_neck_half_h),
-            (9.6, h.fin_t_neck, 3.3),
+    return [(2.0, cfg.fin_t_neck, cfg.fin_neck_half_h),
+            (6.2, cfg.fin_t_neck, cfg.fin_neck_half_h),
+            (9.6, cfg.fin_t_neck, 3.3),
             (10.8, h.fin_t_root, h.half_t),
             (y_hoop, h.fin_t_root, h.half_t)]
 

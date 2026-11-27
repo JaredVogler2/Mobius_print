@@ -34,7 +34,7 @@ def sweep_keepout(cfg: Config = CFG) -> cq.Shape:
     ring parts near the pedestal: stations -2..+2, in RING coordinates."""
     k = cfg.layout.keepout
     h = 0.5 * cfg.ring.edge
-    r_vane = math.hypot(cfg.ribbon_half_width, 0.5 * cfg.vane.t_center + cfg.insert.cuff_wall) + k
+    r_vane = cfg.ribbon_tip_radius + k
     r_ins = cfg.insert.r_body + k
     r_ring = G.drive_pair(cfg)[1].r_tip + k
     out = []
@@ -43,7 +43,7 @@ def sweep_keepout(cfg: Config = CFG) -> cq.Shape:
         pt = lambda x: F.apply(m, [x, 0, 0])
         out.append(_cyl_along(pt(-h), pt(h), r_ins))           # gear bodies
         # wings + blade: everything behind the wing start plane
-        x_plus = h - cfg.insert.wing_z0 + k
+        x_plus = h - cfg.wing_z0 + k
         x_minus = -x_plus
         if i == 0:                       # drive insert: spur ring, no wing
             x_plus = h - cfg.insert_back_z + k
@@ -51,7 +51,7 @@ def sweep_keepout(cfg: Config = CFG) -> cq.Shape:
     m0 = F.station_frame(0, cfg)
     z0 = h - cfg.insert_back_z - k
     out.append(_cyl_along(F.apply(m0, [z0, 0, 0]),
-                          F.apply(m0, [h - cfg.insert.land_z, 0, 0]), r_ring))
+                          F.apply(m0, [h - cfg.land_z, 0, 0]), r_ring))
     return out[0].fuse(*out[1:]).clean()
 
 

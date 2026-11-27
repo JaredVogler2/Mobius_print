@@ -69,6 +69,19 @@ def plan(cfg: Config = CFG) -> dict[str, PlanEntry]:
           "Lying on its flat. Print 2 spares."),
         E("pin_shaft", "Shaft cross pin d2.2", np.eye(4), "accent", fine, 4, 100, "none", False, True, 1.0,
           "Lying on its flat. Print 3 spares (small part)."),
+        # ---- stage-02 sector rig (crops of the production parts) ----
+        E("rig_hoop_front", "Rig: hoop front sector", RX180, "any", std, 4, 40, "none", True, True, 0.80,
+          "Front face on the bed, split face up."),
+        E("rig_hoop_rear", "Rig: hoop rear sector", np.eye(4), "any", std, 4, 40, "none", True, True, 0.80,
+          "Rear face on the bed, split face up."),
+        E("rig_base", "Rig: base (pedestal crop)", np.eye(4), "any", std, 3, 15, "none", False, False, 0.33,
+          "As modelled."),
+        E("rig_cover", "Rig: cover (crop)", RX180, "any", std, 3, 20, "none", False, False, 0.60,
+          "Upside down."),
+        E("rig_crank", "Rig: short crankshaft", Y_UP, "any", std, 4, 100, "none", True, False, 1.0,
+          "Lying flat."),
+        E("rig_knob", "Rig: knob", X_UP, "any", std, 3, 30, "none", False, False, 0.80,
+          "Open end on the bed."),
     ]
     return {e.part: e for e in entries}
 
