@@ -10,3 +10,4 @@ output/cache/
 output/frames/
 *.log
 .DS_Store
+output/*.zip

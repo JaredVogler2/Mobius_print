@@ -76,11 +76,20 @@ class BevelGeom:
         return self.z / math.cos(self.gamma)
 
 
-def bevel_geom(cfg: Config = CFG) -> BevelGeom:
-    b = cfg.bevel
-    return BevelGeom(z=b.z, gamma=cfg.gamma, alpha=b.pressure,
-                     a_outer=cfg.cone_dist_outer, a_inner=cfg.cone_dist_inner,
-                     m_outer=b.m_outer, ha=b.ha, hf=b.hf, backlash=b.backlash)
+def ring_geom(cfg: Config = CFG) -> BevelGeom:
+    """Rotor ring gear (crown-like, gamma ~ 78.7 deg)."""
+    g = cfg.gear
+    return BevelGeom(z=g.z_ring, gamma=g.gamma_ring, alpha=g.pressure,
+                     a_outer=g.cone_dist, a_inner=g.cone_dist_inner, m_outer=g.m_outer,
+                     ha=g.ha_ring, hf=g.ha_pinion + g.clearance, backlash=g.backlash)
+
+
+def pinion_geom(cfg: Config = CFG) -> BevelGeom:
+    """Crank pinion (gamma ~ 11.3 deg); shares apex and cone distance."""
+    g = cfg.gear
+    return BevelGeom(z=g.z_pinion, gamma=g.gamma_pinion, alpha=g.pressure,
+                     a_outer=g.cone_dist, a_inner=g.cone_dist_inner, m_outer=g.m_outer,
+                     ha=g.ha_pinion, hf=g.ha_ring + g.clearance, backlash=g.backlash)
 
 
 def sph_inv(theta, gamma_b: float):
@@ -270,21 +279,3 @@ def spur_gear(g: SpurGeom, width: float, n: int = 9) -> cq.Solid:
     """Extruded external spur gear, bottom face on z = 0."""
     face = cq.Face.makeFromWires(spur_outline(g, n))
     return cq.Solid.extrudeLinear(face, V(0, 0, width))
-
-
-@lru_cache(maxsize=None)
-def drive_pair(cfg: Config = CFG) -> tuple[SpurGeom, SpurGeom, float, float]:
-    """(pinion, ring, centre distance, working pressure angle) of the crank
-    stage.  Backlash is taken half from each gear."""
-    d = cfg.drive
-    pin = SpurGeom(z=d.z_pinion, m=d.m, x=d.x_pinion, alpha=d.pressure,
-                   backlash=0.5 * d.backlash)
-    ring = SpurGeom(z=d.z_ring, m=d.m, x=d.x_ring, alpha=d.pressure,
-                    backlash=0.5 * d.backlash)
-    cd, aw = working_center_distance(pin, ring)
-    # keep standard 0.25 m tip clearance at the enlarged centre distance
-    y = cd / d.m - 0.5 * (d.z_pinion + d.z_ring)
-    short = d.m * (d.x_pinion + d.x_ring - y)
-    pin = SpurGeom(**{**pin.__dict__, "tip_short": short})
-    ring = SpurGeom(**{**ring.__dict__, "tip_short": short})
-    return pin, ring, cd, aw

@@ -45,39 +45,52 @@ def mesh_report(path: Path, cad_volume: float, cad_bbox) -> dict:
         z_min=float(m.bounds[0][2]))
 
 
-def export_parts(outdir: Path, cfg: Config = CFG, parts=None, log=print) -> dict:
-    """STEP (design frame) + STL (print orientation) for each unique part."""
+def export_shape(name: str, shape: cq.Shape, pose: np.ndarray, outdir: Path,
+                 cfg: Config = CFG) -> dict:
+    """STEP (design frame) + STL (print pose) + round-trip report."""
     outdir = Path(outdir)
     (outdir / "step").mkdir(parents=True, exist_ok=True)
     (outdir / "stl").mkdir(parents=True, exist_ok=True)
-    counts = A.part_counts(cfg)
+    step = outdir / "step" / f"{name}.step"
+    cq.exporters.export(cq.Workplane("XY").add(shape), str(step))
+    oriented = shape.moved(F.to_location(pose))
+    stl = outdir / "stl" / f"{name}.stl"
+    export_stl(oriented, stl, cfg)
+    bb = oriented.BoundingBox()
+    vol = float(shape.Volume())
+    return dict(part=name, valid_solid=bool(shape.isValid()), solids=len(shape.Solids()),
+                volume_mm3=round(vol, 2),
+                print_bbox_mm=[round(bb.xlen, 3), round(bb.ylen, 3), round(bb.zlen, 3)],
+                orientation_matrix=[[round(float(v), 6) for v in row] for row in pose],
+                step=str(step.relative_to(outdir)), stl=str(stl.relative_to(outdir)),
+                stl_sha256=sha256(stl), step_sha256=sha256(step),
+                mesh=mesh_report(stl, vol, [bb.xlen, bb.ylen, bb.zlen]))
+
+
+def drop_pose(shape: cq.Shape, m: np.ndarray | None = None) -> np.ndarray:
+    """Pose that rests the (optionally re-oriented) shape on Z = 0, centred."""
+    m = np.eye(4) if m is None else m
+    bb = shape.moved(F.to_location(m)).BoundingBox()
+    return F.trans([-0.5 * (bb.xmin + bb.xmax), -0.5 * (bb.ymin + bb.ymax), -bb.zmin]) @ m
+
+
+def export_parts(outdir: Path, cfg: Config = CFG, parts=None, counts=None, log=print) -> dict:
+    """Export unique parts in their print orientation with full metadata."""
+    counts = A.part_counts(cfg) if counts is None else counts
     plan = PP.plan(cfg)
     manifest = {}
     for name in (parts or A.PART_BUILDERS):
         shape = A.part_shape(name, cfg)
-        step = outdir / "step" / f"{name}.step"
-        cq.exporters.export(cq.Workplane("XY").add(shape), str(step))
-        pose = PP.print_pose(name, shape, cfg)
-        oriented = shape.moved(F.to_location(pose))
-        stl = outdir / "stl" / f"{name}.stl"
-        export_stl(oriented, stl, cfg)
-        bb = oriented.BoundingBox()
-        vol = float(shape.Volume())
+        entry = export_shape(name, shape, PP.print_pose(name, shape, cfg), outdir, cfg)
         e = plan[name]
-        manifest[name] = dict(
-            part=name, title=e.title, quantity=counts.get(name, 0),
-            spares=PP.SPARES.get(name, 0), color=e.color, material=cfg.prn.material,
-            valid_solid=bool(shape.isValid()), solids=len(shape.Solids()),
-            volume_mm3=round(vol, 2), mass_est_g=round(PP.mass_g(name, vol, cfg), 2),
-            print_bbox_mm=[round(bb.xlen, 3), round(bb.ylen, 3), round(bb.zlen, 3)],
-            orientation_matrix=[[round(float(v), 6) for v in row] for row in pose],
-            layer_mm=e.layer, walls=e.walls, infill_pct=e.infill, support=e.support,
-            brim=e.brim, precision=e.precision, notes=e.notes,
-            step=str(step.relative_to(outdir)), stl=str(stl.relative_to(outdir)),
-            stl_sha256=sha256(stl), step_sha256=sha256(step),
-            mesh=mesh_report(stl, vol, [bb.xlen, bb.ylen, bb.zlen]))
+        entry.update(title=e.title, quantity=counts.get(name, 0), spares=PP.SPARES.get(name, 0),
+                     color=e.color, material=cfg.prn.material,
+                     mass_est_g=round(PP.mass_g(name, entry["volume_mm3"], cfg), 2),
+                     layer_mm=e.layer, walls=e.walls, infill_pct=e.infill, support=e.support,
+                     brim=e.brim, precision=e.precision, notes=e.notes)
+        manifest[name] = entry
         log(f"  exported {name:14s} qty {counts.get(name, 0):2d}  "
-            f"watertight={manifest[name]['mesh']['watertight']}")
+            f"watertight={entry['mesh']['watertight']}")
     return manifest
 
 
@@ -110,15 +123,9 @@ def plates(manifest: dict, cfg: Config = CFG, with_spares: bool = True) -> list[
     groups: dict = {}
     for name, m in manifest.items():
         qty = m["quantity"] + (m["spares"] if with_spares else 0)
-        colors = [m["color"]]
-        if m["color"] == "blue/purple":
-            colors = ["blue", "purple"]
-            per = [cfg.ring.n // 2 - 1, cfg.ring.n - cfg.ring.n // 2]   # drive vane is blue
-        for ci, col in enumerate(colors):
-            q = per[ci] if len(colors) > 1 else qty
-            big = max(m["print_bbox_mm"][:2]) > 100
-            key = (col, name if big else ("precision" if m["precision"] else "standard"))
-            groups.setdefault(key, []).extend([name] * q)
+        big = max(m["print_bbox_mm"][:2]) > 110
+        key = (m["color"], name if big else ("precision" if m["precision"] else "standard"))
+        groups.setdefault(key, []).extend([name] * qty)
     out = []
     for (col, cls), names in sorted(groups.items()):
         names = sorted(names, key=lambda n: -manifest[n]["print_bbox_mm"][1])

@@ -1,17 +1,15 @@
-"""Central typed configuration for OUROBOROS.
+"""Central typed configuration for OUROBOROS (knot-band rotor).
 
-Units: millimetres and radians internally (``*_deg`` fields are degrees and
-are converted through properties).  Every dimension used by geometry,
-kinematics, tests and documentation is defined here exactly once.
+Units: millimetres and radians internally (``*_deg`` fields are degrees).
+Every dimension used by geometry, kinematics, tests and documentation is
+defined here exactly once.
 
 Coordinate systems (all right handed) -- see ``frames.py``:
-  W   world:   +X viewer's right, +Y away from viewer, +Z up, desk at Z = 0.
-  RG  ring:    origin at ring centre, +x = +X, +y in-plane "up",
-               +z ring axis pointing at the viewer (front normal).
-  ST  station: origin at station centre, X = tangent (vane axis),
-               Y = outward radial, Z = X x Y.
-  GL  gear:    origin at the pitch-cone apex (a polygon vertex), +Z along the
-               shaft from the apex into the gear body.
+  W   world:  +X viewer's right, +Y away from viewer, +Z up, desk at Z = 0.
+  RT  rotor:  origin at the band centre, +z = rotation axis pointing at the
+              viewer and upward, +x = world +X at rotor angle 0.
+  GL  gear:   origin at the common bevel apex, +Z from the apex into the
+              gear body.
 """
 from __future__ import annotations
 
@@ -25,9 +23,9 @@ DEG = math.pi / 180.0
 class Fits:
     """Clearances PER SIDE (mm).  PROVISIONAL until coupon feedback (G2)."""
     rotating: float = 0.20        # journal in bearing bore, radial
-    sliding: float = 0.25         # parts that slide together by hand
-    snug: float = 0.10            # locating fit, hand press (slots, keys)
-    press: float = 0.05           # light interference-free "tap" fit
+    sliding: float = 0.25         # ring rim in the guide shoes
+    snug: float = 0.10            # locating fit, hand press (tenons, keys)
+    press: float = 0.05           # light tap fit
     axial_play: float = 0.15      # per side axial float of a rotating part
     elephant_foot: float = 0.40   # bed-side chamfer on precision faces
     source: str = "ASSUMED baseline (no coupon measurements yet)"
@@ -51,22 +49,131 @@ class PrintProfile:
 
 
 @dataclass(frozen=True)
-class Ring:
-    n: int = 12                   # stations (rigid vanes)
-    r_vertex: float = 64.0        # polygon circumradius (bevel apex circle)
-    tilt_deg: float = 30.0        # ring leans back from vertical by this
+class Band:
+    """The knot: a Mobius band  C(theta) + s*u(theta),  |s| <= half_w,
+    u = cos(alpha) e_r + sin(alpha) e_z,  alpha = theta/2 + alpha0."""
+    r: float = 52.0               # centreline radius R
+    half_w: float = 34.0          # half width a  (a/R = 0.65: "knot" look)
+    t: float = 7.0                # constant thickness
+    corner_r: float = 2.2         # section corner radius
+    alpha0_deg: float = 90.0      # band orientation at theta = 0
+    n_seg: int = 12               # printed segments
+    n_slats: int = 60             # visual slats (must be a multiple of n_seg)
+    groove_w: float = 1.0         # slat seam grooves
+    groove_d: float = 0.8
+    joint_gap: float = 0.30       # hairline between neighbouring segments
 
     @property
-    def eta(self) -> float:       # half the polygon exterior angle
-        return math.pi / self.n
+    def alpha0(self) -> float:
+        return self.alpha0_deg * DEG
 
     @property
-    def edge(self) -> float:      # vertex to vertex along a vane axis
-        return 2.0 * self.r_vertex * math.sin(self.eta)
+    def tip_radius(self) -> float:
+        """Largest distance of a band point from the centreline."""
+        return math.hypot(self.half_w, 0.5 * self.t)
+
+
+@dataclass(frozen=True)
+class Strut:
+    """Web + tusk tenon that fixes every band segment to the track ring."""
+    plate_t: float = 3.0          # web thickness (first layers of the print)
+    web_span: float = 24.0        # length of slat the web grows out of
+    shoulder_w: float = 15.0      # shoulder bearing on the ring front face
+    tenon_w: float = 7.0          # radial width of the tenon
+    tenon_r: float = 48.2         # tenon centre radius on the ring
+    tenon_out: float = 5.4        # projection behind the ring rear land
+    key_h: float = 3.0            # tusk key height (radial)
+    key_w0: float = 2.6           # tusk key width, thin end
+    key_w1: float = 3.4           # ... thick end (wedge)
+    key_len: float = 11.0
+
+
+@dataclass(frozen=True)
+class Gear:
+    """Bevel stage: pinion on the crank shaft, ring gear on the rotor."""
+    z_ring: int = 80
+    z_pinion: int = 16
+    m_outer: float = 1.5          # module at the outer pitch radius
+    face: float = 6.0             # face width measured on the ring pitch radius
+    pressure_deg: float = 20.0
+    ha_ring: float = 0.90         # addendum coefficients (stub ring: no
+    ha_pinion: float = 1.00       # involute interference at z_pinion = 16)
+    clearance: float = 0.25       # tip clearance coefficient
+    backlash: float = 0.20        # circular backlash at the outer pitch circle
 
     @property
-    def r_station(self) -> float:  # apothem: station-centre radius
-        return self.r_vertex * math.cos(self.eta)
+    def pressure(self) -> float:
+        return self.pressure_deg * DEG
+
+    @property
+    def ratio(self) -> float:     # crank turns per rotor turn
+        return self.z_ring / self.z_pinion
+
+    @property
+    def r_ring(self) -> float:
+        return 0.5 * self.m_outer * self.z_ring
+
+    @property
+    def r_pinion(self) -> float:
+        return 0.5 * self.m_outer * self.z_pinion
+
+    @property
+    def gamma_ring(self) -> float:
+        return math.atan2(self.z_ring, self.z_pinion)
+
+    @property
+    def gamma_pinion(self) -> float:
+        return math.atan2(self.z_pinion, self.z_ring)
+
+    @property
+    def cone_dist(self) -> float:
+        return self.r_ring / math.sin(self.gamma_ring)
+
+    @property
+    def cone_dist_inner(self) -> float:
+        return (self.r_ring - self.face) / math.sin(self.gamma_ring)
+
+
+@dataclass(frozen=True)
+class Track:
+    """Hidden rear ring: bevel ring gear + V rim running in three shoes."""
+    gap_to_band: float = 4.0      # ring front face to the band sweep
+    thickness: float = 8.0        # land to front face
+    r_in: float = 43.0
+    r_out: float = 61.0           # rim base radius
+    rim_h: float = 2.2            # V rim height
+    rim_w: float = 5.0            # V rim base width
+    shoe_angles_deg: tuple = (-50.0, 0.0, 50.0)   # from the bottom
+    shoe_arc_deg: float = 14.0
+    shoe_wall: float = 3.2
+
+
+@dataclass(frozen=True)
+class Crank:
+    shaft_af: float = 6.0         # hex shaft across flats
+    journal_d: float = 10.0       # sleeve journal diameter
+    tower_x0: float = 65.0        # bearing tower, inner face
+    tower_t: float = 11.0
+    flange_d: float = 15.0
+    flange_t: float = 1.4
+    arm_gap: float = 1.2          # tower sleeve to crank arm
+    arm_t: float = 5.0
+    crank_r: float = 18.0
+    knob_d: float = 10.0
+    knob_len: float = 15.0
+    xpin_d: float = 2.2           # cross pin pinion <-> shaft
+    cap_pin_d: float = 3.0
+
+
+@dataclass(frozen=True)
+class Layout:
+    """World placement.  Desk is Z = 0."""
+    tilt_deg: float = 45.0        # rotor plane leans back from vertical
+    plinth_d: float = 172.0
+    plinth_h: float = 12.0
+    plinth_y: float = 8.0         # plinth centre (world Y)
+    ground_clear: float = 13.0    # lowest band sweep above the plinth top
+    leg_w: float = 9.0
 
     @property
     def tilt(self) -> float:
@@ -74,345 +181,80 @@ class Ring:
 
 
 @dataclass(frozen=True)
-class Vane:
-    """Helically twisted plank of constant rounded-rectangular section."""
-    width: float = 40.0           # across the ribbon (s direction)
-    thickness: float = 9.0        # constant over the whole width
-    corner_r: float = 2.4         # section corner radius
-    end_gap: float = 0.30         # axial float between vane end and pocket floor
-    tenon_inset: float = 1.6      # tenon = section inset by this (45 deg shoulder)
-    notch_w: float = 7.0          # centred key notch in each end face
-    notch_d: float = 2.0
-    groove_w: float = 1.2         # slat grooves across the plank
-    groove_d: float = 0.7
-    n_slats: int = 3              # visual slats between the two cuffs
-
-
-@dataclass(frozen=True)
-class Bevel:
-    """Crown-type straight bevel pair coupling adjacent vane shafts 1:1."""
-    z: int = 12                   # teeth (must be even for Mobius closure)
-    m_outer: float = 1.5          # module at the outer pitch radius
-    pressure_deg: float = 20.0
-    r_pitch_inner: float = 6.3    # inner end of the face (pitch radius)
-    ha: float = 1.0               # addendum coefficient (x module)
-    hf: float = 1.25              # dedendum coefficient
-    backlash: float = 0.16        # circular backlash at outer pitch circle
-    tip_relief: float = 0.0
-
-    @property
-    def r_pitch(self) -> float:
-        return 0.5 * self.z * self.m_outer
-
-    @property
-    def pressure(self) -> float:
-        return self.pressure_deg * DEG
-
-
-@dataclass(frozen=True)
-class Insert:
-    """Gear insert: crown bevel teeth + captured journal + cuff with the
-    vane pocket.  Axial stations (distances from the bevel apex) are derived
-    from the ring geometry in ``Config`` (they depend on the polygon angle).
-    """
-    r_body: float = 10.5
-    slot_depth: float = 3.5       # pocket depth = tenon engagement + end gap
-    cuff_len: float = 2.9         # axial thickness of the flush slat cuff
-    journal_d: float = 4.4        # journal neck diameter
-    flange_d: float = 6.0         # captured thrust flange diameter
-    flange_cyl: float = 0.5       # cylindrical land of the flange
-    neck_len: float = 1.6         # journal neck running length
-    flange_gap: float = 0.9       # min gap between the two flanges in a knuckle
-    recess_r: float = 5.1         # clearance pocket around the knuckle
-    seam_gap: float = 1.1         # closest approach of neighbouring cuffs
-    rib_h: float = 0.22           # crush rib height in the pocket
-    rib_w: float = 0.6
-    mark_w: float = 0.9           # timing groove width
-    mark_depth: float = 0.6
-    edge_chamfer: float = 0.5
-    back_chamfer: float = 0.8     # bed-side chamfer of the gear body
-
-
-@dataclass(frozen=True)
-class Hoop:
-    """Split outer frame ("crankcase"): two half rings meeting on z_r = 0."""
-    clearance: float = 2.3        # vane corner to hoop inner wall
-    radial_w: float = 6.5
-    half_t: float = 4.0           # thickness of each half (total 2x)
-    fin_gap: float = 0.70         # design gap fin <-> tooth tips (wedge)
-    fin_t_root: float = 3.0       # fin thickness outside the gear radius
-    knuckle_r: float = 4.5        # outer radius of the split bearing block
-    # bow-tie keys locking the two halves (inserted radially from outside);
-    # positions are fractions of a turn, snapped to station angles
-    key_fracs: tuple = (1 / 8, 5 / 16, 1 / 2, 11 / 16, 7 / 8)
-    key_neck: float = 3.0         # key width on the split plane
-    key_wide: float = 5.2         # key width at +/- key_half_h
-    key_half_h: float = 2.6
-    key_depth: float = 5.0        # radial engagement
-    # alignment pegs (front half) / sockets (rear half)
-    peg_fracs: tuple = (1 / 16, 1 / 4, 7 / 16, 9 / 16, 3 / 4, 15 / 16)
-    peg_d: float = 3.0
-    peg_h: float = 1.6
-    # mounting lug at the bottom of the hoop (station 0 direction)
-    lug_w: float = 24.0
-    lug_h: float = 9.0            # radial projection beyond the hoop OD
-    lug_pin_d: float = 5.0
-
-
-@dataclass(frozen=True)
-class Drive:
-    """Crank -> pinion -> spur ring on the drive insert (station 0, + end)."""
-    m: float = 1.25
-    z_pinion: int = 14
-    z_ring: int = 28
-    x_pinion: float = 0.20        # profile shift (z=14: no undercut needed)
-    x_ring: float = 0.0
-    pressure_deg: float = 20.0
-    backlash: float = 0.15        # circular, at pitch
-    face_ring: float = 3.0
-    face_pinion: float = 4.0
-    shaft_af: float = 6.0         # hex shaft across flats
-    journal_d: float = 9.0        # sleeve journal diameter
-    bearing1_gap: float = 0.75    # pinion face to bearing-1 block
-    bearing1_len: float = 7.0
-    sleeve_tail: float = 3.6      # sleeve beyond bearing 1 (cross-pin zone)
-    xpin_d: float = 2.2           # cross pin: sleeve to crankshaft
-    cover_pin_d: float = 3.0
-    flange_d: float = 13.0        # side sleeve flanges
-    flange_t: float = 1.2
-    crank_r: float = 16.0
-    knob_d: float = 10.0
-    knob_len: float = 14.0
-
-    @property
-    def ratio(self) -> float:     # crank turns per vane turn
-        return self.z_ring / self.z_pinion
-
-    @property
-    def pressure(self) -> float:
-        return self.pressure_deg * DEG
-
-
-@dataclass(frozen=True)
-class Layout:
-    """World placement.  Desk is Z = 0; ring centre is above the origin."""
-    axis0_height: float = 50.0    # height of the station-0 (bottom) vane axis
-    crank_dr: float = 0.0         # crank axis offset from station-0 axis,
-                                  # along outward radial (ring coords) ...
-    # ... the remaining offset (behind the ring, -z_r) follows from the
-    # working centre distance of the crank stage.
-    ped_x: float = 156.0          # pedestal footprint
-    ped_y: float = 128.0
-    ped_deck: float = 12.0        # deck height
-    ped_corner_r: float = 44.0
-    ped_y_center: float = 0.0     # footprint centre (world Y)
-    wall_x: float = 66.0          # inner face of the crank-side bearing wall
-    wall_t: float = 7.0
-    crank_arm_x: float = 76.3     # inner face of the crank arm
-    crank_arm_t: float = 5.0
-    saddle_half_x: float = 32.0   # hoop saddle half width
-    saddle_wall: float = 4.0      # cheek thickness each side of the hoop
-    saddle_r_top: float = 82.3    # cheeks start at this ring radius
-    rest_angle_deg: float = 52.0  # rear cradle spans +/- this (ring angle)
-    cradle_half_x: float = 68.0   # ... but never wider than this
-    cradle_rim: float = 6.5       # cradle material kept beyond the hoop OD
-    window_x0: float = 34.0       # inner edge of the A-frame windows
-    keepout: float = 1.6          # min designed gap to any moving sweep
-
-
-@dataclass(frozen=True)
 class Colors:
     """Physical colour groups (separate single-colour prints, no AMS)."""
-    blue: tuple = (0.10, 0.33, 0.85)
-    purple: tuple = (0.48, 0.20, 0.80)
+    blue: tuple = (0.10, 0.30, 0.86)
+    purple: tuple = (0.50, 0.18, 0.80)
     charcoal: tuple = (0.13, 0.14, 0.16)
     gray: tuple = (0.62, 0.64, 0.67)
     accent: tuple = (0.80, 0.66, 0.25)
+    # band colour group per segment index (length n_seg, cycled if shorter)
+    band_groups: tuple = ("blue",) * 6 + ("purple",) * 6
 
 
 @dataclass(frozen=True)
 class Config:
-    ring: Ring = field(default_factory=Ring)
-    vane: Vane = field(default_factory=Vane)
-    bevel: Bevel = field(default_factory=Bevel)
-    insert: Insert = field(default_factory=Insert)
-    hoop: Hoop = field(default_factory=Hoop)
-    drive: Drive = field(default_factory=Drive)
+    band: Band = field(default_factory=Band)
+    strut: Strut = field(default_factory=Strut)
+    gear: Gear = field(default_factory=Gear)
+    track: Track = field(default_factory=Track)
+    crank: Crank = field(default_factory=Crank)
     layout: Layout = field(default_factory=Layout)
     fits: Fits = field(default_factory=Fits)
     prn: PrintProfile = field(default_factory=PrintProfile)
     colors: Colors = field(default_factory=Colors)
     envelope_target: float = 195.0
     envelope_limit: float = 203.2
-    version: str = "0.1.0"
+    version: str = "0.2.0"
 
-    # ---- derived quantities used by several modules -------------------
+    # ---- band ---------------------------------------------------------
     @property
-    def gamma(self) -> float:
-        """Pitch cone half angle of the crown bevels (rad)."""
-        return 0.5 * math.pi - self.ring.eta
-
-    @property
-    def cone_dist_outer(self) -> float:
-        return self.bevel.r_pitch / math.sin(self.gamma)
+    def seg_angle(self) -> float:
+        return 2.0 * math.pi / self.band.n_seg
 
     @property
-    def cone_dist_inner(self) -> float:
-        return self.bevel.r_pitch_inner / math.sin(self.gamma)
-
-    # ---- insert axial stations (distance from the bevel apex) ----------
-    @property
-    def flange_tip_z(self) -> float:
-        """Free face of the journal flange: keeps ``flange_gap`` between the
-        two flanges that meet inside one knuckle."""
-        i, e = self.insert, self.ring.eta
-        return round((0.5 * i.flange_gap + 0.5 * i.flange_d * math.sin(e)) / math.cos(e) + 0.02, 1)
+    def slats_per_seg(self) -> int:
+        return self.band.n_slats // self.band.n_seg
 
     @property
-    def thrust_z(self) -> float:
-        """Thrust shoulder (recess floor)."""
-        i = self.insert
-        return self.flange_tip_z + i.flange_cyl + 0.5 * (i.flange_d - i.journal_d) + i.neck_len
+    def sweep_r_max(self) -> float:
+        """Largest radius reached by the band (from the rotor axis)."""
+        return self.band.r + self.band.tip_radius
+
+    # ---- track ring axial stations (rotor z) ----------------------------
+    @property
+    def ring_front_z(self) -> float:
+        return -(self.band.tip_radius + self.track.gap_to_band)
 
     @property
-    def land_z(self) -> float:
-        """Front land just behind the tooth roots at the outer end."""
-        b = self.bevel
-        a_o = self.cone_dist_outer
-        gamma_f = self.gamma - math.atan(b.hf * b.m_outer / a_o)
-        return round(a_o * math.cos(gamma_f) + 0.2, 2)
+    def ring_land_gl(self) -> float:
+        """Rear land of the ring in gear-local Z: level with the tooth
+        roots at the outer end of the face."""
+        g = self.gear
+        gamma_f = g.gamma_ring - math.atan((g.ha_pinion + g.clearance) * g.m_outer / g.cone_dist)
+        return round(g.cone_dist * math.cos(gamma_f) + 0.15, 2)
 
     @property
-    def slot_floor_z(self) -> float:
-        """Vane pocket floor: >= 1.3 mm web under the journal recess and
-        >= 1.15 mm under the land."""
-        return round(max(self.thrust_z + 1.3, self.land_z + 1.15), 2)
+    def apex_z(self) -> float:
+        """Rotor z of the bevel apex = of the crank axis."""
+        return self.ring_front_z - self.track.thickness - self.ring_land_gl
 
     @property
-    def ribbon_tip_radius(self) -> float:
-        """Largest distance of a cuff/plank point from its own shaft axis."""
-        return math.hypot(0.5 * self.vane.width, 0.5 * self.vane.thickness)
+    def ring_land_z(self) -> float:
+        return self.apex_z + self.ring_land_gl
 
     @property
-    def wing_z0(self) -> float:
-        """Front face of the cuff.  Cone rule: a point at radius rho and
-        axial distance d from the apex stays d*cos(eta) - rho*sin(eta) from
-        the seam bisector plane, so two neighbours keep ``seam_gap``."""
-        e = self.ring.eta
-        cone = (0.5 * self.insert.seam_gap + self.ribbon_tip_radius * math.sin(e)) / math.cos(e)
-        return round(max(cone, self.land_z + 0.9), 2)
+    def rim_z(self) -> float:
+        """Rotor z of the V-rim apex plane."""
+        return self.ring_front_z - 0.5 * self.track.thickness + 0.4
 
+    # ---- world layout ---------------------------------------------------
     @property
-    def insert_back_z(self) -> float:
-        """Insert back face distance from the vertex along the shaft."""
-        return round(max(self.slot_floor_z + self.insert.slot_depth,
-                         self.wing_z0 + self.insert.cuff_len), 2)
-
-    @property
-    def vane_end_z(self) -> float:
-        """Vane end face distance from the vertex (nominal, centred)."""
-        return self.slot_floor_z + self.vane.end_gap
-
-    @property
-    def vane_length(self) -> float:
-        return self.ring.edge - 2.0 * self.vane_end_z
-
-    # ---- fin (frame spoke) sizing from the free wedge between tooth tips --
-    @property
-    def fin_wedge_half(self) -> float:
-        """Free half thickness between a tooth-tip cone and the seam plane at
-        the inner end of the face (the tightest place for the fin)."""
-        b = self.bevel
-        theta_a = math.atan(b.ha * b.m_outer / self.cone_dist_outer)
-        return self.cone_dist_inner * math.sin(2 * self.ring.eta - theta_a)
-
-    @property
-    def fin_t_neck(self) -> float:
-        t = min(2.0, 2.0 * (self.fin_wedge_half - self.hoop.fin_gap))
-        if t < 1.5:
-            raise ValueError(f"fin neck {t:.2f} mm: too many stations for this bevel size")
-        return round(t, 2)
-
-    @property
-    def fin_neck_half_h(self) -> float:
-        return 2.6 if self.fin_t_neck >= 2.0 else 2.2
-
-    @property
-    def twist_rate(self) -> float:
-        """Reference-surface twist per mm of polygon edge (rad/mm): the
-        half twist pi is shared equally by the N edges."""
-        return (math.pi / self.ring.n) / self.ring.edge
-
-    @property
-    def vane_end_twist(self) -> float:
-        """Orientation offset (rad, in alpha) of the vane END sections --
-        and of the insert pockets/wings that hold them -- from the vane
-        mid-section: kappa = twist_rate * L/2."""
-        return self.twist_rate * 0.5 * self.vane_length
-
-    @property
-    def vane_corner_radius(self) -> float:
-        """Largest distance of any moving ribbon point from the ring axis
-        (insert wing tips, which sit closest to the polygon vertices)."""
-        r = self.ring.r_station + self.ribbon_half_width
-        return math.hypot(r, 0.5 * self.ring.edge - self.wing_z0)
-
-    @property
-    def ribbon_half_width(self) -> float:
-        """Half width of the ribbon (cuffs are flush with the planks)."""
-        return 0.5 * self.vane.width
-
-    @property
-    def hoop_r_in(self) -> float:
-        return self.vane_corner_radius + self.hoop.clearance
-
-    @property
-    def hoop_r_out(self) -> float:
-        return self.hoop_r_in + self.hoop.radial_w
-
-    @property
-    def twist_step(self) -> float:
-        """Orientation increment between neighbouring vanes (rad)."""
-        return math.pi / self.ring.n
-
-    @property
-    def insert_tooth_phase(self) -> float:
-        """Azimuth of a tooth centre from the insert pocket (vane-end) plane.
-
-        One insert design is used mirrored on both shaft ends; the pockets
-        are rotated by -/+ kappa (``vane_end_twist``) from the vane
-        mid-plane.  Neighbouring vanes then differ by pi/N iff
-            zeta = pi/(2N) - kappa - pi/(2z)   (mod pi/z)
-        (derivation in docs/ARCHITECTURE.md, verified on the solids)."""
-        pz = math.pi / self.bevel.z
-        z = math.pi / (2 * self.ring.n) - self.vane_end_twist - 0.5 * pz
-        return z % pz
-
-    @property
-    def timing_mark_angle(self) -> float:
-        """Azimuth of the timing reference from the pocket plane:
-        mu = pi/(2N) - kappa; grooves are cut at mu +/- 90 deg."""
-        return math.pi / (2 * self.ring.n) - self.vane_end_twist
-
-    def _snap(self, fracs) -> tuple:
-        n = self.ring.n
-        return tuple(sorted({int(round(f * n)) % n for f in fracs}))
-
-    @property
-    def key_stations(self) -> tuple:
-        return self._snap(self.hoop.key_fracs)
-
-    @property
-    def peg_stations(self) -> tuple:
-        return self._snap(self.hoop.peg_fracs)
-
-    @property
-    def key_angles_deg(self) -> tuple:
-        return tuple(360.0 * i / self.ring.n for i in self.key_stations)
-
-    @property
-    def peg_angles_deg(self) -> tuple:
-        return tuple(360.0 * i / self.ring.n for i in self.peg_stations)
+    def rotor_center_z(self) -> float:
+        """Height of the band centre: lowest swept point sits
+        ``ground_clear`` above the plinth."""
+        lay, b = self.layout, self.band
+        return lay.plinth_h + lay.ground_clear + b.r * math.cos(lay.tilt) + b.tip_radius
 
     def as_dict(self) -> dict:
         return asdict(self)

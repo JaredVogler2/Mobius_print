@@ -1,0 +1,38 @@
+# Owner feedback for gate G2.  Replace every "null" with what you measured or observed.
+# Do not guess: leave null and say so in "notes".
+printer:
+  model: null
+  usable_bed_mm: {x: null, y: null, z: null}
+  nozzle_mm: null
+  slicer: null
+filament:
+  brand: null
+  colours: {blue: null, purple: null, charcoal: null, gray: null, accent: null}
+  nozzle_temp_c: null
+  bed_temp_c: null
+coupons:
+  hole_vertical:
+    smallest_free_turning_label: null     # e.g. 20  (= 0.20 mm per side)
+    smallest_entering_label: null
+  hole_horizontal:
+    smallest_free_turning_label: null
+    smallest_entering_label: null
+  gauge_pin_diameter_mm: null             # nominal 10.00
+  tenon_slot:
+    tightest_hand_fit_label: null
+    tusk_key_locks: null                  # true / false
+    key_seats_how_far_mm: null            # how much of the 11 mm key goes through
+  hex_bore:
+    tightest_hand_fit_label: null
+  hex_stub_across_flats_mm: null          # nominal 6.00
+  rim_in_shoe: null                       # free / drags / jams
+rig:
+  turns_freely_both_ways: null
+  crank_free_play_deg: null
+  handle_force_n: null
+  cycles_each_way_completed: null         # target 50
+  damage_after_cycles: null               # none / describe
+  smallest_visible_gap_mm: null
+  slicer_time_h: null
+  slicer_filament_g: null
+notes: ""

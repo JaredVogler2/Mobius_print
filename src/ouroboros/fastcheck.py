@@ -78,11 +78,11 @@ class FastChecker:
                 if not (p.moving or q.moving):
                     continue
                 cls = AN.classify(p, q, cfg)
+                if cls == "rigid":
+                    continue                      # same rigid group: static_check
                 hit = fcl.collide(objs[i], objs[j], self._creq, fcl.CollisionResult()) > 0
                 if cls is not None:
-                    # the fork joint carries crush ribs: designed interference
-                    crush = cls == "joint" and {p.part, q.part} & {"vane", "vane_drive"}
-                    if hit and not crush:
+                    if hit:
                         out["mating_hits"].append((p.pid, q.pid, cls))
                     continue
                 if hit:
@@ -123,3 +123,50 @@ class FastChecker:
             closest_instances=[dict(pair=k, min_distance=v[0], phi_deg=math.degrees(v[1]))
                                for k, v in sorted(inst_min.items(), key=lambda kv: kv[1][0])[:40]],
             collisions=collisions, mating_hits=mating)
+
+
+def assembly_paths(fc: "FastChecker", cfg: Config = CFG, reach: float = 40.0,
+                   step: float = 0.5) -> dict:
+    """Assembly access, checked on the meshes.
+
+    1. Rotor: with the crank absent, the assembled rotor is lowered in its
+       own plane into the three shoes.
+    2. Crank: with the rotor seated and the rear plug absent, the crank
+       assembly is pushed along the rotor axis into mesh (the only direction
+       in which a bevel pair can engage).
+    A path is clear when no pose along it shows a collision."""
+    from . import frames as F
+    from . import stand as S
+    out = {}
+    up = F.rotor_to_world(cfg)[:3, 1]                      # rotor +y: in-plane, upwards
+    worst, clear = None, True
+    for s_ in np.arange(step, reach + 1e-9, step):
+        parts = [p for p in A.build(0.0, cfg) if p.group != "crank"
+                 and p.pid not in ("CAP-01", "PIN-C1")]
+        for p in parts:
+            if p.group == "rotor":
+                p.pose = F.trans(s_ * up) @ p.pose
+        c = fc.check(0.0, parts=parts)
+        if c["collisions"] or c["mating_hits"]:
+            clear = False
+            out["rotor_first_hit"] = dict(travel_mm=float(s_), hits=(c["collisions"] + c["mating_hits"])[:3])
+            break
+        d = min([x[2] for x in c["pairs"]] or [99.0])
+        worst = d if worst is None else min(worst, d)
+    out["rotor_lowering"] = dict(clear=clear, travel_mm=reach, min_clearance_mm=worst)
+    d_load = S.load_dir(cfg)
+    worst, clear = None, True
+    for s_ in np.arange(step, reach + 1e-9, step):
+        parts = [p for p in A.build(0.0, cfg) if p.pid not in ("CAP-01", "PIN-C1")]
+        for p in parts:
+            if p.group == "crank":
+                p.pose = F.trans(s_ * d_load) @ p.pose
+        c = fc.check(0.0, parts=parts)
+        if c["collisions"] or c["mating_hits"]:
+            clear = False
+            out["crank_first_hit"] = dict(travel_mm=float(s_), hits=(c["collisions"] + c["mating_hits"])[:3])
+            break
+        d = min([x[2] for x in c["pairs"]] or [99.0])
+        worst = d if worst is None else min(worst, d)
+    out["crank_insertion"] = dict(clear=clear, travel_mm=reach, min_clearance_mm=worst)
+    return out

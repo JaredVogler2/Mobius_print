@@ -1,0 +1,174 @@
+# OUROBOROS — architecture (stage 01, gate G1)
+
+Status: **G1 passed digitally.** Selected architecture: **E — slatted Möbius "knot" band
+built as one rigid rotor, turning on a hidden bevel ring gear** (owner decision, see
+`DECISIONS.md` D7–D9). All numbers below come from `src/ouroboros/config.py`; evidence is in
+`VALIDATION_RESULTS.md` (generated) and `study/vane_ring_prototype.json`.
+
+## 1. Mathematical target
+
+Centreline, in the rotor frame (z = rotation axis):
+
+    C(θ) = R (cos θ, sin θ, 0),   e_r = (cos θ, sin θ, 0),  e_t = (−sin θ, cos θ, 0),  e_z = (0,0,1)
+
+Band direction and normal, and the reference surface:
+
+    u(θ) = cos α · e_r + sin α · e_z        n(θ) = −sin α · e_r + cos α · e_z
+    S(θ, s) = C(θ) + s · u(θ),   s ∈ [−a, a]
+    α(θ, φ) = θ/2 − φ/2 + α₀           (brief:  α = θ/2 − φ/2)
+
+- **Closure.** α(θ + 2π) = α(θ) + π, so u reverses: the symmetric section, as an unoriented
+  line, closes on itself with a half twist. As a solid, the material point (s, t) at θ + 2π
+  is the point (−s, −t) at θ (`tests/test_kinematics.py::test_surface_closes_as_a_solid`).
+- **Traveling twist.** α(θ, φ) = α(θ − φ, 0): the pattern at phase φ is the φ = 0 pattern
+  moved round the loop by φ. Equivalently S(·, ·, φ) is S(·, ·, 0) rotated about the z axis
+  by φ — *the target surface motion is a rigid rotation of the band about its own axis.*
+- **Repeat.** One full turn of φ. A colour pattern returns only after the full turn; nothing
+  repeats earlier, because a half-twisted band rotated by less than 2π has a different α at
+  every fixed place.
+
+![reference surface and orientation field](images/fig_reference_surface.png)
+
+This is a segmented, Möbius-*inspired* display: 60 flat rigid slats approximate the surface.
+It is not a continuously joined one-sided strip and makes no claim of impossible motion.
+
+## 2. What the owner asked for
+
+A **knot-shaped** band like the reference picture: very wide (a/R ≈ 0.65), constant
+thickness, hairline slat seams, no outer hoop, on A-frame supports with visible gears and a
+hand crank. Width matters: the "knot" look is exactly the reference surface with a wide
+band, seen obliquely.
+
+## 3. Architectures compared
+
+Packaging numbers for A, B, C were computed with coarse CadQuery volumes and exact booleans at
+one common ring size (`study/vane_ring_prototype.json`); C was then fully modelled and
+verified before it was set aside.
+
+| | Architecture | How the twist travels | Verdict |
+|---|---|---|---|
+| A | Rotating annular spur gear → 12 station pinions → miter bevels → tangent vane shafts | each vane pivots in place | **Rejected.** The vertical miter stands in every seam: only 8 % (module 1.5) to 35 % (module 1.0) of the loop can carry vane; 37 gears, 49 bearings, a 140 mm printed track bearing. |
+| B | Rotating face cam + follower lever per vane | vanes oscillate ±60° | **Rejected.** Zero net twist: it is a wave, not a half-twisted band. Orientation error up to 90° (rms 33°) against the target. |
+| C | Closed ring of crown-bevel pairs between tangent vane shafts, in a split hoop | each vane pivots in place | **Built and verified digitally, then rejected on appearance.** Conjugate mesh (0 mm³ interference, ±0.004° error), 360-pose sweep with 0 collisions. But every station needs a ≈ 12 mm seam (gear pair + frame fin), coverage 65 %, and pivoting blades collide at the inner radius once a/R exceeds ≈ 0.3 — it cannot make the knot. Renders: `images/study_vane_ring_*.png`. |
+| D | "Bead chain": ≈ 70 thin slats pivoting individually on a circular spine | each slat pivots in place | **Rejected.** Couplings must hide in the hub (r ≈ 6 mm): 0.1 mm of clearance is ≈ 1° per joint, 36 joints in series (≈ 34° lost motion). A common drive member cannot reach the hubs without crossing the swept torus. Uniform slats also collide at the inner radius. |
+| F | "Möbius gear" style: fixed twisted ring gear, planet gears, moving inner toothed band | band slides along itself | **Rejected for PLA+.** The moving band must flex continuously (it is rubber-like in the well-known original). Not possible as one rigid part; TPU or a jointed-link chain would break the PLA+-only rule and cannot be verified digitally. |
+| **E** | **Rigid slatted knot band on a rear ring gear, turned by a bevel pinion** | **the whole band rotates about its axis** | **Selected.** Reproduces the target surface motion exactly (§1), 100 % coverage with 0.3 mm joints, 33 parts, one gear mesh, all rigid PLA+. |
+
+![coverage](images/fig_architecture_coverage.png)
+
+**Trade-off, stated plainly.** In E the slats do not pivot individually: the band turns as one
+piece, so the seams travel with it. For the orientation *field* — which is what the brief
+defines and what the eye reads as "the twist travelling round the loop" — this is the exact
+motion. It is the only way to have the knot shape in rigid PLA+.
+
+## 4. Selected design
+
+| Quantity | Value |
+|---|---|
+| Centreline radius R | 52 mm |
+| Band half width a (width) | 34 mm (68 mm), a/R = 0.65 |
+| Band thickness (constant) | 7.0 mm, corner radius 2.2 mm |
+| Slats | 60 flat slats, 3° twist step, 1.0 × 0.8 mm seam grooves |
+| Printed band segments | 12 (5 slats each), 0.3 mm joints |
+| Track ring | bevel ring gear 80 T, module 1.5 (pitch r 60), V rim r 63.2, 12 tenon slots |
+| Pinion / ratio | 16 T; 5 crank turns per rotor turn |
+| Rotor tilt | plane leans back 45° |
+| Supports | 3 fixed V shoes at −50°, 0°, +50° from the bottom, on A-frame legs |
+| Envelope incl. crank sweep | 188.6 × 172.0 × 166.7 mm (target 195) |
+| Parts | 33 printed parts, 22 unique designs, no purchased hardware |
+| Mass (estimate) | ≈ 334 g |
+
+### Drive path (single degree of freedom)
+
+    crank handle ─ hex shaft ─ bevel pinion 16T ══ bevel ring gear 80T (track ring)
+                                                   └─ 12 tusk tenons ─ 12 band segments
+
+Mobility: 15 rotating bodies (crank, pinion, ring, 12 segments) − 14 constraints (1 hex
+joint, 1 gear mesh, 12 rigid tenon joints) = **1 DOF**, no closed loops, no redundant
+constraint (`kinematics.mobility`). There are no independently "synchronised" joints: every
+slat is rigidly part of the body the gear turns.
+
+### Bevel stage
+
+| | Ring gear | Pinion |
+|---|---|---|
+| Teeth | 80 | 16 |
+| Pitch cone half angle γ | 78.690° | 11.310° (sum 90°: shaft angle) |
+| Outer pitch radius | 60.0 mm | 12.0 mm |
+| Cone distance (common apex) | 61.188 mm | 61.188 mm |
+| Face width | 6 mm on the pitch radius = 0.10 × cone distance | same |
+| Addendum / dedendum coefficient | 0.90 / 1.25 | 1.00 / 1.15 |
+| Tip (face) / root cone | 79.954° / 76.935° | 12.714° / 9.695° |
+| Base cone (20° pressure angle) | 67.138° | 10.620° |
+| Virtual teeth z / cos γ | 408 | 16.3 |
+| Top land at the outer end | 1.26 mm | 0.89 mm |
+
+- Tooth flanks are **spherical involutes** (`gears.py`): conical ruled surfaces through the
+  common apex, so the pair is conjugate with constant ratio.
+- Undercut/interference: the ring addendum 0.90 m is below the limit 0.5·z_v·sin²α = 0.954 m
+  for the 16-tooth pinion. Module at the inner end is 1.35 mm.
+- Backlash 0.20 mm at the outer pitch circle (0.19° of rotor, 0.95° of crank).
+- Phasing: the ring has a tooth centred on rotor +x at ψ = 0; the pinion needs a space at
+  azimuth 3π/2 − tilt in its own frame. `kinematics.crank_shaft_angle` implements this and
+  the solids confirm it (0 mm³ interference, symmetric free play).
+
+![drive section](images/fig_drive_section.png)
+
+### Supports and bearings
+
+- The rotor's V rim (60° flanks, r 61.0–63.2) runs in three fixed V shoes with 0.25 mm
+  clearance: two carry the weight, the bottom one guides. The V constrains radial and both
+  axial directions, so the three shoes define the rotor plane. Plain PLA-on-PLA sliding.
+- The crank shaft is a flat-printed hex bar in a round journal sleeve (Ø10) running in the
+  tower saddle; the pinion's thrust collar bears on the sleeve flange.
+- Struts never obstruct anything: everything that rotates is one body; the stand is cut by
+  the rotor's swept volume + 1.6 mm at build time (`stand.rotor_keepout`).
+
+### Index table (assembly phase)
+
+Segments are engraved 01–12 on their joint face; the ring is engraved 01–12 beside its slots.
+θ is measured in the rotor frame; α₀ = 90°.
+
+| Segment | θ range | α at its first slat (mod 180°) | Slats | Colour group |
+|---|---|---|---|---|
+| 01 | 0–30° | 90° | 1–5 | blue |
+| 02 | 30–60° | 105° | 6–10 | blue |
+| 03 | 60–90° | 120° | 11–15 | blue |
+| 04 | 90–120° | 135° | 16–20 | blue |
+| 05 | 120–150° | 150° | 21–25 | blue |
+| 06 | 150–180° | 165° | 26–30 | blue |
+| 07 | 180–210° | 0° | 31–35 | purple |
+| 08 | 210–240° | 15° | 36–40 | purple |
+| 09 | 240–270° | 30° | 41–45 | purple |
+| 10 | 270–300° | 45° | 46–50 | purple |
+| 11 | 300–330° | 60° | 51–55 | purple |
+| 12 | 330–360° | 75° | 56–60 | purple |
+
+Each tenon only fits its slot one way and each segment's web is shaped for its own twist, so
+a segment in the wrong slot does not line up with its neighbours — indexing is positive.
+
+## 5. Risk register
+
+| # | Risk | Likelihood | Effect | Mitigation / evidence |
+|---|---|---|---|---|
+| R1 | V rim / shoe sliding friction higher than assumed | medium | stiff crank | estimate 15–38 N·mm at the crank for μ 0.2–0.45; rig measures it; dry PTFE optional |
+| R2 | Printed fits off (tenon slots, journal, hex) | medium | loose or tight joints | coupons with ladders; tusk wedge takes up ±0.4 mm; all fits PROVISIONAL until G2 |
+| R3 | Segment joint faces print rough (top face is sloped) | medium | segments do not close the loop | 0.3 mm designed gap per joint; struts, not faces, set position |
+| R4 | Pinion tooth failure under abuse | low | no drive | 16 T pinion is the designated replaceable weak link (est. 0.59 N·m at 20 MPa, ×15–40 over operating) |
+| R5 | Rotor lifted or tipped out of the shoes | low | parts drop | V captures both axial directions; do not invert; handling note in the manual |
+| R6 | Light sculpture tips when pushed | medium | falls over | CoM 79 mm inside the rim; ≈ 1.5 N push at the top tips it; bumper pads + higher plinth infill recommended |
+| R7 | Mesh distances are sampled, not continuous | — | undetected near-miss | 900 poses at 2° + tolerance cases; rigid rotation about a fixed axis makes clearances periodic |
+| R8 | Pinch point at the bevel mesh | low | finger pinch | mesh sits behind the ring inside the tower pocket under the cap; residual risk documented |
+
+## 6. Acceptance criteria (measurable)
+
+| Criterion | Target | Achieved (digital) |
+|---|---|---|
+| Half-twist closure, 1 DOF | exact | yes |
+| Orientation error vs reference | ≤ 5° | 1.45° max (flat-slat facet limit 1.5°), rms 0.48° |
+| Gear mesh interference at nominal | 0 | 0 mm³ |
+| Transmission error | < 0.2° crank | ±0.04° |
+| Non-mating clearance over the cycle | ≥ 1.0 mm | see `VALIDATION_RESULTS.md` |
+| Envelope incl. crank sweep | ≤ 195 mm | 188.6 mm |
+| Every part within a 195 mm bed, no supports | yes | yes |
+| Physical fit and motion | observed | **pending owner (G2, G5)** |
