@@ -34,16 +34,20 @@ def sweep_keepout(cfg: Config = CFG) -> cq.Shape:
     ring parts near the pedestal: stations -2..+2, in RING coordinates."""
     k = cfg.layout.keepout
     h = 0.5 * cfg.ring.edge
-    r_vane = math.hypot(0.5 * cfg.vane.width, 0.5 * cfg.vane.t_center) + k
+    r_vane = math.hypot(cfg.ribbon_half_width, 0.5 * cfg.vane.t_center + cfg.insert.cuff_wall) + k
     r_ins = cfg.insert.r_body + k
     r_ring = G.drive_pair(cfg)[1].r_tip + k
     out = []
     for i in (-2, -1, 0, 1, 2):
         m = F.station_frame(i, cfg)
         pt = lambda x: F.apply(m, [x, 0, 0])
-        out.append(_cyl_along(pt(-h), pt(h), r_ins))
-        lv = 0.5 * cfg.vane_length + k
-        out.append(_cyl_along(pt(-lv), pt(lv), r_vane))
+        out.append(_cyl_along(pt(-h), pt(h), r_ins))           # gear bodies
+        # wings + blade: everything behind the wing start plane
+        x_plus = h - cfg.insert.wing_z0 + k
+        x_minus = -x_plus
+        if i == 0:                       # drive insert: spur ring, no wing
+            x_plus = h - cfg.insert_back_z + k
+        out.append(_cyl_along(pt(x_minus), pt(x_plus), r_vane))
     m0 = F.station_frame(0, cfg)
     z0 = h - cfg.insert_back_z - k
     out.append(_cyl_along(F.apply(m0, [z0, 0, 0]),
@@ -96,8 +100,7 @@ def bearing_blocks_world(cfg: Config = CFG) -> dict:
     zt = c[2] + rj + 3.2
     return dict(
         b1=(st["b1_0"], st["b1_1"], c[1] - rj - 2.2, c[1] + rj + 3.5, zt),
-        tower=(st["wall0"], st["wall1"], c[1] - rj - 3.5, c[1] + rj + 3.5, zt),
-        tower_l=(-st["wall1"], -st["wall0"], c[1] - rj - 3.5, c[1] + rj + 3.5, zt))
+        tower=(st["wall0"], st["wall1"], c[1] - rj - 3.5, c[1] + rj + 3.5, zt))
 
 
 def _u_bore(x0, x1, cfg: Config) -> cq.Shape:
@@ -116,8 +119,10 @@ def _box(x0, x1, y0, y1, z0, z1) -> cq.Workplane:
 
 
 def _cradle_ring(cfg: Config) -> cq.Shape:
-    """Rear cradle wall behind the hoop (RING coords): annular sector with
-    r >= saddle_r_top + 1, |theta| <= rest_angle, 4 mm thick."""
+    """Rear cradle behind the hoop (RING coords): a 4 mm plate following the
+    hoop's rear face over +/- rest_angle, opened up with triangular windows
+    so it reads as two A-frame trusses.  Lies entirely at ring radius
+    >= saddle_r_top + 1 (outside every vane sweep)."""
     lay, h, f = cfg.layout, cfg.hoop, cfg.fits
     z1 = -(h.half_t + f.sliding)
     z0 = z1 - lay.saddle_wall
@@ -127,7 +132,29 @@ def _cradle_ring(cfg: Config) -> cq.Shape:
            (R * math.sin(a), -R * math.cos(a))]
     sector = cq.Workplane("XY").polyline(pts).close().extrude(z1 - z0).translate((0, 0, z0))
     hole = cq.Workplane("XY").circle(lay.saddle_r_top + 1.0).extrude(40).translate((0, 0, -30))
-    return sector.cut(hole).val()
+    xlim = cq.Workplane("XY").box(2 * lay.cradle_half_x, 400, 40)
+    plate = sector.cut(hole).intersect(xlim)
+    rim = cfg.hoop_r_out + lay.cradle_rim                     # material under the hoop
+    y_deck = -deck_ring_y(cfg) + 2.5
+    x0, x1 = lay.window_x0, lay.cradle_half_x - 5.5
+    arc = lambda x: -math.sqrt(rim * rim - x * x)
+    sag = rim - math.sqrt(rim * rim - (0.5 * (x1 - x0)) ** 2) + 0.5
+    for sx in (+1, -1):
+        quad = [(sx * x0, y_deck), (sx * x1, y_deck), (sx * x1, arc(x1) - sag),
+                (sx * x0, max(arc(x0) - sag, y_deck + 0.8))]
+        win = (cq.Workplane("XY").polyline(quad).close()
+               .offset2D(-1.6).offset2D(1.6).extrude(40).translate((0, 0, -20)))
+        plate = plate.cut(win)
+    return plate.val()
+
+
+def deck_ring_y(cfg: Config = CFG) -> float:
+    """Distance below the ring centre (ring -y) at which the cradle plate
+    meets the deck plane."""
+    t = cfg.ring.tilt
+    zc = L.ring_center_world(cfg)[2]
+    zr = -(cfg.hoop.half_t + cfg.fits.sliding + 0.5 * cfg.layout.saddle_wall)
+    return (zc + zr * math.sin(t) - cfg.layout.ped_deck) / math.cos(t)
 
 
 @lru_cache(maxsize=None)
@@ -151,8 +178,9 @@ def pedestal(cfg: Config = CFG) -> cq.Shape:
     for key in ("b1", "tower"):
         x0, x1 = bb[key][0], bb[key][1]
         body = body.cut(_u_bore(x0, x1, cfg))
-        pin = _cyl_along([0.5 * (x0 + x1), c[1] - 30, cover_pin_z(cfg)],
-                         [0.5 * (x0 + x1), c[1] + 30, cover_pin_z(cfg)],
+        py0, py1 = cover_pin_span(cfg)
+        pin = _cyl_along([0.5 * (x0 + x1), py0, cover_pin_z(cfg)],
+                         [0.5 * (x0 + x1), py1 + 30, cover_pin_z(cfg)],
                          0.5 * cfg.drive.cover_pin_d + cfg.fits.snug)
         body = body.cut(pin)
     body = body.cut(to_world(sweep_keepout(cfg), cfg))
@@ -170,6 +198,14 @@ def cover_pin_z(cfg: Config = CFG) -> float:
     return c[2] + 0.5 * cfg.drive.journal_d + cfg.fits.rotating + 2.2
 
 
+def cover_pin_span(cfg: Config = CFG) -> tuple[float, float]:
+    """(y0, y1) of the cover pins: blind in the front bearing wall, entering
+    from the rear face of the pillars."""
+    c = L.crank_axis_world(cfg)
+    rj = 0.5 * cfg.drive.journal_d + cfg.fits.rotating
+    return c[1] - rj - 1.2, c[1] + rj + 3.5
+
+
 def cover_top_z(cfg: Config = CFG) -> float:
     return bearing_blocks_world(cfg)["b1"][4] + 2.4
 
@@ -184,17 +220,21 @@ def drive_cover(cfg: Config = CFG) -> cq.Shape:
     bb = bearing_blocks_world(cfg)
     pin_g = G.drive_pair(cfg)[0]
     zt = cover_top_z(cfg)
-    hw, rt = 6.4, 4.8                                   # half width, tunnel r
-    x0, x1 = st["pin0"] - 2.6, st["wall1"]
+    hw, rt = 8.9, 5.5                                   # half width, tunnel r
+    x0, x1 = st["pin0"] - 3.0, st["wall1"]
     body = _box(x0, x1, c[1] - hw, c[1] + hw, c[2] - 1.0, zt)
     rb = pin_g.r_tip + 1.3
     bulge = _box(x0, st["b1_0"] - 0.4, c[1] - rb - 1.8, c[1] + rb + 1.8, c[2] - 1.0, zt)
     body = body.union(bulge).edges("|X").fillet(1.2)
     tunnel = _cyl_along([x0 + 1.8, c[1], c[2]], [x1 + 1, c[1], c[2]], rt)
     tslot = _box(x0 + 1.8, x1 + 1, c[1] - rt, c[1] + rt, c[2] - 5, c[2]).val()
-    pocket = _cyl_along([x0 + 1.8, c[1], c[2]], [st["b1_0"] - 0.4 - 1.8, c[1], c[2]], rb)
-    pslot = _box(x0 + 1.8, st["b1_0"] - 2.2, c[1] - rb, c[1] + rb, c[2] - 5, c[2]).val()
-    solid = body.val().cut(tunnel.fuse(tslot).fuse(pocket).fuse(pslot))
+    pocket = _cyl_along([x0 + 1.8, c[1], c[2]], [st["b1_0"], c[1], c[2]], rb)
+    pslot = _box(x0 + 1.8, st["b1_0"], c[1] - rb, c[1] + rb, c[2] - 5, c[2]).val()
+    rfl = 0.5 * d.flange_d + 0.8                         # side sleeve flange
+    fpocket = _cyl_along([st["wall0"] - 3.2, c[1], c[2]], [st["wall0"] + 1, c[1], c[2]], rfl)
+    fslot = _box(st["wall0"] - 3.2, st["wall0"] + 1, c[1] - rfl, c[1] + rfl, c[2] - 5, c[2]).val()
+    solid = body.val().cut(tunnel.fuse(tslot).fuse(pocket).fuse(pslot)
+                           .fuse(fpocket).fuse(fslot))
     rj = 0.5 * d.journal_d + f.rotating
     for key in ("b1", "tower"):
         bx0, bx1, by0, by1, bz = bb[key]
@@ -204,9 +244,17 @@ def drive_cover(cfg: Config = CFG) -> cq.Shape:
                       c[2], bz + 1.0).val()
         tongue = tongue.cut(_cyl_along([bx0 - 1, c[1], c[2]], [bx1 + 1, c[1], c[2]], rj))
         solid = solid.fuse(tongue)
-        pin = _cyl_along([0.5 * (bx0 + bx1), c[1] - 30, cover_pin_z(cfg)],
-                         [0.5 * (bx0 + bx1), c[1] + 30, cover_pin_z(cfg)],
+        py0, py1 = cover_pin_span(cfg)
+        pin = _cyl_along([0.5 * (bx0 + bx1), py0, cover_pin_z(cfg)],
+                         [0.5 * (bx0 + bx1), py1 + 30, cover_pin_z(cfg)],
                          0.5 * d.cover_pin_d + f.snug)
         solid = solid.cut(pin)
-    solid = solid.cut(to_world(sweep_keepout(cfg), cfg))
-    return solid.clean()
+    solid = solid.cut(to_world(sweep_keepout(cfg), cfg)).clean()
+    # The sweep keep-out can shave a thin strip of the front wall loose
+    # from the body; such chips are not part of the design.
+    solids = sorted(solid.Solids(), key=lambda q: -q.Volume())
+    if len(solids) > 1:
+        lost = sum(q.Volume() for q in solids[1:])
+        if lost > 0.02 * solids[0].Volume():
+            raise ValueError(f"drive cover split by keep-out ({lost:.0f} mm3 detached)")
+    return solids[0]

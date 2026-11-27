@@ -50,7 +50,9 @@ def crank_shaft_angle(phi: float, cfg: Config = CFG) -> float:
     docs/ARCHITECTURE.md, verified on solids in tests)."""
     zp, zr = cfg.drive.z_pinion, cfg.drive.z_ring
     psi0 = 1.5 * math.pi - cfg.ring.tilt - math.pi / zp
-    b0 = beta(0, phi, cfg)
+    # the spur ring sits on the + end insert, whose frame is rotated by
+    # -kappa (vane end twist) from the vane mid-section
+    b0 = beta(0, phi, cfg) - cfg.vane_end_twist
     psi = psi0 - (zr / zp) * (b0 - 0.5 * math.pi)
     return psi + 3 * (2.0 * math.pi / zp)      # tooth index: arm ~up at phi=0
 

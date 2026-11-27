@@ -1,0 +1,190 @@
+"""Manufacturing exports: STEP, oriented STL, manifest, BOM, plate layouts."""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+
+import cadquery as cq
+import numpy as np
+import trimesh
+
+from . import assembly as A
+from . import frames as F
+from . import printplan as PP
+from .config import CFG, Config
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def export_stl(shape: cq.Shape, path: Path, cfg: Config = CFG) -> None:
+    cq.exporters.export(cq.Workplane("XY").add(shape), str(path),
+                        tolerance=cfg.prn.stl_linear_tol,
+                        angularTolerance=cfg.prn.stl_angular_tol)
+
+
+def mesh_report(path: Path, cad_volume: float, cad_bbox) -> dict:
+    """Round-trip checks of an exported STL against the CAD solid."""
+    m = trimesh.load(str(path), force="mesh")
+    ext = (m.bounds[1] - m.bounds[0]).tolist()
+    # edges shared by exactly two faces <=> manifold, closed surface
+    edges = np.sort(m.edges_sorted, axis=1)
+    _, counts = np.unique(edges, axis=0, return_counts=True)
+    return dict(
+        triangles=int(len(m.faces)), watertight=bool(m.is_watertight),
+        winding_consistent=bool(m.is_winding_consistent),
+        nonmanifold_edges=int(np.count_nonzero(counts != 2)),
+        bodies=int(m.body_count), volume_mm3=float(m.volume),
+        volume_rel_err=float(abs(m.volume - cad_volume) / cad_volume),
+        bbox_mm=[round(v, 3) for v in ext],
+        bbox_abs_err=float(np.max(np.abs(np.array(ext) - np.array(cad_bbox)))),
+        z_min=float(m.bounds[0][2]))
+
+
+def export_parts(outdir: Path, cfg: Config = CFG, parts=None, log=print) -> dict:
+    """STEP (design frame) + STL (print orientation) for each unique part."""
+    outdir = Path(outdir)
+    (outdir / "step").mkdir(parents=True, exist_ok=True)
+    (outdir / "stl").mkdir(parents=True, exist_ok=True)
+    counts = A.part_counts(cfg)
+    plan = PP.plan(cfg)
+    manifest = {}
+    for name in (parts or A.PART_BUILDERS):
+        shape = A.part_shape(name, cfg)
+        step = outdir / "step" / f"{name}.step"
+        cq.exporters.export(cq.Workplane("XY").add(shape), str(step))
+        pose = PP.print_pose(name, shape, cfg)
+        oriented = shape.moved(F.to_location(pose))
+        stl = outdir / "stl" / f"{name}.stl"
+        export_stl(oriented, stl, cfg)
+        bb = oriented.BoundingBox()
+        vol = float(shape.Volume())
+        e = plan[name]
+        manifest[name] = dict(
+            part=name, title=e.title, quantity=counts.get(name, 0),
+            spares=PP.SPARES.get(name, 0), color=e.color, material=cfg.prn.material,
+            valid_solid=bool(shape.isValid()), solids=len(shape.Solids()),
+            volume_mm3=round(vol, 2), mass_est_g=round(PP.mass_g(name, vol, cfg), 2),
+            print_bbox_mm=[round(bb.xlen, 3), round(bb.ylen, 3), round(bb.zlen, 3)],
+            orientation_matrix=[[round(float(v), 6) for v in row] for row in pose],
+            layer_mm=e.layer, walls=e.walls, infill_pct=e.infill, support=e.support,
+            brim=e.brim, precision=e.precision, notes=e.notes,
+            step=str(step.relative_to(outdir)), stl=str(stl.relative_to(outdir)),
+            stl_sha256=sha256(stl), step_sha256=sha256(step),
+            mesh=mesh_report(stl, vol, [bb.xlen, bb.ylen, bb.zlen]))
+        log(f"  exported {name:14s} qty {counts.get(name, 0):2d}  "
+            f"watertight={manifest[name]['mesh']['watertight']}")
+    return manifest
+
+
+def export_assembly_step(path: Path, phi: float = 0.0, cfg: Config = CFG) -> Path:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    A.to_cq_assembly(phi, cfg).save(str(path))
+    return path
+
+
+def write_bom(manifest: dict, path: Path, cfg: Config = CFG) -> None:
+    rows = [["part_id", "description", "qty", "spares", "colour_group", "material",
+             "mass_each_g_est", "mass_total_g_est", "file", "source"]]
+    for name, m in manifest.items():
+        rows.append([name, m["title"], m["quantity"], m["spares"], m["color"],
+                     m["material"], m["mass_est_g"],
+                     round(m["mass_est_g"] * m["quantity"], 1), m["stl"], "printed"])
+    rows.append(["bumper_pad", "Self-adhesive silicone bumper d12 (OPTIONAL, owner supplied)",
+                 4, 0, "-", "silicone", "-", "-", "-", "optional purchase"])
+    with open(path, "w", newline="") as fh:
+        csv.writer(fh).writerows(rows)
+
+
+# ---- plate layout -----------------------------------------------------------
+def plates(manifest: dict, cfg: Config = CFG, with_spares: bool = True) -> list[dict]:
+    """Shelf-pack print footprints into batches grouped by colour and
+    precision.  Bed target ``bed_x`` x ``bed_y`` incl. brim margin."""
+    prn = cfg.prn
+    usable_x, usable_y = prn.bed_x - 2 * prn.brim, prn.bed_y - 2 * prn.brim
+    groups: dict = {}
+    for name, m in manifest.items():
+        qty = m["quantity"] + (m["spares"] if with_spares else 0)
+        colors = [m["color"]]
+        if m["color"] == "blue/purple":
+            colors = ["blue", "purple"]
+            per = [cfg.ring.n // 2 - 1, cfg.ring.n - cfg.ring.n // 2]   # drive vane is blue
+        for ci, col in enumerate(colors):
+            q = per[ci] if len(colors) > 1 else qty
+            big = max(m["print_bbox_mm"][:2]) > 100
+            key = (col, name if big else ("precision" if m["precision"] else "standard"))
+            groups.setdefault(key, []).extend([name] * q)
+    out = []
+    for (col, cls), names in sorted(groups.items()):
+        names = sorted(names, key=lambda n: -manifest[n]["print_bbox_mm"][1])
+        plate_no, items, x, y, row_h = 1, [], 0.0, 0.0, 0.0
+
+        def flush():
+            nonlocal items, plate_no
+            if items:
+                out.append(dict(color=col, cls=cls, index=plate_no, items=items,
+                                max_z=max(i["h"] for i in items)))
+                plate_no += 1
+                items = []
+
+        for n in names:
+            w, d, h = manifest[n]["print_bbox_mm"]
+            gap = 2 * prn.brim if manifest[n]["brim"] else 5.0
+            if x + w > usable_x:
+                x, y = 0.0, y + row_h + gap
+                row_h = 0.0
+            if y + d > usable_y:
+                flush()
+                x, y, row_h = 0.0, 0.0, 0.0
+            items.append(dict(part=n, x=x + prn.brim, y=y + prn.brim, w=w, d=d, h=h))
+            x += w + gap
+            row_h = max(row_h, d)
+        flush()
+    for k, p in enumerate(out):
+        p["plate"] = f"P{k + 1:02d}"
+        p["fits_target_bed"] = all(i["x"] + i["w"] <= prn.bed_x - prn.brim + 1e-6 and
+                                   i["y"] + i["d"] <= prn.bed_y - prn.brim + 1e-6 and
+                                   i["h"] <= prn.bed_z for i in p["items"])
+    return out
+
+
+def draw_plates(plate_list: list[dict], path: Path, cfg: Config = CFG) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+    n = len(plate_list)
+    cols = 4
+    rows = math.ceil(n / cols)
+    fig, axes = plt.subplots(rows, cols, figsize=(4.2 * cols, 4.2 * rows))
+    axes = np.atleast_1d(axes).ravel()
+    cmap = dict(blue="#2a5ad8", purple="#7a33cc", charcoal="#33363b", gray="#9aa0a8",
+                accent="#c9a53f")
+    for ax, p in zip(axes, plate_list):
+        ax.add_patch(Rectangle((0, 0), cfg.prn.bed_x, cfg.prn.bed_y, fill=False, lw=1.5))
+        for it in p["items"]:
+            ax.add_patch(Rectangle((it["x"], it["y"]), it["w"], it["d"],
+                                   fc=cmap.get(p["color"], "#888"), ec="k", lw=0.6, alpha=0.85))
+        ax.set_xlim(-5, cfg.prn.bed_x + 5)
+        ax.set_ylim(-5, cfg.prn.bed_y + 5)
+        ax.set_aspect("equal")
+        ax.set_title(f"{p['plate']}  {p['color']} / {p['cls']}\n{len(p['items'])} parts, "
+                     f"max Z {p['max_z']:.0f} mm", fontsize=9)
+        ax.tick_params(labelsize=7)
+    for ax in axes[n:]:
+        ax.axis("off")
+    fig.suptitle(f"Print batches on a {cfg.prn.bed_x:.0f} x {cfg.prn.bed_y:.0f} mm bed "
+                 f"(footprint boxes incl. {cfg.prn.brim:.0f} mm brim margin)", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
+
+
+def write_json(obj, path: Path) -> None:
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps(obj, indent=1, default=float))

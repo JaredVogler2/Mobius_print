@@ -53,7 +53,7 @@ class PrintProfile:
 @dataclass(frozen=True)
 class Ring:
     n: int = 12                   # stations (rigid vanes)
-    r_vertex: float = 68.0        # polygon circumradius (bevel apex circle)
+    r_vertex: float = 64.0        # polygon circumradius (bevel apex circle)
     tilt_deg: float = 20.0        # ring leans back from vertical by this
 
     @property
@@ -75,13 +75,17 @@ class Ring:
 
 @dataclass(frozen=True)
 class Vane:
-    width: float = 27.0           # across the ribbon (s direction)
-    t_center: float = 4.6         # thickness on the axis
-    t_edge: float = 2.3           # edge roll diameter (2 x edge radius)
-    end_gap: float = 0.30         # axial float between vane end and slot floor
-    end_chamfer: float = 0.8      # 45 deg chamfer on both end perimeters
+    """Helically twisted, ribbed blade (one rigid part per station)."""
+    width: float = 34.0           # across the ribbon (s direction)
+    t_center: float = 5.0         # thickness on the axis
+    t_edge: float = 2.4           # edge roll diameter (2 x edge radius)
+    end_gap: float = 0.30         # axial float between vane end and pocket floor
+    end_chamfer: float = 0.6      # 45 deg chamfer on both end perimeters
     notch_w: float = 7.0          # centred key notch in each end face
     notch_d: float = 2.0
+    groove_w: float = 1.2         # decorative slat grooves across the blade
+    groove_d: float = 0.6
+    n_slats: int = 3              # visual slats between the two insert wings
 
 
 @dataclass(frozen=True)
@@ -127,6 +131,9 @@ class Insert:
     mark_w: float = 0.9           # timing groove width
     mark_depth: float = 0.6
     edge_chamfer: float = 0.5
+    back_chamfer: float = 1.2     # bed-side chamfer of the standard insert
+    wing_z0: float = 5.7          # slat cuff (integrated bar) starts here
+    cuff_wall: float = 1.2        # cuff wall around the vane end
 
 
 @dataclass(frozen=True)
@@ -160,9 +167,9 @@ class Hoop:
 class Drive:
     """Crank -> pinion -> spur ring on the drive insert (station 0, + end)."""
     m: float = 1.25
-    z_pinion: int = 10
-    z_ring: int = 20
-    x_pinion: float = 0.40        # profile shift (avoids undercut at z=10)
+    z_pinion: int = 12
+    z_ring: int = 24
+    x_pinion: float = 0.30        # profile shift (avoids undercut at z=12)
     x_ring: float = 0.0
     pressure_deg: float = 20.0
     backlash: float = 0.15        # circular, at pitch
@@ -172,7 +179,7 @@ class Drive:
     journal_d: float = 9.0        # sleeve journal diameter
     bearing1_gap: float = 0.75    # pinion face to bearing-1 block
     bearing1_len: float = 7.0
-    sleeve_tail: float = 4.5      # sleeve beyond bearing 1 (cross-pin zone)
+    sleeve_tail: float = 3.6      # sleeve beyond bearing 1 (cross-pin zone)
     xpin_d: float = 2.2           # cross pin: sleeve to crankshaft
     cover_pin_d: float = 3.0
     flange_d: float = 13.0        # side sleeve flanges
@@ -193,24 +200,27 @@ class Drive:
 @dataclass(frozen=True)
 class Layout:
     """World placement.  Desk is Z = 0; ring centre is above the origin."""
-    axis0_height: float = 42.0    # height of the station-0 (bottom) vane axis
+    axis0_height: float = 44.0    # height of the station-0 (bottom) vane axis
     crank_dr: float = 0.0         # crank axis offset from station-0 axis,
                                   # along outward radial (ring coords) ...
     # ... the remaining offset (behind the ring, -z_r) follows from the
     # working centre distance of the crank stage.
-    ped_x: float = 150.0          # pedestal footprint
-    ped_y: float = 112.0
+    ped_x: float = 156.0          # pedestal footprint
+    ped_y: float = 118.0
     ped_deck: float = 12.0        # deck height
-    ped_corner_r: float = 14.0
+    ped_corner_r: float = 44.0
     ped_y_center: float = 4.0     # footprint centre (world Y)
-    wall_x: float = 68.0          # inner face of the crank-side bearing wall
+    wall_x: float = 66.0          # inner face of the crank-side bearing wall
     wall_t: float = 7.0
-    crank_arm_x: float = 78.3     # inner face of the crank arm
+    crank_arm_x: float = 76.3     # inner face of the crank arm
     crank_arm_t: float = 5.0
     saddle_half_x: float = 32.0   # hoop saddle half width
     saddle_wall: float = 4.0      # cheek thickness each side of the hoop
     saddle_r_top: float = 82.3    # cheeks start at this ring radius
-    rest_angle_deg: float = 47.0  # rear rests touch the hoop at +/- this
+    rest_angle_deg: float = 52.0  # rear cradle spans +/- this (ring angle)
+    cradle_half_x: float = 68.0   # ... but never wider than this
+    cradle_rim: float = 6.5       # cradle material kept beyond the hoop OD
+    window_x0: float = 34.0       # inner edge of the A-frame windows
     keepout: float = 1.6          # min designed gap to any moving sweep
 
 
@@ -269,10 +279,29 @@ class Config:
         return self.ring.edge - 2.0 * self.vane_end_z
 
     @property
+    def twist_rate(self) -> float:
+        """Reference-surface twist per mm of polygon edge (rad/mm): the
+        half twist pi is shared equally by the N edges."""
+        return (math.pi / self.ring.n) / self.ring.edge
+
+    @property
+    def vane_end_twist(self) -> float:
+        """Orientation offset (rad, in alpha) of the vane END sections --
+        and of the insert pockets/wings that hold them -- from the vane
+        mid-section: kappa = twist_rate * L/2."""
+        return self.twist_rate * 0.5 * self.vane_length
+
+    @property
     def vane_corner_radius(self) -> float:
-        """Largest distance of any vane point from the ring axis."""
-        r = self.ring.r_station + 0.5 * self.vane.width
-        return math.hypot(r, 0.5 * self.vane_length)
+        """Largest distance of any moving ribbon point from the ring axis
+        (insert wing tips, which sit closest to the polygon vertices)."""
+        r = self.ring.r_station + self.ribbon_half_width
+        return math.hypot(r, 0.5 * self.ring.edge - self.insert.wing_z0)
+
+    @property
+    def ribbon_half_width(self) -> float:
+        """Half width of the widest moving ribbon element (the cuffs)."""
+        return 0.5 * self.vane.width + self.insert.cuff_wall
 
     @property
     def hoop_r_in(self) -> float:
@@ -289,18 +318,22 @@ class Config:
 
     @property
     def insert_tooth_phase(self) -> float:
-        """Angle of a tooth centre from the fork-slot (vane) plane, mod pi/z.
+        """Azimuth of a tooth centre from the insert pocket (vane-end) plane.
 
-        Derivation in docs/ARCHITECTURE.md: with one insert design used
-        mirrored on both shaft ends, neighbours differ by pi/N iff
-        delta = pi/(2N) + pi/(2z)  (mod pi/z).
-        """
-        return math.pi / (2 * self.ring.n) + math.pi / (2 * self.bevel.z)
+        One insert design is used mirrored on both shaft ends; the pockets
+        are rotated by -/+ kappa (``vane_end_twist``) from the vane
+        mid-plane.  Neighbouring vanes then differ by pi/N iff
+            zeta = pi/(2N) - kappa - pi/(2z)   (mod pi/z)
+        (derivation in docs/ARCHITECTURE.md, verified on the solids)."""
+        pz = math.pi / self.bevel.z
+        z = math.pi / (2 * self.ring.n) - self.vane_end_twist - 0.5 * pz
+        return z % pz
 
     @property
     def timing_mark_angle(self) -> float:
-        """Angle of the timing dot from the vane plane: pi/(2N)."""
-        return math.pi / (2 * self.ring.n)
+        """Azimuth of the timing reference from the pocket plane:
+        mu = pi/(2N) - kappa; grooves are cut at mu +/- 90 deg."""
+        return math.pi / (2 * self.ring.n) - self.vane_end_twist
 
     def _snap(self, fracs) -> tuple:
         n = self.ring.n

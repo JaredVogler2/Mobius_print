@@ -90,13 +90,15 @@ def gear_frame_in_station(end: int, cfg: Config = CFG) -> np.ndarray:
     """Insert (gear-local GL) frame expressed in the VANE frame.
 
     end = +1: insert on the +X end (vertex i);  end = -1: on the -X end
-    (vertex i-1).  GL +Z runs from the apex into the gear, GL +X is the
-    vane width direction (fork slot plane).
+    (vertex i-1).  GL +Z runs from the apex into the gear; GL +X is the
+    width direction of the vane END section (pocket / wing plane), which is
+    twisted by -/+ kappa about the vane axis relative to the mid-section.
     """
     h = 0.5 * cfg.ring.edge
+    k = cfg.vane_end_twist
     if end > 0:
-        return frame([h, 0, 0], [0, 1, 0], [0, 0, -1])     # Z_g = -X_v
-    return frame([-h, 0, 0], [0, 1, 0], [0, 0, 1])          # Z_g = +X_v
+        return rot([1, 0, 0], -k) @ frame([h, 0, 0], [0, 1, 0], [0, 0, -1])
+    return rot([1, 0, 0], +k) @ frame([-h, 0, 0], [0, 1, 0], [0, 0, 1])
 
 
 # ---- world frame (W) --------------------------------------------------

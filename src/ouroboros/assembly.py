@@ -52,7 +52,7 @@ PART_BUILDERS: dict[str, Callable] = {
     "knob": lambda c: PD.knob(c),
     "pin_lug": lambda c: PD.pin(c.hoop.lug_pin_d, lug_pin_len(c)),
     "pin_cover": lambda c: PD.pin(c.drive.cover_pin_d, cover_pin_len(c)),
-    "pin_shaft": lambda c: PD.pin(c.drive.xpin_d, c.drive.journal_d + 1.6),
+    "pin_shaft": lambda c: PD.pin(c.drive.xpin_d, c.drive.journal_d - 0.3),
 }
 
 _SHAPE_CACHE: dict = {}
@@ -70,8 +70,8 @@ def lug_pin_len(cfg: Config = CFG) -> float:
 
 
 def cover_pin_len(cfg: Config = CFG) -> float:
-    b = PB.bearing_blocks_world(cfg)["tower"]
-    return (b[3] - b[2]) + 1.0
+    y0, y1 = PB.cover_pin_span(cfg)
+    return (y1 - y0) + 2.0                # 2 mm proud at the rear (pull tab)
 
 
 def vane_color(i: int, cfg: Config = CFG) -> str:
@@ -124,7 +124,8 @@ def build(phi: float = 0.0, cfg: Config = CFG, lag: np.ndarray | None = None,
             gp = vp @ F.trans([end * 7.0 * ex, 0, 0]) @ F.gear_frame_in_station(end, cfg)
             drive = (i == 0 and end > 0)
             add(PartInst(K.insert_id(i, end, cfg), "insert_drive" if drive else "insert",
-                         gp, "gray", moving=True, group="ring"))
+                         gp, "gray" if drive else vane_color(i, cfg),
+                         moving=True, group="ring"))
 
     ck = F.trans([0, 45.0 * ex, 12.0 * ex]) @ crank_pose(phi, cfg)
     st = PD.stations_x(cfg)
@@ -132,7 +133,7 @@ def build(phi: float = 0.0, cfg: Config = CFG, lag: np.ndarray | None = None,
     add(PartInst("PNS-01", "pinion_sleeve", F.trans([-14.0 * ex, 0, 0]) @ ck, "gray", True, "drive"))
     add(PartInst("SLV-01", "side_sleeve", F.trans([8.0 * ex, 0, 0]) @ ck, "gray", True, "drive"))
     add(PartInst("KNB-01", "knob", F.trans([48.0 * ex, 0, 0]) @ ck, "accent", True, "drive"))
-    pl = cfg.drive.journal_d + 1.6
+    pl = cfg.drive.journal_d - 0.3
     m = F.frame([st["xpin"], 0, -0.5 * pl + 22.0 * ex], [0, 0, 1], [0, 1, 0])
     add(PartInst("PIN-S1", "pin_shaft", F.trans([-14.0 * ex, 0, 0]) @ ck @ m, "accent", True, "drive"))
 
@@ -141,7 +142,7 @@ def build(phi: float = 0.0, cfg: Config = CFG, lag: np.ndarray | None = None,
     cl = cover_pin_len(cfg)
     for k, key in enumerate(("b1", "tower")):
         x0, x1, y0, y1, _ = bb[key]
-        m = F.frame([0.5 * (x0 + x1), bb["tower"][2] - 0.5 + 60.0 * ex,
+        m = F.frame([0.5 * (x0 + x1), PB.cover_pin_span(cfg)[0] + 60.0 * ex,
                      PB.cover_pin_z(cfg) + 30.0 * ex], [0, 1, 0], [-1, 0, 0])
         add(PartInst(f"PIN-C{k + 1}", "pin_cover", m, "accent", group="base"))
     return out
