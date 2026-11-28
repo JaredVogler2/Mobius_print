@@ -53,7 +53,9 @@ def test_sweep_at_tolerance_poses(checker):
     """Backlash taken up either way, and the crank at the extremes of its
     bearings with the rotor following the bearer: no collision anywhere."""
     from ouroboros import tolerance as TL
-    half_b = 0.5 * math.radians(K.backlash(CFG)["mesh_rotor_deg"])
+    g = CFG.gear
+    r_mean = 0.5 * (g.ring_a_in + g.ring_a_out) * math.sin(g.gamma_ring)
+    half_b = 0.5 * math.radians(K.backlash(CFG)["mesh_rotor_deg"]) - 0.04 / r_mean   # 0.04 mm short
     cases = [dict(lag=half_b), dict(lag=-half_b)]
     cc = TL.crank_cases(CFG, margin=0.06)                  # 0.06: mesh chordal error
     for name in ("crank_up", "crank_down", "crank_side_plus", "tilt_spigot_up_out",
@@ -213,7 +215,9 @@ def test_rotor_stays_seated_both_ways():
     m, com = ST.rotor_mass(CFG)
     w = m * 9.81e-3
     t = CFG.track
-    nr, nf = ST._flank_normals(CFG)
+    # v0.3.0's sliding shoes on its 5.0 x 2.2 mm rim (the negative control keeps its geometry)
+    nn = math.hypot(2.5, 2.2)
+    nr, nf = np.array([-2.5, 2.2]) / nn, np.array([-2.5, -2.2]) / nn
     shoes = []
     for a in (-50.0, 0.0, 50.0):
         for dth in (-7.0, 0.0, 7.0):
@@ -225,6 +229,48 @@ def test_rotor_stays_seated_both_ways():
                                   kind="shoe"))
     assert ST.solve(shoes, w, com, 0.25, +1) is None
     assert ST.solve(ST.contacts(CFG), w, com, 0.25, +1) is not None
+
+
+def test_rotor_seats_are_loaded_without_friction():
+    """N2: at zero friction every roller flank and the bearer carry load at
+    every rotor angle and centre-of-mass position (the far roller's front
+    flank was nearly slack with the rollers at +/-45 deg)."""
+    from ouroboros import statics as ST
+    m, com = ST.rotor_mass(CFG)
+    w = m * 9.81e-3
+    cons = ST.contacts(CFG)
+    worst = min(ST.min_seat_force(cons, w, ST._rot_com(com + np.array([0, 0, dz]), math.radians(p)), CFG)
+                for dz in (-ST.COM_SHIFT, 0.0, ST.COM_SHIFT) for p in range(0, 360, 90))
+    assert worst >= ST.MIN_SEAT_N, worst
+
+
+def test_segment_sits_on_its_v_seat():
+    """M5: a segment touches the ring only through its V rib in the groove
+    (0.02 mm modelled), never by the foot or the shoulder; the joints are
+    the drawn gap."""
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    P = {p.pid: p for p in A.build(0.0, CFG)}
+    ring = P["RNG-01"].shape_world(CFG)
+    seg = P["BND-03"].shape_world(CFG)
+    assert AN.interference_volume(seg, ring) < 1e-4
+    d = BRepExtrema_DistShapeShape(seg.wrapped, ring.wrapped)
+    d.Perform()
+    assert 0.005 < d.Value() < 0.03, d.Value()
+
+
+def test_roller_pins_rest_on_their_floor():
+    """N6: each roller pin enters from the front and rests on the floor of a
+    blind hole in the rear cheek; the rotor axis leans back, so the floor is
+    below the pin (its weight keeps it home)."""
+    from ouroboros import frames as F
+    from ouroboros import stand as S
+    for k in range(len(CFG.roller.angles_deg)):
+        m = S.roller_pin_pose(k, CFG)
+        lower_end, axis = m[:3, 3], m[:3, 0]            # part frame: X from the floor end
+        assert axis[2] > 0.5                            # the pin rises from its floor
+        assert lower_end[2] < (m[:3, 3] + S.roller_pin_len(CFG) * axis)[2]
+        front = F.rotor_to_world(CFG)[:3, 2]
+        assert axis @ front > 0.999                     # it points to the front: entered from there
 
 
 def test_band_joint_gap_is_constant():
@@ -249,12 +295,15 @@ def test_bevel_mesh_is_conjugate_on_solids():
 
 @pytest.mark.slow
 def test_mesh_survives_the_crank_tolerances():
-    """C1/M1: at every extreme of the crank's bearing clearances, with the
-    rotor resting on the bearer (or the notch), the teeth never interfere
-    and keep free play on both flanks."""
+    """C1/M1/N4: at every extreme of the crank train's clearances (hex fits
+    and the hood's play included), with the rotor resting on the bearer,
+    the teeth never interfere (root lands included), keep free play on both
+    flanks and tip clearance, and the rim clears the tower notch."""
     r = AN.mesh_tolerance_check(CFG, n_phase=1)
     assert r["max_interference_mm3"] < 1e-3, r["cases"]
     assert r["min_play_deg"] > 0.05, r["worst_case"]
+    assert r["min_tip_clearance_mm"] >= AN.TIP_MIN
+    assert r["min_notch_gap_mm"] >= 0.3 and not r["on_notch"]
 
 
 @pytest.mark.slow
@@ -262,6 +311,30 @@ def test_contact_pairs_keep_their_other_surfaces_clear():
     """M3: rollers, teeth and bearer touch only where they are meant to."""
     r = AN.surface_clearances(CFG, phis=(0.0, 0.11))
     assert r["ok"], (r["min_mm"], r["worst"])
+
+
+@pytest.mark.slow
+def test_pinion_body_clears_its_housing():
+    """N5: the pinion's teeth, bearer, collar and hub keep 0.2 mm from the
+    tower and the hood at every crank extreme (the spigot and end face are
+    running fits, checked by the sweep)."""
+    from ouroboros import tolerance as TL
+    r = AN.housing_clearances(CFG, TL.crank_cases(CFG), phis=(0.0,))
+    assert r["ok"], (r["min_mm"], r["worst"])
+
+
+@pytest.mark.slow
+def test_segments_are_held_by_their_v_seat(checker):
+    """M5/N7: a joint closes only beyond twice the yaw a 0.05 mm rib error
+    gives; with neighbours turned the opposite ways by that error, the
+    joints stay open."""
+    r = AN.segment_play(checker, CFG, segments=(0, 5, 6))
+    assert r["ok"], r
+    yaw = A.segment_fit_yaw(CFG)
+    alt = np.array([1.0 if k % 2 == 0 else -1.0 for k in range(CFG.band.n_seg)])
+    parts = A.build(0.0, CFG, segment_yaw=yaw * alt)
+    c = checker.check(0.0, parts=parts, joints=True)
+    assert c["joints"] and min(d for _, _, d in c["joints"]) > 0.0
 
 
 @pytest.mark.slow

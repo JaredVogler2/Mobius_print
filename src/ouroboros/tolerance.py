@@ -119,10 +119,11 @@ def _rest_model(cfg: Config) -> dict:
     RWi = np.linalg.inv(F.rotor_to_world(cfg))
     rollers = [RWi @ S.roller_pose(k, cfg) for k in range(len(cfg.roller.angles_deg))]
     guards = {}
-    for name, clear, polar, arc in (("notch", t.notch_clear, 0.0, 2.0 * t.shoe_arc_deg),
-                                    ("catcher", t.catcher_clear, sp, t.shoe_arc_deg)):
-        cav = np.array(TR.rim_profile(cfg, clear))
-        r0 = t.r_out + clear                          # the groove block starts here
+    for name, clears, polar, arc in (("notch", S.notch_clears(cfg), 0.0, 2.0 * t.shoe_arc_deg),
+                                     ("catcher", S.catcher_clears(cfg), sp, t.shoe_arc_deg)):
+        inner, rear, front = clears
+        cav = np.array(TR.rim_offset_profile(cfg, rear, front, rho_lo=t.r_out - 1.0))
+        r0 = t.r_out + inner                          # the groove block starts here
         segs = []
         for a, b in ((cav[0], cav[1]), (cav[1], cav[2]), (cav[2], cav[3])):
             if max(a[0], b[0]) <= r0:
@@ -267,19 +268,23 @@ def hood_settle(cfg: Config = CFG) -> tuple[np.ndarray, np.ndarray]:
 MESH = (0.02, 0.12)       # tessellation (mm, rad): the same meshes as the fast checker
 D_MAX = 1.2               # surfaces closer than this at the nominal pose give a constraint
 _RS = 1e-3                # probe sphere radius (mm)
-_SHAFT = ("pinion", "crankshaft")     # rigid with the shaft (cross pin and knob never reach the stand)
-_SLEEVE = "crank_sleeve"              # on the hex bar: follows the shaft, but slides along it
-_FIXED = ("stand@main", "crank_cap")  # the hood settles down its ramp (hood_settle)
+_MOVING = ("pinion", "crank_sleeve", "crankshaft")   # bodies 0, 1, 2 (cross pin, knob never reach)
+_FIXED = ("stand@main", "crank_cap")                  # what holds the crank train
+_HOOD_FIXED = ("stand@main", "stand@guards")          # what holds the hood
+HEX_SIDES = 12            # polygon round the play of a hex fit, valid for any shaft angle
 
 
 @dataclass
 class CrankPose:
     """One extreme position of the crank train (world 4x4 deltas applied on
-    top of the nominal poses) and what limits it."""
+    top of the nominal poses) and what limits it: ``crank`` moves the
+    pinion (and the cross pin), ``shaft`` the hex shaft and knob,
+    ``sleeve`` the journal sleeve, ``hood`` the hood."""
     crank: np.ndarray
     sleeve: np.ndarray
     hood: np.ndarray
     info: dict = field(default_factory=dict)
+    shaft: np.ndarray | None = None
 
 
 def crank_frame(cfg: Config = CFG) -> np.ndarray:
@@ -357,86 +362,154 @@ def _on_face(q: np.ndarray, V: np.ndarray, T: np.ndarray, tri: np.ndarray, eps: 
 
 
 FACE_ALIGN = 0.95         # a gap counts only where it closes square to a face (see bearing_probes)
+PROBE_STEP = 1.5          # mm: faces are sampled this densely (a flat face has few vertices)
 
 
-_PROBES: dict = {}
+def _dense(V: np.ndarray, T: np.ndarray, step: float = PROBE_STEP) -> np.ndarray:
+    """Points on the triangles of a mesh, no further than ``step`` apart
+    (the vertices plus a barycentric grid on every large triangle)."""
+    pts = [V[np.unique(T)]]
+    a, b, c = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]
+    edge = np.max(np.stack([np.linalg.norm(b - a, axis=1), np.linalg.norm(c - b, axis=1),
+                            np.linalg.norm(a - c, axis=1)]), axis=0)
+    n = np.ceil(edge / step).astype(int)
+    for k in np.unique(n[n > 1]):
+        sel = n == k
+        ij = np.array([(i, j) for i in range(k + 1) for j in range(k + 1 - i)
+                       if 0 < i + j < k + 1 and not (i == 0 and j == 0)], dtype=float) / k
+        w1, w2 = ij[:, 0][None, :, None], ij[:, 1][None, :, None]
+        A_, B_, C_ = a[sel][:, None], b[sel][:, None], c[sel][:, None]
+        pts.append((A_ + w1 * (B_ - A_) + w2 * (C_ - A_)).reshape(-1, 3))
+    return np.unique(np.round(np.vstack(pts), 6), axis=0)
 
 
-def bearing_probes(cfg: Config = CFG, n_phase: int = 3) -> dict:
-    """Linearised gap constraints between the crank train and the parts that
-    hold it, from the meshes at the nominal pose: every vertex of a moving
-    part within ``D_MAX`` of a fixed part (and every fixed vertex within
-    ``D_MAX`` of a moving part) gives a point ``P``, the unit direction
-    ``N`` in which that gap closes and the gap ``G`` (crank frame).  Only
-    gaps that meet the inside of a face, square to it, are kept (|N . face
-    normal| >= ``FACE_ALIGN``): a corner facing an edge (e.g. a toe tooth
-    tip beside the top of the cheek, which it passes with its axial gap)
-    would linearise to a false wall.  Real edge contacts are kept from the
-    other side (the edge's vertices meet a face of the other part).  The
-    shaft turns, so poses one tooth pitch apart are pooled."""
-    from . import analysis  # noqa: F401  (registers the stand's check bodies)
-    key = (id(cfg), n_phase)
-    if key in _PROBES:
-        return _PROBES[key]
-    L = crank_frame(cfg)
-    Li = np.linalg.inv(L)
-    pitch = 2.0 * math.pi / cfg.gear.z_pinion
-    fixed = {}
-    rows = {k: [] for k in ("P", "N", "G", "body", "fixed")}
-    for k in range(n_phase):
-        parts = {p.part: p for p in A.build(k * pitch / n_phase, cfg)}
-        moving = []
-        for name in _SHAFT + (_SLEEVE,):
-            V, T = _mesh(name, cfg)
-            pose = parts[name].pose
-            moving.append((0 if name in _SHAFT else 1, V @ pose[:3, :3].T + pose[:3, 3], T))
-        lo = np.min([m[1].min(axis=0) for m in moving], axis=0) - D_MAX
-        hi = np.max([m[1].max(axis=0) for m in moving], axis=0) + D_MAX
-        for fi, fname in enumerate(_FIXED):
-            if fname not in fixed:
-                V, T = _mesh(fname, cfg)
-                Tc = _crop(V, T, lo, hi)
-                used = np.unique(Tc)
-                fixed[fname] = (_bvh(V, Tc), V[used], _face_normals(V, Tc), V, Tc)
-            fobj, fverts, fnorm, fV, fT = fixed[fname]
-            for body, Vw, T in moving:
-                near = np.all(Vw >= fverts.min(axis=0) - D_MAX, axis=1) & \
-                    np.all(Vw <= fverts.max(axis=0) + D_MAX, axis=1)
-                d, q, t = _closest(fobj, Vw[near])           # moving vertex -> fixed face
-                N1 = (q - Vw[near]) / d[:, None]
+def _gap_rows(moving: list, fixed_names: tuple, cfg: Config, cache: dict, rows: dict) -> None:
+    """Append gap probes between moving meshes [(body, world vertices,
+    triangles)] and the fixed parts ``fixed_names`` to ``rows`` (world)."""
+    lo = np.min([m[1].min(axis=0) for m in moving], axis=0) - D_MAX
+    hi = np.max([m[1].max(axis=0) for m in moving], axis=0) + D_MAX
+    for fi, fname in enumerate(fixed_names):
+        if fname not in cache:
+            V, T = _mesh(fname, cfg)
+            Tc = _crop(V, T, lo, hi)
+            cache[fname] = None if len(Tc) == 0 else (_bvh(V, Tc), _dense(V, Tc),
+                                                       _face_normals(V, Tc), V, Tc)
+        if cache[fname] is None:
+            continue
+        fobj, fverts, fnorm, fV, fT = cache[fname]
+        for body, Vw, T in moving:
+            Tn = _crop(Vw, T, fverts.min(axis=0) - D_MAX, fverts.max(axis=0) + D_MAX)
+            mpts = _dense(Vw, Tn) if len(Tn) else np.zeros((0, 3))
+            P1 = N1 = G1 = np.zeros((0, 3))
+            if len(mpts):
+                d, q, t = _closest(fobj, mpts)               # moving point -> fixed face
+                N1 = (q - mpts) / d[:, None]
                 ok = ((d < D_MAX) & (np.abs(np.sum(N1 * fnorm[t], axis=1)) >= FACE_ALIGN)
                       & _on_face(q, fV, fT, t))
-                P1, N1, G1 = Vw[near][ok], N1[ok], d[ok]
+                P1, N1, G1 = mpts[ok], N1[ok], d[ok]
+            fv = fverts[np.all(fverts >= Vw.min(axis=0) - D_MAX, axis=1) &
+                        np.all(fverts <= Vw.max(axis=0) + D_MAX, axis=1)]
+            P2 = N2 = np.zeros((0, 3))
+            G2 = np.zeros(0)
+            if len(fv):
                 mobj = _bvh(Vw, T)
                 mnorm = _face_normals(Vw, T)
-                fv = fverts[np.all(fverts >= Vw.min(axis=0) - D_MAX, axis=1) &
-                            np.all(fverts <= Vw.max(axis=0) + D_MAX, axis=1)]
                 d, q, t = _closest(mobj, fv)                 # fixed vertex -> moving face
                 N2 = (fv - q) / d[:, None]
                 ok = ((d < D_MAX) & (np.abs(np.sum(N2 * mnorm[t], axis=1)) >= FACE_ALIGN)
                       & _on_face(q, Vw, T, t))
                 P2, N2, G2 = q[ok], N2[ok], d[ok]
-                P = np.vstack([P1, P2])
-                N = np.vstack([N1, N2])
-                Gv = np.concatenate([G1, G2])
-                rows["P"].append(F.apply(Li, P))
-                rows["N"].append(N @ Li[:3, :3].T)
-                rows["G"].append(Gv)
-                rows["body"].append(np.full(len(Gv), body))
-                rows["fixed"].append(np.full(len(Gv), fi))
-    out = {k: np.concatenate(v) for k, v in rows.items()}
-    _PROBES[key] = out
-    return out
+            Gv = np.concatenate([np.ravel(G1), G2])
+            rows["P"].append(np.vstack([P1.reshape(-1, 3), P2]))
+            rows["N"].append(np.vstack([N1.reshape(-1, 3), N2]))
+            rows["G"].append(Gv)
+            rows["body"].append(np.full(len(Gv), body))
+            rows["fixed"].append(np.full(len(Gv), fi))
+
+
+_PROBES: dict = {}
+
+
+def _to_crank(rows: dict, cfg: Config) -> dict:
+    """Probes in the crank frame; repeats (the phases of a turning part, the
+    shared edges of sampled triangles) merged, keeping the smallest gap."""
+    Li = np.linalg.inv(crank_frame(cfg))
+    out = {k: np.concatenate(v) if len(v) else np.zeros((0,)) for k, v in rows.items()}
+    out["P"] = F.apply(Li, out["P"])
+    out["N"] = out["N"] @ Li[:3, :3].T
+    key = np.c_[np.round(out["P"], 1), np.round(out["N"], 2), out["body"], out["fixed"]]
+    order = np.argsort(out["G"], kind="stable")
+    _, first = np.unique(key[order], axis=0, return_index=True)
+    keep = np.sort(order[first])
+    return {k: v[keep] for k, v in out.items()}
+
+
+def bearing_probes(cfg: Config = CFG, n_phase: int = 3) -> dict:
+    """Linearised gap constraints between the crank train (pinion, sleeve,
+    shaft: bodies 0, 1, 2) and the parts that hold it (stand, hood), from
+    the meshes at the nominal pose: every vertex of a moving part within
+    ``D_MAX`` of a fixed part (and every fixed vertex within ``D_MAX`` of a
+    moving part) gives a point ``P``, the unit direction ``N`` in which
+    that gap closes and the gap ``G`` (crank frame).  Only gaps that meet
+    the inside of a face, square to it, are kept (|N . face normal| >=
+    ``FACE_ALIGN``): a corner facing an edge (e.g. a toe tooth tip beside
+    the top of the cheek, which it passes with its axial gap) would
+    linearise to a false wall.  Real edge contacts are kept from the other
+    side (the edge's vertices meet a face of the other part).  The shaft
+    turns, so poses one tooth pitch apart are pooled."""
+    from . import analysis  # noqa: F401  (registers the stand's check bodies)
+    key = ("crank", id(cfg), n_phase)
+    if key in _PROBES:
+        return _PROBES[key]
+    pitch = 2.0 * math.pi / cfg.gear.z_pinion
+    cache: dict = {}
+    rows = {k: [] for k in ("P", "N", "G", "body", "fixed")}
+    for k in range(n_phase):
+        parts = {p.part: p for p in A.build(k * pitch / n_phase, cfg)}
+        moving = []
+        for body, name in enumerate(_MOVING):
+            V, T = _mesh(name, cfg)
+            pose = parts[name].pose
+            moving.append((body, V @ pose[:3, :3].T + pose[:3, 3], T))
+        _gap_rows(moving, _FIXED, cfg, cache, rows)
+    _PROBES[key] = _to_crank(rows, cfg)
+    return _PROBES[key]
+
+
+def hood_probes(cfg: Config = CFG) -> dict:
+    """The same for the hood (body 0) against the stand: the faces it is
+    pinched between (``stand.HOOD_FIT`` each) and the notch block."""
+    from . import analysis  # noqa: F401
+    key = ("hood", id(cfg))
+    if key not in _PROBES:
+        V, T = _mesh("crank_cap", cfg)
+        rows = {k: [] for k in ("P", "N", "G", "body", "fixed")}
+        _gap_rows([(0, V, T)], _HOOD_FIXED, cfg, {}, rows)
+        _PROBES[key] = _to_crank(rows, cfg)
+    return _PROBES[key]
 
 
 def _feature(x: float, nx: float, body: int, st: dict) -> str:
     if body == 0:
         return "pinion end face on the cheek" if abs(nx) > 0.7 else "spigot in the cheek bearing"
+    if body == 2:
+        return "crank shaft"
     if x > st["tower1"] - 0.05 and abs(nx) > 0.3:
         return "sleeve cone flange on the tower's outer edge"
     if abs(nx) > 0.7:
         return "sleeve flange on the tower's inner face"
     return "sleeve journal in the tower bearing"
+
+
+# small-motion variables of the crank train (crank frame):
+#   shaft  t = (tx, ty, tz), tilt wy, yaw wz          (its turn about x is the drive)
+#   pinion on the shaft: shift (uy, uz), rock (py, pz) about its bore centre, inside the hex play
+#   sleeve on the shaft: shift (vy, vz), rock (qy, qz) about its bore centre, slide s along it
+#   hood:  shift (hx, hy, hz), turn (hwx, hwy, hwz) about the cap pin
+IX = dict(t=0, wy=3, wz=4, u=5, p=7, v=9, q=11, s=13, h=14, hw=17)
+NVAR = 20
+_W = np.array([1.0, 1.0, 1.0, 20.0, 20.0, 1.0, 1.0, 20.0, 20.0, 1.0, 1.0, 20.0, 20.0, 1.0,
+               1.0, 1.0, 1.0, 20.0, 20.0, 20.0])          # rad weighted by a 20 mm lever
 
 
 def _solve_pose(stages, Ab, bb, bounds, cfg: Config) -> tuple[np.ndarray, float]:
@@ -454,60 +527,136 @@ def _solve_pose(stages, Ab, bb, bounds, cfg: Config) -> tuple[np.ndarray, float]
         A_ub = np.vstack([A_ub, -c])
         b_ub = np.append(b_ub, -(opt - (1.0 - frac) * abs(opt)) + 1e-9)
     n = Ab.shape[1]
-    w = np.array([1.0, 1.0, 1.0, 20.0, 20.0, 1.0, 0.1, 0.1])   # rad weighted by a 20 mm lever
     A2 = np.block([[A_ub, np.zeros((len(A_ub), n))],
                    [np.eye(n), -np.eye(n)], [-np.eye(n), -np.eye(n)]])
     b2 = np.concatenate([b_ub, np.zeros(2 * n)])
-    r = linprog(np.concatenate([np.zeros(n), w]), A_ub=A2, b_ub=b2,
+    r = linprog(np.concatenate([np.zeros(n), _W]), A_ub=A2, b_ub=b2,
                 bounds=list(bounds) + [(0, None)] * n, method="highs")
     if r.status != 0:
         raise RuntimeError(f"crank pose LP failed: {r.message}")
     return r.x[:n], opt
 
 
+def _rows_moving(P: np.ndarray, N: np.ndarray, body: np.ndarray, cp: np.ndarray,
+                 cq: np.ndarray) -> np.ndarray:
+    """Rows N . (displacement of point P of its body) in the variables."""
+    R = np.zeros((len(P), NVAR))
+    PxN = np.cross(P, N)
+    R[:, 0:3] = N
+    R[:, IX["wy"]], R[:, IX["wz"]] = PxN[:, 1], PxN[:, 2]
+    pin, slv = body == 0, body == 1
+    QxN = np.cross(P - cp, N)
+    R[pin, IX["u"]], R[pin, IX["u"] + 1] = N[pin, 1], N[pin, 2]
+    R[pin, IX["p"]], R[pin, IX["p"] + 1] = QxN[pin, 1], QxN[pin, 2]
+    QxN = np.cross(P - cq, N)
+    R[slv, IX["v"]], R[slv, IX["v"] + 1] = N[slv, 1], N[slv, 2]
+    R[slv, IX["q"]], R[slv, IX["q"] + 1] = QxN[slv, 1], QxN[slv, 2]
+    R[slv, IX["s"]] = N[slv, 0]
+    return R
+
+
+def _rows_hood(P: np.ndarray, N: np.ndarray, pin: np.ndarray) -> np.ndarray:
+    """Rows N . (displacement of point P of the hood)."""
+    R = np.zeros((len(P), NVAR))
+    R[:, IX["h"]:IX["h"] + 3] = N
+    R[:, IX["hw"]:IX["hw"] + 3] = np.cross(P - pin, N)
+    return R
+
+
+def _hex_rows(x_ends, centre_x: float, iu: int, ir: int, play: float, margin: float):
+    """Play of a hex fit for any shaft angle: the relative shift at both
+    ends of the bore stays inside a ``HEX_SIDES``-gon round the hexagon's
+    corner circle (radius play / cos 30 deg)."""
+    rows, rhs = [], []
+    rad = play / math.cos(math.pi / 6.0) - margin
+    for x in x_ends:
+        dx = x - centre_x
+        for k in range(HEX_SIDES):
+            a = 2.0 * math.pi * k / HEX_SIDES
+            ny, nz = math.cos(a), math.sin(a)
+            r = np.zeros(NVAR)
+            r[iu], r[iu + 1] = ny, nz                 # shift
+            r[ir], r[ir + 1] = -nz * dx, ny * dx      # rock (y, z) moves the end by (+rz dx, -ry dx)
+            rows.append(r)
+            rhs.append(rad)
+    return rows, rhs
+
+
 _CASES: dict = {}
 
 
 def crank_cases(cfg: Config = CFG, margin: float = 0.0) -> dict:
-    """Extreme positions of the crank train inside its bearings.
+    """Extreme positions of the crank train inside its clearances.
 
-    The shaft (with pinion) is a rigid body: three translations and two
-    tilts (its turning is the drive).  The sleeve follows it on the hex
-    bar but slides along it between the pinion hub and the crank arm; the
-    hood may be anywhere between its drawn position and its settled one
-    (``hood_settle``).
-    Each case extremises one motion (at the pitch point of the mesh, or a
-    tilt, or the end float) subject to every bearing gap staying >=
-    ``margin`` (linearised gap constraints from the meshes, see
-    ``bearing_probes``; second-order error < 0.01 mm), then takes the
-    smallest motion that reaches it.  Returns name -> CrankPose."""
+    Bodies: the hex shaft (three translations, tilt, yaw: its turning is
+    the drive); the pinion on it, free to shift and rock inside its hex
+    bore's play; the sleeve, free to shift, rock and slide along the shaft
+    between the pinion hub and the crank arm; the hood, free to move and
+    turn as far as the tower's jaws, its ramp and the cap pin let it.
+    Each case extremises one motion of the pinion (its pitch point, a tilt,
+    the end float, or the end float and then a tilt) subject to every gap
+    staying >= ``margin`` (linearised gap constraints from the meshes, see
+    ``bearing_probes`` and ``hood_probes``; hex plays analytically; second
+    order error < 0.01 mm), then takes the smallest motion that reaches it.
+    Returns name -> CrankPose."""
     key = (id(cfg), round(margin, 6))
     if key in _CASES:
         return _CASES[key]
-    pr = bearing_probes(cfg)
-    st = D.stations(cfg)
+    pr, hp = bearing_probes(cfg), hood_probes(cfg)
+    st, f, c = D.stations(cfg), cfg.fits, cfg.crank
     L = crank_frame(cfg)
-    P, N = pr["P"], pr["N"]
-    PxN = np.cross(P, N)
-    drop, slide = (L[:3, :3].T @ v for v in hood_settle(cfg))      # crank frame
-    Ab = np.zeros((len(P), 8))                   # v = [tx, ty, tz, wy, wz, s, a, b]
-    Ab[:, 0:3] = N
-    Ab[:, 3], Ab[:, 4] = PxN[:, 1], PxN[:, 2]
-    Ab[:, 5] = N[:, 0] * (pr["body"] == 1)
-    hood = pr["fixed"] == 1                      # the hood moves by a*drop + b*slide
-    Ab[:, 6] = -(N @ drop) * hood
-    Ab[:, 7] = -(N @ slide) * hood
+    Li = np.linalg.inv(L)
+    lx = L[0, 3]
+    cp = np.array([0.5 * (st["spig0"] + st["hub1"]) - lx, 0.0, 0.0])      # pinion bore centre
+    cq = np.array([0.5 * (st["sleeve0"] + st["sleeve1"]) - lx, 0.0, 0.0])  # sleeve bore centre
+    tb = S.tower_box(cfg)
+    pin_w = np.array([tb["pin_x"], tb["pin_y"], tb["pin_z"]])
+    pin = F.apply(Li, pin_w)
+    # moving parts against the stand and the hood
+    Ab = _rows_moving(pr["P"], pr["N"], pr["body"].astype(int), cp, cq)
+    hood_rows = pr["fixed"] == 1
+    Ab[hood_rows] -= _rows_hood(pr["P"][hood_rows], pr["N"][hood_rows], pin)
     bb = pr["G"] - margin
-    bounds = [(None, None)] * 5 + [(margin - (st["sleeve0"] - st["hub1"]),
-                                    (st["arm0"] - st["sleeve1"]) - margin), (0.0, 1.0), (0.0, 1.0)]
+    # the hood against the stand.  Internal fits (hood in the tower, hex bores,
+    # cap pin) are not seen by the mesh sweeps, so a positive ``margin``
+    # (poses kept short of contact for the meshes) does not shrink them; a
+    # negative one (the envelope) widens them like every other clearance
+    m_int = min(margin, 0.0)
+    Ab = np.vstack([Ab, _rows_hood(hp["P"], hp["N"], pin)])
+    bb = np.concatenate([bb, hp["G"] - m_int])
+    tags = (["probe"] * len(pr["G"])) + (["hood on the tower's jaws, ramp and notch block"] * len(hp["G"]))
+    # hex plays (internal fits) and the cap pin (horizontal play of the hood at the pin)
+    for ends, centre, iu, ir, tag in (((st["spig0"], st["hub1"]), cp[0] + lx, IX["u"], IX["p"],
+                                       "pinion rocks on the hex shaft"),
+                                      ((st["sleeve0"], st["sleeve1"]), cq[0] + lx, IX["v"], IX["q"],
+                                       "sleeve rocks on the hex shaft")):
+        rows, rhs = _hex_rows(ends, centre, iu, ir, f.hex, m_int)
+        Ab = np.vstack([Ab, rows])
+        bb = np.concatenate([bb, rhs])
+        tags += [tag] * len(rhs)
+    for z in (tb["pin_z"], tb["z_top"]):
+        Pk = F.apply(Li, np.array([tb["pin_x"], tb["pin_y"], z]))
+        for k in range(HEX_SIDES):
+            a = 2.0 * math.pi * k / HEX_SIDES
+            e = Li[:3, :3] @ np.array([math.cos(a), math.sin(a), 0.0])     # horizontal, crank frame
+            r = np.zeros(NVAR)
+            r[IX["h"]:IX["h"] + 3] = e
+            r[IX["hw"]:IX["hw"] + 3] = np.cross(Pk - pin, e)
+            Ab = np.vstack([Ab, r])
+            bb = np.append(bb, 2.0 * f.snug - m_int)
+            tags.append("hood on its cap pin")
+    bounds = [(None, None)] * NVAR
+    bounds[IX["s"]] = (margin - (st["sleeve0"] - st["hub1"]), (st["arm0"] - st["sleeve1"]) - margin)
+    # objectives: motions of the pinion
     g = G.pinion_geom(cfg)
     a_mid = 0.5 * (g.a_inner + g.a_outer)
-    pm = np.array([a_mid * math.cos(g.gamma), 0.0, a_mid * math.sin(g.gamma)]) - [L[0, 3], 0.0, 0.0]
-    UZ = np.array([0, 0, 1, -pm[0], 0, 0, 0, 0], float)    # pitch point, towards the ring
-    UY = np.array([0, 1, 0, 0, pm[0], 0, 0, 0], float)     # pitch point, along the pitch line
-    WY = np.array([0, 0, 0, 1, 0, 0, 0, 0], float)         # tilt: spigot towards the ring
-    WZ = np.array([0, 0, 0, 0, 1, 0, 0, 0], float)         # yaw
-    TX = np.array([1, 0, 0, 0, 0, 0, 0, 0], float)         # end float, outwards
+    pm = np.array([a_mid * math.cos(g.gamma) - lx, 0.0, a_mid * math.sin(g.gamma)])
+
+    UZ = np.zeros(NVAR); UZ[2] = 1; UZ[IX["wy"]] = -pm[0]; UZ[IX["u"] + 1] = 1; UZ[IX["p"]] = -(pm[0] - cp[0])
+    UY = np.zeros(NVAR); UY[1] = 1; UY[IX["wz"]] = pm[0]; UY[IX["u"]] = 1; UY[IX["p"] + 1] = pm[0] - cp[0]
+    WY = np.zeros(NVAR); WY[IX["wy"]] = 1; WY[IX["p"]] = 1         # tilt: spigot towards the ring
+    WZ = np.zeros(NVAR); WZ[IX["wz"]] = 1; WZ[IX["p"] + 1] = 1     # yaw
+    TX = np.zeros(NVAR); TX[0] = 1                                 # end float, outwards
     spec = {"crank_up": [(UZ, .999)], "crank_down": [(-UZ, .999)],
             "crank_side_plus": [(UY, .999)], "crank_side_minus": [(-UY, .999)],
             "tilt_spigot_up": [(WY, .999)], "tilt_spigot_down": [(-WY, .999)],
@@ -516,36 +665,56 @@ def crank_cases(cfg: Config = CFG, margin: float = 0.0) -> dict:
     for tn, tc in (("tilt_spigot_up", WY), ("tilt_spigot_down", -WY)):
         spec[tn + "_in"] = [(tc, 0.7), (-TX, .999)]
         spec[tn + "_out"] = [(tc, 0.7), (TX, .999)]
+    for fn, fc in (("float_out", TX), ("float_in", -TX)):          # full float, then tilt
+        spec[fn + "_tilt_up"] = [(fc, .999), (WY, .999)]
+        spec[fn + "_tilt_down"] = [(fc, .999), (-WY, .999)]
     out = {}
+
+    def pose(T, W):
+        ang = float(np.linalg.norm(W))
+        R = F.rot(W / ang, ang) if ang > 1e-12 else np.eye(4)
+        return L @ F.trans(T) @ R @ Li
     for name, stages in spec.items():
         v, _ = _solve_pose(stages, Ab, bb, bounds, cfg)
-        tx, ty, tz, wy, wz, s, a, b = (float(x) for x in v)
-        w = np.array([0.0, wy, wz])
-        ang = float(np.linalg.norm(w))
-        R = F.rot(w / ang, ang) if ang > 1e-12 else np.eye(4)
-        M = F.trans([tx, ty, tz]) @ R
-        Li = np.linalg.inv(L)
-        crank = L @ M @ Li
-        sleeve = L @ F.trans([s, 0.0, 0.0]) @ M @ Li
-        d0, d1 = hood_settle(cfg)
-        hood = F.trans(a * d0 + b * d1)
+        t = v[0:3]
+        w = np.array([0.0, v[IX["wy"]], v[IX["wz"]]])
+        u = np.array([0.0, v[IX["u"]], v[IX["u"] + 1]])
+        ph = np.array([0.0, v[IX["p"]], v[IX["p"] + 1]])
+        vv = np.array([v[IX["s"]], v[IX["v"]], v[IX["v"] + 1]])
+        ps = np.array([0.0, v[IX["q"]], v[IX["q"] + 1]])
+        ht, hw = v[IX["h"]:IX["h"] + 3], v[IX["hw"]:IX["hw"] + 3]
+        shaft = pose(t, w)
+        pinion = pose(t + u - np.cross(ph, cp), w + ph)
+        sleeve = pose(t + vv - np.cross(ps, cq), w + ps)
+        hood = pose(ht - np.cross(hw, pin), hw)
         slack = Ab @ v - bb
         act = np.nonzero(slack > -2e-3)[0]
-        limits = sorted({f"{_feature(P[i, 0] + L[0, 3], N[i, 0], int(pr['body'][i]), st)}"
-                         f" ({_FIXED[int(pr['fixed'][i])].split('@')[0].replace('crank_cap', 'hood')})"
-                         for i in act})
-        if abs(s - bounds[5][0]) < 2e-3:
-            limits.append("pinion hub on the sleeve flange")
-        if abs(s - bounds[5][1]) < 2e-3:
-            limits.append("crank arm on the sleeve")
-        if a > 0.998 and b > 0.998:
-            limits.append("hood settled on its ramp and pin")
-        u_pm = np.array([tx + wy * pm[2], ty + wz * pm[0], tz - wy * pm[0]])
-        out[name] = CrankPose(crank, sleeve, hood, dict(
-            pitch_point_mm=[round(x, 4) for x in u_pm], end_float_mm=round(tx, 4),
-            tilt_deg=round(math.degrees(wy), 4), yaw_deg=round(math.degrees(wz), 4),
-            sleeve_slide_mm=round(s, 4), hood_drop=round(a, 3), hood_slide=round(b, 3),
-            limited_by=limits))
+        limits = set()
+        n_pr = len(pr["G"])
+        for i in act:
+            if i < n_pr:
+                limits.add(f"{_feature(pr['P'][i, 0] + lx, pr['N'][i, 0], int(pr['body'][i]), st)}"
+                           f" ({_FIXED[int(pr['fixed'][i])].split('@')[0].replace('crank_cap', 'hood')})")
+            else:
+                limits.add(tags[i])
+        s = v[IX["s"]]
+        if abs(s - bounds[IX["s"]][0]) < 2e-3:
+            limits.add("pinion hub on the sleeve flange")
+        if abs(s - bounds[IX["s"]][1]) < 2e-3:
+            limits.add("crank arm on the sleeve")
+        u_pm = np.array([t[0] + w[1] * pm[2] + ph[1] * pm[2],
+                         t[1] + w[2] * pm[0] + u[1] + ph[2] * (pm[0] - cp[0]),
+                         t[2] - w[1] * pm[0] + u[2] - ph[1] * (pm[0] - cp[0])])
+        hw_world = L[:3, :3] @ hw
+        out[name] = CrankPose(pinion, sleeve, hood, dict(
+            pitch_point_mm=[round(float(x), 4) for x in u_pm], end_float_mm=round(float(t[0]), 4),
+            tilt_deg=round(math.degrees(w[1] + ph[1]), 4), yaw_deg=round(math.degrees(w[2] + ph[2]), 4),
+            pinion_rock_deg=round(math.degrees(float(np.hypot(ph[1], ph[2]))), 4),
+            sleeve_rock_deg=round(math.degrees(float(np.hypot(ps[1], ps[2]))), 4),
+            sleeve_slide_mm=round(float(s), 4),
+            hood_shift_mm=[round(float(x), 4) for x in L[:3, :3] @ ht],
+            hood_turn_deg=[round(math.degrees(float(x)), 4) for x in hw_world],
+            limited_by=sorted(limits)), shaft)
     _CASES[key] = out
     return out
 
@@ -584,5 +753,5 @@ def pose_kwargs(cp: CrankPose, cfg: Config = CFG, margin: float = 0.0) -> dict:
     """``assembly.build`` keywords for a crank pose, with the rotor where it
     then rests and turned to centre the teeth in their backlash."""
     rd = ring_follow(cp.crank, cfg, margin=margin)[0]
-    return dict(crank_delta=cp.crank, sleeve_delta=cp.sleeve, hood_delta=cp.hood,
-                ring_delta=rd, lag=ring_lag(cp.crank, rd, cfg))
+    return dict(crank_delta=cp.crank, shaft_delta=cp.shaft, sleeve_delta=cp.sleeve,
+                hood_delta=cp.hood, ring_delta=rd, lag=ring_lag(cp.crank, rd, cfg))

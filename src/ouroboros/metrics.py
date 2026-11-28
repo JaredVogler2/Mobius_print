@@ -132,8 +132,8 @@ def tooth_strength(cfg: Config = CFG, sigma_allow: float = 20.0) -> dict:
     g = cfg.gear
     m_mean = g.m_outer * (g.r_ring - 0.5 * g.face) / g.r_ring
     y_pinion, y_ring = 0.30, 0.45                      # form factors (virtual teeth 16 / ~400)
-    f_p = sigma_allow * g.face * m_mean * y_pinion
-    return dict(m_mean=m_mean, tooth_force_limit_N=f_p,
+    f_p = sigma_allow * g.face_eff * m_mean * y_pinion  # the ring's trimmed teeth set the face
+    return dict(m_mean=m_mean, face_mm=g.face_eff, tooth_force_limit_N=f_p,
                 crank_torque_limit_Nmm=f_p * (g.r_pinion - 0.5 * g.face * math.sin(g.gamma_pinion)),
                 assumed_allowable_MPa=sigma_allow,
                 note="the 16T pinion is the designated replaceable weak link")

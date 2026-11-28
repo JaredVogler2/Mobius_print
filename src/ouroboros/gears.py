@@ -76,6 +76,25 @@ class BevelGeom:
         return self.z / math.cos(self.gamma)
 
 
+def ring_teeth(cfg: Config = CFG, phase: float = 0.0) -> list[cq.Shape]:
+    """The ring's teeth (gear-local frame), trimmed at both ends of the face
+    (``Gear.ring_trim_heel`` / ``ring_trim_toe``)."""
+    g = cfg.gear
+    return bevel_teeth(ring_geom(cfg), phase, a_out=g.ring_a_out, a_in=g.ring_a_in,
+                       tip_relief=g.toe_tip_relief)
+
+
+def pinion_teeth(cfg: Config = CFG) -> list[cq.Shape]:
+    """The pinion's teeth (gear-local frame), as fused into the part: they
+    run on to the bearer, are crowned (thinned towards both ends of the
+    ring's face) and lowered towards the toe."""
+    g = cfg.gear
+    gp = pinion_geom(cfg)
+    return bevel_teeth(gp, math.pi / gp.z, a_out=cfg.bearer.pinion_a0, toe_relief=g.toe_relief,
+                       tip_relief=g.toe_tip_relief, heel_relief=g.heel_relief,
+                       crown_at=0.5 * (g.ring_a_in + g.ring_a_out))
+
+
 def ring_geom(cfg: Config = CFG) -> BevelGeom:
     """Rotor ring gear (crown-like, gamma ~ 78.7 deg)."""
     g = cfg.gear
@@ -152,52 +171,81 @@ def _polar_pt(a: float, theta: float) -> tuple[float, float]:
     return (a * math.sin(theta), a * math.cos(theta))
 
 
-def bevel_envelope(g: BevelGeom, m_root: float = 0.04, a_out: float | None = None) -> cq.Solid:
+def bevel_envelope(g: BevelGeom, m_root: float = 0.04, a_out: float | None = None,
+                   a_in: float | None = None, tip_relief: float = 0.0) -> cq.Solid:
     """Solid of revolution bounding the toothed zone: between the inner and
     outer spheres, from just below the root cone up to the face cone.
-    ``a_out`` trims the teeth at another outer sphere (the pinion's teeth
-    run on past the ring's heel into its bearer cone)."""
+    ``a_out`` / ``a_in`` trim the teeth at other spheres (the pinion's
+    teeth run on past the ring's heel into its bearer cone; the ring's
+    teeth are trimmed short of both ends of the pinion's).  ``tip_relief``
+    (mm) lowers the tips at the toe, tapering to nothing at mid-face: a
+    shaft tilted towards the toe keeps its tip clearance there."""
     a_out = g.a_outer if a_out is None else a_out
+    a_in = g.a_inner if a_in is None else a_in
     t0, t1 = g.gamma_f - m_root, g.gamma_a
     tm = 0.5 * (t0 + t1)
+    a_mid = 0.5 * (a_in + a_out)
+    t_toe = t1 - tip_relief / a_in               # the tip cone at the toe, lowered
     wp = (cq.Workplane("XZ")
-          .moveTo(*_polar_pt(g.a_inner, t1))
+          .moveTo(*_polar_pt(a_in, t_toe))
+          .lineTo(*_polar_pt(a_mid, t1))
           .lineTo(*_polar_pt(a_out, t1))
           .threePointArc(_polar_pt(a_out, tm), _polar_pt(a_out, t0))
-          .lineTo(*_polar_pt(g.a_inner, t0))
-          .threePointArc(_polar_pt(g.a_inner, tm), _polar_pt(g.a_inner, t1))
+          .lineTo(*_polar_pt(a_in, t0))
+          .threePointArc(_polar_pt(a_in, 0.5 * (t0 + t_toe)), _polar_pt(a_in, t_toe))
           .close())
     return wp.revolve(360, (0, 0, 0), (0, 1, 0)).val()
 
 
-def _relieved(g: BevelGeom, lam: float, toe_relief: float) -> BevelGeom:
-    """Geometry of the section at cone distance ``lam`` when the tooth is
-    thinned linearly towards the toe: ``toe_relief`` mm less circular
-    thickness at the inner end of the face, nothing at the outer end."""
-    if toe_relief <= 0.0:
+def _relief_mm(g: BevelGeom, lam: float, toe: float, heel: float, a_c: float) -> float:
+    """Circular thickness taken off at cone distance ``lam``: nothing at
+    ``a_c``, ``toe`` mm at the inner end of the face, ``heel`` mm at its
+    outer end, linear in between (and on beyond)."""
+    if lam <= a_c:
+        return toe * (a_c - lam) / (a_c - g.a_inner) if toe > 0.0 else 0.0
+    return heel * (lam - a_c) / (g.a_outer - a_c) if heel > 0.0 else 0.0
+
+
+def _relieved(g: BevelGeom, lam: float, toe_relief: float, heel_relief: float = 0.0,
+              a_c: float | None = None) -> BevelGeom:
+    """Geometry of the section at cone distance ``lam`` of a tooth thinned
+    lengthwise (``_relief_mm``; by default only towards the toe, from
+    nothing at the outer end)."""
+    a_c = g.a_outer if a_c is None else a_c
+    r = _relief_mm(g, lam, toe_relief, heel_relief, a_c)
+    if r <= 0.0:
         return g
     from dataclasses import replace
-    frac = (g.a_outer - lam) / (g.a_outer - g.a_inner)
-    e = toe_relief * frac / (2.0 * lam * math.sin(g.gamma))       # angular half-thickness taken off
+    e = r / (2.0 * lam * math.sin(g.gamma))                 # angular half-thickness taken off
     return replace(g, backlash=g.backlash + 4.0 * g.r_pitch * e)
 
 
-def bevel_tooth(g: BevelGeom, a_out: float | None = None, toe_relief: float = 0.0) -> cq.Shape:
+def bevel_tooth(g: BevelGeom, a_out: float | None = None, toe_relief: float = 0.0,
+                a_in: float | None = None, tip_relief: float = 0.0, heel_relief: float = 0.0,
+                crown_at: float | None = None) -> cq.Shape:
     """One tooth (centred on azimuth 0) trimmed to the toothed zone.  With
     ``toe_relief`` the tooth is thinned linearly towards its small end
     (lengthwise relief): a shaft that tilts in its bearings then loads the
-    heel of the face instead of jamming at the toe."""
+    heel of the face instead of jamming at the toe.  With ``heel_relief``
+    it is crowned: full thickness at ``crown_at``, thinned towards both
+    ends, so a shaft that also yaws (skews the teeth) keeps its backlash."""
     lam1, lam2 = 0.80 * g.a_inner, 1.12 * g.a_outer
-    w1 = _tooth_section(_relieved(g, lam1, toe_relief), lam1)
-    w2 = _tooth_section(_relieved(g, lam2, toe_relief), lam2)
-    raw = cq.Solid.makeLoft([w1, w2], ruled=True)
-    return raw.intersect(bevel_envelope(g, a_out=a_out))
+    if heel_relief > 0.0 or crown_at is not None:
+        a_c = 0.5 * (g.a_inner + g.a_outer) if crown_at is None else crown_at
+        wires = [_tooth_section(_relieved(g, lam, toe_relief, heel_relief, a_c), lam)
+                 for lam in (lam1, a_c, lam2)]
+    else:
+        wires = [_tooth_section(_relieved(g, lam, toe_relief), lam) for lam in (lam1, lam2)]
+    raw = cq.Solid.makeLoft(wires, ruled=True)
+    return raw.intersect(bevel_envelope(g, a_out=a_out, a_in=a_in, tip_relief=tip_relief))
 
 
 def bevel_teeth(g: BevelGeom, phase: float = 0.0, a_out: float | None = None,
-                toe_relief: float = 0.0) -> list[cq.Shape]:
+                toe_relief: float = 0.0, a_in: float | None = None,
+                tip_relief: float = 0.0, heel_relief: float = 0.0,
+                crown_at: float | None = None) -> list[cq.Shape]:
     """All ``z`` teeth; a tooth centre sits at azimuth ``phase`` (about +Z)."""
-    tooth = bevel_tooth(g, a_out, toe_relief)
+    tooth = bevel_tooth(g, a_out, toe_relief, a_in, tip_relief, heel_relief, crown_at)
     out = []
     for k in range(g.z):
         ang = math.degrees(phase + k * g.pitch_angle)

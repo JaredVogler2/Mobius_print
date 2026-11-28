@@ -118,21 +118,28 @@ def segment_yaw_matrix(k: int, yaw: float, cfg: Config = CFG) -> np.ndarray:
 
 
 def segment_fit_yaw(cfg: Config = CFG) -> float:
-    """Largest yaw (rad) the tenon's snug fit allows in its slot: the 7 mm
-    side turns until its corners meet the slot walls."""
+    """Yaw (rad) a clamped segment can have: its V-seat holds it, so this is
+    the yaw of a rib printed ``band.VSEAT_ERR`` off at one end."""
+    return B.vseat_yaw_tol(cfg)
+
+
+def segment_loose_yaw(cfg: Config = CFG) -> float:
+    """Yaw (rad) the tenon alone allows before the key is driven: the 7 mm
+    side turns until its corners meet the slot's radial walls."""
     return 2.0 * cfg.fits.snug / cfg.strut.tenon_w
 
 
 def build(phi: float = 0.0, cfg: Config = CFG, lag=None, explode: float = 0.0,
           rotor_shift=None, crank_delta=None, ring_delta=None, hood_delta=None,
-          sleeve_delta=None, segment_yaw=None) -> list[PartInst]:
+          sleeve_delta=None, segment_yaw=None, shaft_delta=None) -> list[PartInst]:
     """All part instances at crank angle ``phi`` (rad).  ``lag`` (rad) is an
     optional rotor angle error (backlash study); ``rotor_shift`` an optional
     displacement of the rotor in its own frame (negative controls);
-    ``crank_delta`` / ``ring_delta`` / ``hood_delta`` / ``sleeve_delta``
-    small world motions of the crank shaft, the rotor, the hood and the
-    sleeve (tolerance poses, see ``tolerance.py``; the sleeve follows the
-    crank unless given).  ``segment_yaw`` (rad, a number or one per segment)
+    ``crank_delta`` / ``ring_delta`` / ``hood_delta`` / ``sleeve_delta`` /
+    ``shaft_delta`` small world motions of the pinion (with the cross pin),
+    the rotor, the hood, the sleeve and the hex shaft with its knob
+    (tolerance poses, see ``tolerance.py``; the shaft follows the pinion
+    and the sleeve the shaft unless given).  ``segment_yaw`` (rad, a number or one per segment)
     turns each band segment and its key about its tenon, parallel to the
     rotor axis (the play its tenon has in the slot).  ``explode`` > 0 spreads
     the sub-assemblies along their real assembly paths (visualisation)."""
@@ -162,7 +169,7 @@ def build(phi: float = 0.0, cfg: Config = CFG, lag=None, explode: float = 0.0,
     for k in range(len(cfg.roller.angles_deg)):
         th = S.roller_polar(k, cfg)
         inward = F.rotor_to_world(cfg)[:3, :3] @ (-F.e_r(th))
-        out_pin = F.rotor_to_world(cfg)[:3, :3] @ (-F.E_Z)
+        out_pin = F.rotor_to_world(cfg)[:3, :3] @ F.E_Z           # pins come out to the front
         add(PartInst(f"ROL-{k + 1:02d}", "roller", F.trans(16.0 * ex * inward) @ S.roller_pose(k, cfg),
                      "gray", group="base"))
         add(PartInst(f"PIN-R{k + 1}", "pin_roller",
@@ -180,13 +187,14 @@ def build(phi: float = 0.0, cfg: Config = CFG, lag=None, explode: float = 0.0,
         add(PartInst(f"KEY-{k + 1:02d}", "tusk_key", RP @ Y @ back @ key_local(k, cfg),
                      "accent", True, "rotor"))
     CK0 = F.trans(crank_out) @ crank_pose(phi, cfg)
-    CK = CK0 if crank_delta is None else crank_delta @ CK0
-    SK = CK if sleeve_delta is None else sleeve_delta @ CK0
+    CK = CK0 if crank_delta is None else crank_delta @ CK0         # pinion
+    CS = CK if shaft_delta is None else shaft_delta @ CK0          # hex shaft
+    SK = CS if sleeve_delta is None else sleeve_delta @ CK0
     st = D.stations(cfg)
-    add(PartInst("CRK-01", "crankshaft", F.trans([58.0 * ex, 0, 0]) @ CK, "gray", True, "crank"))
+    add(PartInst("CRK-01", "crankshaft", F.trans([58.0 * ex, 0, 0]) @ CS, "gray", True, "crank"))
     add(PartInst("PNN-01", "pinion", F.trans([8.0 * ex, 0, 0]) @ CK, "gray", True, "crank"))
     add(PartInst("SLV-01", "crank_sleeve", F.trans([30.0 * ex, 0, 0]) @ SK, "gray", True, "crank"))
-    add(PartInst("KNB-01", "knob", F.trans([84.0 * ex, 0, 0]) @ CK, "accent", True, "crank"))
+    add(PartInst("KNB-01", "knob", F.trans([84.0 * ex, 0, 0]) @ CS, "accent", True, "crank"))
     pl = D.xpin_len(cfg)
     m = F.frame([st["xpin"], 0, -0.5 * pl + 26.0 * ex], [0, 0, 1], [0, 1, 0])
     add(PartInst("PIN-S1", "pin_shaft", F.trans([8.0 * ex, 0, 0]) @ CK @ m, "accent", True, "crank"))

@@ -21,12 +21,38 @@ RIM_TIP_FLAT = 0.2      # mm taken off the V tip: clears the roller groove botto
 
 
 def rim_profile(cfg: Config = CFG, grow: float = 0.0):
-    """(rho, z) triangle of the V rim, optionally grown (grooves, keep-outs)."""
+    """(rho, z) outline of the V rim (base, rear flank, flattened tip, front
+    flank), or with ``grow`` the cavity that stands ``grow`` off every face
+    (``rim_offset_profile``)."""
+    if grow > 0.0:
+        return rim_offset_profile(cfg, grow, grow, grow)
     t = cfg.track
-    hw, h = 0.5 * t.rim_w + 1.4 * grow, t.rim_h + 1.4 * grow
+    hw, h = 0.5 * t.rim_w, t.rim_h
     wf = RIM_TIP_FLAT * hw / h                   # the sharp tip is flattened (it prints blunt)
     return [(t.r_out - 0.01, cfg.rim_z - hw), (t.r_out + h - RIM_TIP_FLAT, cfg.rim_z - wf),
             (t.r_out + h - RIM_TIP_FLAT, cfg.rim_z + wf), (t.r_out - 0.01, cfg.rim_z + hw)]
+
+
+def rim_offset_profile(cfg: Config = CFG, rear: float = 0.0, front: float = 0.0,
+                       tip: float | None = None, rho_lo: float | None = None):
+    """(rho, z) cavity round the V rim whose rear flank (towards the apex),
+    front flank and flattened tip stand ``rear``, ``front`` and ``tip`` mm
+    off the rim, measured normal to each face (offset lines, sharp
+    corners), reaching in to ``rho_lo``: the groove of a notch or catcher."""
+    t = cfg.track
+    hw, h = 0.5 * t.rim_w, t.rim_h
+    nn = math.hypot(hw, h)
+    tip = max(rear, front) if tip is None else tip
+    rho_lo = t.r_out - 1.0 if rho_lo is None else rho_lo
+    r_tip = t.r_out + h - RIM_TIP_FLAT + tip
+
+    def z_rear(rho):                              # rear flank line, offset by ``rear``
+        return cfg.rim_z - hw + (hw * (rho - t.r_out) - rear * nn) / h
+
+    def z_front(rho):
+        return cfg.rim_z + hw - (hw * (rho - t.r_out) - front * nn) / h
+    return [(rho_lo, z_rear(rho_lo)), (r_tip, z_rear(r_tip)), (r_tip, z_front(r_tip)),
+            (rho_lo, z_front(rho_lo))]
 
 
 def ring_profile(cfg: Config = CFG):
@@ -63,17 +89,22 @@ def _chamfer_frustum(w: float, h: float, c: float) -> cq.Shape:
     return cq.Solid.makeLoft([rect(c + 0.01, 0.01), rect(0.0, -c)], ruled=True)
 
 
+SLOT_T_EXTRA = 0.15       # extra tangential clearance of a tenon slot: the segment's V-seat, not
+                          # the slot, locates it along the ring (no double fit)
 LIP_ROOT = 0.8            # radial width of the lip's root on the ring's back face (two perimeters)
+LIP_RELIEF = 2.0          # slope of the lip's inner relief (axial per radial): it recedes from
+                          # the pinion's tooth heels faster than 45 deg, and still only narrows
+                          # upwards in print (no overhang)
 
 
 def lip_profile(cfg: Config = CFG):
     """(rho, z) outline of the bearer lip behind the heel of the teeth: its
     face towards the pinion lies on the ring pitch cone (cone distance
-    ``bearer.ring_a0 .. ring_a1``); inside that it is relieved at 45 deg up
-    to its inner face (``LIP_ROOT`` of it sits on the ring's back face), so
-    the pinion's tooth heels never reach it when the crank floats out and
-    tilts; the outer side leans out at 45 deg so the ring still prints face
-    down without support."""
+    ``bearer.ring_a0 .. ring_a1``); inside that it is relieved (slope
+    ``LIP_RELIEF``) down to its inner face (``LIP_ROOT`` of it sits on the
+    ring's back face), so the pinion's tooth heels never reach it when the
+    crank floats out and tilts; the outer side leans out at 45 deg so the
+    ring still prints face down without support."""
     br, t = cfg.bearer, cfg.track
     g = G.ring_geom(cfg)
     zl = cfg.ring_land_z
@@ -81,7 +112,7 @@ def lip_profile(cfg: Config = CFG):
     za, zb = cfg.apex_z + br.ring_a0 * math.cos(g.gamma), cfg.apex_z + br.ring_a1 * math.cos(g.gamma)
     ri = t.r_out - LIP_ROOT                      # inner face of the lip
     ov = 0.4                                     # overlap into the ring body (clean fuse)
-    return [(ri, zl + ov), (ri, za + (ra - ri)), (ra, za), (rb, zb), (rb, zl - (rb - t.r_out)),
+    return [(ri, zl + ov), (ri, za + LIP_RELIEF * (ra - ri)), (ra, za), (rb, zb), (rb, zl - (rb - t.r_out)),
             (t.r_out, zl), (t.r_out - 0.01, zl + ov)]
 
 
@@ -101,16 +132,18 @@ def track_ring(cfg: Config = CFG) -> cq.Shape:
     lip = (cq.Workplane("XZ").polyline(lip_profile(cfg)).close()
            .revolve(360, (0, 0, 0), (0, 1, 0)).val())
     body = body.fuse(lip).clean()
-    teeth = [t.translate(V(0, 0, cfg.apex_z)) for t in G.bevel_teeth(G.ring_geom(cfg), 0.0)]
+    teeth = [t.translate(V(0, 0, cfg.apex_z)) for t in G.ring_teeth(cfg)]
     solid = body.fuse(*teeth, glue=False).clean()
     cuts = []
+    ct = f.snug + SLOT_T_EXTRA                       # the V-seat locates along the ring
     for k in range(cfg.band.n_seg):
         m = slot_frame(k, cfg)
-        slot = (cq.Workplane("XY").box(st.tenon_w + 2 * f.snug, st.plate_t + 2 * f.snug, 40.0)
+        slot = (cq.Workplane("XY").box(st.tenon_w + 2 * f.snug, st.plate_t + 2 * ct, 40.0)
                 .val().moved(F.to_location(m)))
         cuts.append(slot)
-        cuts.append(_chamfer_frustum(st.tenon_w + 2 * f.snug, st.plate_t + 2 * f.snug,
+        cuts.append(_chamfer_frustum(st.tenon_w + 2 * f.snug, st.plate_t + 2 * ct,
                                      f.elephant_foot).moved(F.to_location(m)))
+        cuts.append(B.vseat_groove(cfg).moved(F.to_location(B.joint_frame(k, cfg))))
         lab = seven_seg(f"{k + 1:02d}", h=3.6, depth=0.5).val()
         ml = m @ F.trans([-0.5 * st.tenon_w - 0.3, 3.4, 0.0]) @ F.rot([0, 0, 1], math.pi / 2) \
             @ F.rot([0, 0, 1], math.pi)

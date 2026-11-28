@@ -3,7 +3,7 @@ catcher post, the crank tower, the crank hood (rear bearing half + pinion
 guard), the cap pin, and the two V rollers with their pins.
 
 How the rotor is held (exact constraint, nothing slides in service):
-  * two V rollers at +/-45 deg from the bottom take the rim: each fixes the
+  * two V rollers at +/-40 deg from the bottom take the rim: each fixes the
     rim radially and axially at its contact (four constraints);
   * the fifth constraint is the pinion's bearer cone, on which the ring's
     bearer lip rests (gravity tips the rotor back onto it);
@@ -116,17 +116,20 @@ def roller(cfg: Config = CFG) -> cq.Shape:
 
 
 def roller_pin_len(cfg: Config = CFG) -> float:
-    """Rear cheek + inner span + front cheek down to 0.2 mm short of the floor."""
+    """From the floor of the blind hole in the rear cheek, through the inner
+    span, to 0.2 mm inside the front cheek's face."""
     ro = cfg.roller
     return ro.width + 2 * (ro.side_play + ro.boss_h) + ro.cheek_t + (ro.cheek_t - PIN_FLOOR - 0.2)
 
 
 def roller_pin_pose(k: int, cfg: Config = CFG) -> np.ndarray:
-    """Pin k (part frame: axis X from its rear end).  It enters from behind
-    through the rear cheek and stops in a blind hole in the front cheek."""
+    """Pin k (part frame: axis X from its lower end).  It enters from the
+    front through the front cheek and rests on the floor of a blind hole in
+    the rear cheek: the rotor axis leans back, so the pin's own weight
+    keeps it home (no head, no press fit to wear out)."""
     ro = cfg.roller
-    z_rear = -(0.5 * ro.width + ro.side_play + ro.boss_h + ro.cheek_t)
-    return roller_pose(k, cfg) @ F.frame([0, 0, z_rear], [0, 0, 1], [1, 0, 0])
+    z_floor = -(0.5 * ro.width + ro.side_play + ro.boss_h + ro.cheek_t) + PIN_FLOOR
+    return roller_pose(k, cfg) @ F.frame([0, 0, z_floor], [0, 0, 1], [1, 0, 0])
 
 
 def _fork(k: int, cfg: Config) -> tuple[cq.Shape, cq.Shape, list]:
@@ -152,17 +155,17 @@ def _fork(k: int, cfg: Config) -> tuple[cq.Shape, cq.Shape, list]:
     return block.moved(F.to_location(m)), pocket.moved(F.to_location(m)), bosses
 
 
-PIN_FLOOR = 0.8           # front cheek left under the blind roller-pin hole (the pin's stop)
+PIN_FLOOR = 0.8           # rear cheek left under the blind roller-pin hole (the pin's stop)
 
 
 def _roller_pin_hole(k: int, cfg: Config) -> cq.Shape:
-    """Snug hole: through the rear cheek, blind in the front cheek with a
+    """Snug hole: through the front cheek, blind in the rear cheek with a
     ``PIN_FLOOR`` floor."""
     ro = cfg.roller
     th = roller_polar(k, cfg)
     rc = roller_radius_rt(cfg)
     zi = 0.5 * ro.width + ro.side_play + ro.boss_h
-    z0, z1 = -(zi + ro.cheek_t + 1.0), zi + ro.cheek_t - PIN_FLOOR
+    z0, z1 = -(zi + ro.cheek_t - PIN_FLOOR), zi + ro.cheek_t + 1.0
     c = rc * F.e_r(th) + cfg.rim_z * F.E_Z
     return cq.Solid.makeCylinder(0.5 * ro.pin_d + cfg.fits.snug, z1 - z0,
                                  V(*(c + z0 * F.E_Z)), V(0, 0, 1))
@@ -181,12 +184,15 @@ def shoe_center_world(cfg: Config = CFG) -> np.ndarray:
 
 
 def _groove_block(polar: float, clear: float, arc_deg: float, cfg: Config,
-                  grow: float = 0.0) -> cq.Shape:
-    """Envelope of a V-groove block at ``polar`` (rotor frame), optionally
+                  grow: float = 0.0, clear_out: float | None = None) -> cq.Shape:
+    """Envelope of a V-groove block at ``polar`` (rotor frame): its inner
+    face ``clear`` off the ring's outer cylinder, its outer face a wall
+    beyond the groove bottom (``clear_out``, default ``clear``), optionally
     grown by ``grow`` on every side (to select its surfaces for checks)."""
     t = cfg.track
+    clear_out = clear if clear_out is None else clear_out
     hz = 0.5 * t.rim_w + 2.4
-    r0, r1 = t.r_out + clear - grow, t.r_out + t.rim_h + t.shoe_wall + clear + grow
+    r0, r1 = t.r_out + clear - grow, t.r_out + t.rim_h + t.shoe_wall + clear_out + grow
     z_rear = max(cfg.rim_z - hz, cfg.ring_land_z + 0.5) - grow   # clear of the bearer lip
     block = (cq.Workplane("XZ")
              .polyline([(r0, z_rear), (r1, z_rear), (r1, cfg.rim_z + hz + grow),
@@ -197,30 +203,47 @@ def _groove_block(polar: float, clear: float, arc_deg: float, cfg: Config,
     return block.rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(polar) - a_now)
 
 
-def _groove_shoe(polar: float, clear: float, arc_deg: float, cfg: Config) -> cq.Shape:
-    """V-groove block at ``polar`` (rotor frame) standing ``clear`` off the
-    rim on every face, trimmed behind so it stays clear of the bearer lip."""
-    groove = (cq.Workplane("XZ").polyline(T.rim_profile(cfg, clear)).close()
-              .revolve(360, (0, 0, 0), (0, 1, 0)).val())
-    return _groove_block(polar, clear, arc_deg, cfg).cut(groove)
+def _groove_shoe(polar: float, clears: tuple, arc_deg: float, cfg: Config) -> cq.Shape:
+    """V-groove block at ``polar`` (rotor frame) standing ``clears`` =
+    (inner face, rear flank, front flank) off the rim, trimmed behind so it
+    stays clear of the bearer lip."""
+    inner, rear, front = clears
+    prof = T.rim_offset_profile(cfg, rear, front, rho_lo=cfg.track.r_out - 1.0)
+    groove = (cq.Workplane("XZ").polyline(prof).close().revolve(360, (0, 0, 0), (0, 1, 0)).val())
+    return _groove_block(polar, inner, arc_deg, cfg, clear_out=max(rear, front)).cut(groove)
 
 
-@lru_cache(maxsize=None)
+def notch_clears(cfg: Config = CFG) -> tuple:
+    """(inner face, rear flank, front flank) clearances of the tower notch."""
+    t = cfg.track
+    return (t.notch_clear, t.notch_clear_rear, t.notch_clear)
+
+
+def catcher_clears(cfg: Config = CFG) -> tuple:
+    t = cfg.track
+    return (t.catcher_clear,) * 3
+
+
+def notch_block(cfg: Config = CFG, grow: float = 0.0) -> cq.Shape:
+    t = cfg.track
+    return _groove_block(0.0, t.notch_clear, 2.0 * t.shoe_arc_deg, cfg, grow,
+                         clear_out=max(notch_clears(cfg)[1:]))
+
+
 def guard_region(cfg: Config = CFG) -> cq.Shape:
     """World region holding the catcher and the notch (grown 0.6 mm): the
     stand surfaces that are MEANT to stand close to the rim.  Clearance
     checks treat the stand inside it separately (``stand@guards``)."""
     t = cfg.track
     return to_world(_groove_block(shoe_polar(cfg), t.catcher_clear, t.shoe_arc_deg, cfg, 0.6)
-                    .fuse(_groove_block(0.0, t.notch_clear, 2.0 * t.shoe_arc_deg, cfg, 0.6)), cfg)
+                    .fuse(notch_block(cfg, 0.6)), cfg)
 
 
 @lru_cache(maxsize=None)
 def catcher(cfg: Config = CFG) -> cq.Shape:
     """Safety V groove on the bottom post (rotor frame): never touches the
     rim in service; catches the ring if it is knocked off a roller."""
-    t = cfg.track
-    return _groove_shoe(shoe_polar(cfg), t.catcher_clear, t.shoe_arc_deg, cfg)
+    return _groove_shoe(shoe_polar(cfg), catcher_clears(cfg), cfg.track.shoe_arc_deg, cfg)
 
 
 @lru_cache(maxsize=None)
@@ -229,8 +252,7 @@ def notch(cfg: Config = CFG) -> cq.Shape:
     tower closest to the ring: running clearance on both flanks.  It stops
     the ring from tipping forward off the bearer and holds it close to its
     seat while the crank is out."""
-    t = cfg.track
-    return _groove_shoe(0.0, t.notch_clear, 2.0 * t.shoe_arc_deg, cfg)
+    return _groove_shoe(0.0, notch_clears(cfg), 2.0 * cfg.track.shoe_arc_deg, cfg)
 
 
 def _leg(foot, top, foot_size, top_size) -> cq.Shape:
@@ -482,9 +504,7 @@ def crank_cap(cfg: Config = CFG) -> cq.Shape:
         body = body.cut(_box(xa - 0.2, xb + 0.2, y_front, y_tip, 0.0, z_hi).val())
     body = body.cut(to_world(rotor_keepout(cfg), cfg))
     body = body.cut(to_world(rim_keepout(cfg), cfg))
-    t = cfg.track                                # clear of the tower's notch block
-    body = body.cut(to_world(_groove_block(0.0, t.notch_clear, 2.0 * t.shoe_arc_deg, cfg, c),
-                             cfg)).clean()
+    body = body.cut(to_world(notch_block(cfg, c), cfg)).clean()   # clear of the notch block
     solids = sorted(body.Solids(), key=lambda q: -q.Volume())
     if len(solids) > 1 and sum(q.Volume() for q in solids[1:]) > 0.02 * solids[0].Volume():
         raise ValueError("crank hood is split")

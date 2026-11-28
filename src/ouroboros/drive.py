@@ -114,18 +114,17 @@ def pinion(cfg: Config = CFG) -> cq.Shape:
     g = G.pinion_geom(cfg)
     body = (cq.Workplane("XZ").polyline(pinion_profile(cfg)).close()
             .revolve(360, (0, 0, 0), (0, 1, 0)).val())
-    solid = body.fuse(*G.bevel_teeth(g, math.pi / g.z, a_out=br.pinion_a0,
-                                     toe_relief=cfg.gear.toe_relief), glue=False).clean()
+    solid = body.fuse(*G.pinion_teeth(cfg), glue=False).clean()
     rb, xb = br.pinion_a0 * math.sin(g.gamma), st["bearer0"]
     relief = (cq.Workplane("XZ").polyline([(rb, xb), (rb + 6.0, xb - 6.0), (25.0, xb - 6.0),
                                           (25.0, xb)]).close()
               .revolve(360, (0, 0, 0), (0, 1, 0)).val())
     solid = solid.cut(relief).clean()
     solid = solid.rotate(V(0, 0, 0), V(0, 1, 0), 90.0)          # gear Z -> +X
-    bore = _hex_prism(c.shaft_af, st["spig0"] - 1, st["hub1"] + 1, f.snug).val()
+    bore = _hex_prism(c.shaft_af, st["spig0"] - 1, st["hub1"] + 1, f.hex).val()
     xpin = (cq.Workplane("XY", origin=(st["xpin"], 0, -15))
             .circle(0.5 * c.xpin_d + f.press).extrude(30).val())
-    sink = _hex_chamfer(c.shaft_af, f.snug, st["hub1"], -1.0, f.elephant_foot)   # collar = bed
+    sink = _hex_chamfer(c.shaft_af, f.hex, st["hub1"], -1.0, f.elephant_foot)    # collar = bed
     return solid.cut(bore).cut(xpin).cut(sink).clean()
 
 
@@ -141,8 +140,8 @@ def crank_sleeve(cfg: Config = CFG) -> cq.Shape:
             (x1 + (rf - rj), rf), (st["sleeve1"], rf), (st["sleeve1"], 0)]
     body = (cq.Workplane("XY").polyline(prof).close()
             .revolve(360, (0, 0, 0), (1, 0, 0)))
-    bore = _hex_prism(c.shaft_af, st["sleeve0"] - 1, st["sleeve1"] + 1, f.snug)
-    sink = _hex_chamfer(c.shaft_af, f.snug, st["sleeve0"], +1.0, f.elephant_foot)  # flat flange = bed
+    bore = _hex_prism(c.shaft_af, st["sleeve0"] - 1, st["sleeve1"] + 1, f.hex)
+    sink = _hex_chamfer(c.shaft_af, f.hex, st["sleeve0"], +1.0, f.elephant_foot)   # flat flange = bed
     return body.cut(bore).val().cut(sink)
 
 

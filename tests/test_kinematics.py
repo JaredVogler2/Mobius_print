@@ -91,10 +91,11 @@ def test_slats_divide_evenly():
 
 
 def test_crank_extremes_follow_the_bearings():
-    """The crank's extreme poses come from its real bearing and stop
+    """The crank's extreme poses come from its real bearing, fit and stop
     surfaces: end float -0.15 / +0.30 (pinion face on the cheek; hub, sleeve
-    flange and tower), 0.2 radial play towards the ring, 0.2 plus the hood's
-    settle away from it, and tilts that keep both bearing ends in their bores."""
+    flange and tower), at least the 0.2 radial play towards the ring plus
+    the hex plays, at least the hood's settle away from it, the pinion
+    rocking no more than its hex bore allows, and bounded tilts."""
     from ouroboros import drive as D
     from ouroboros import stand as S
     from ouroboros import tolerance as TL
@@ -105,12 +106,18 @@ def test_crank_extremes_follow_the_bearings():
     assert abs(settle - (S.HOOD_FIT + 2 * f.snug / math.cos(math.radians(45.0)))) < 0.01
     assert abs(cc["crank_in"].info["end_float_mm"] + f.axial_play) < 0.01
     assert abs(cc["crank_out"].info["end_float_mm"] - 2 * f.axial_play) < 0.01
-    assert abs(cc["crank_up"].info["pitch_point_mm"][2] - f.rotating) < 0.01
-    assert abs(cc["crank_down"].info["pitch_point_mm"][2] + f.rotating + settle) < 0.02
+    hexr = f.hex / math.cos(math.pi / 6)
+    up = cc["crank_up"].info["pitch_point_mm"][2]
+    assert f.rotating - 0.01 < up < f.rotating + 2 * hexr + 0.05
+    down = cc["crank_down"].info["pitch_point_mm"][2]
+    assert -1.2 < down < -(f.rotating + settle)
     st = D.stations(CFG)
-    lim = math.degrees((2 * f.rotating + settle) / (st["tower1"] - st["cheek0"]))
-    for k in ("tilt_spigot_up", "tilt_spigot_down"):
-        assert 0.7 * lim < abs(cc[k].info["tilt_deg"]) <= lim + 0.01, (k, cc[k].info)
+    rock = math.degrees(2 * hexr / math.cos(math.pi / 12) / (st["hub1"] - st["spig0"]))   # 12-gon corners
+    for k, cp in cc.items():
+        assert cp.info["pinion_rock_deg"] <= rock + 0.01, (k, cp.info)
+    for k in ("tilt_spigot_up", "tilt_spigot_down", "yaw_plus", "yaw_minus"):
+        a = abs(cc[k].info["tilt_deg" if k.startswith("tilt") else "yaw_deg"])
+        assert 1.0 < a < 3.0, (k, cc[k].info)
 
 
 def test_rotor_rests_on_rollers_and_bearer():

@@ -8,15 +8,22 @@ rotor every contact force must be >= 0 and the six equilibrium equations
 must hold, with the drag of each contact opposing the rim's motion:
 
   * V roller: rolling, so the drag is the roller's pin and thrust friction
-    brought out to the rim:  mu * (r_bore + 0.661 r_thrust) / rho_contact,
+    brought out to the rim:  mu * (r_bore + n_z r_thrust) / rho_contact,
     plus the differential slip across the flank contact band;
-  * bearer: pure rolling of pitch cones, no drag;
+  * bearer: pure rolling of pitch cones, no drag.  Its static friction is
+    NOT relied on in the gate (``traction=False``); it is reported as a
+    second figure;
+  * teeth: one friction coefficient for everything -- the tooth sliding
+    friction is +mu, 0 or -mu along the separating direction (the sliding
+    reverses at the pitch point), and the tooth force acts on the drive
+    flank, or on the coast flank when gravity overruns the crank;
   * notch: sliding, drag mu.
 
 The question "is there a set of non-negative contact forces?" is a linear
 programme (scipy ``linprog``).  If not, the rotor cannot turn in that
 direction without leaving its seat: it lifts, tips or climbs.  The critical
-friction coefficient is the largest mu for which a solution exists.
+friction coefficient is the largest mu up to which a solution exists for
+every friction from 0.02 on.
 
 This is a model, not a test: the threshold depends on the real friction,
 which is measured on the rig (G5)."""
@@ -35,9 +42,10 @@ from . import stand as S
 from . import tolerance as TL
 from .config import CFG, Config
 
-TOOTH_FRICTION = 0.30          # sliding friction on the tooth flanks (worst sense, +/-)
 COM_SHIFT = 2.5                # mm: centre-of-mass uncertainty along the rotor axis
-TARGET_MU = 0.50               # required margin: seated up to this friction
+TARGET_MU = 0.50               # required margin: seated up to this friction (teeth and rollers alike)
+MIN_SEAT_N = 0.05              # every seat (roller flank, bearer) carries this at zero friction
+TOOTH_SIGNS = (0.0, 1.0, -1.0) # tooth friction = sign x mu along the separating direction
 
 
 def rotor_mass(cfg: Config = CFG, groups=("rotor",), parts=None) -> tuple[float, np.ndarray]:
@@ -105,12 +113,16 @@ def contacts(cfg: Config = CFG, notch: bool = False) -> list[dict]:
     return out
 
 
-def gear_dir(sense: int, tooth_mu: float, cfg: Config = CFG) -> np.ndarray:
+def gear_dir(sense: int, tooth_mu: float, cfg: Config = CFG, coast: bool = False) -> np.ndarray:
     """Unit tooth force on the ring at the mesh (rotor frame).  sense +1:
-    the rotor is driven counter-clockwise about +z (crank turned -phi)."""
+    the rotor turns counter-clockwise about +z (crank turned -phi).  On the
+    coast flank (``coast``) the pinion holds back a rotor that gravity
+    drives ahead of it: the tangential part reverses, the separating part
+    does not."""
     g = G.ring_geom(cfg)
     sep = np.array([-math.cos(g.gamma), 0.0, math.sin(g.gamma)])
-    d = math.cos(g.alpha) * np.array([0.0, float(sense), 0.0]) + math.sin(g.alpha) * sep
+    s_ = -sense if coast else sense
+    d = math.cos(g.alpha) * np.array([0.0, float(s_), 0.0]) + math.sin(g.alpha) * sep
     d = d + tooth_mu * sep
     return d / np.linalg.norm(d)
 
@@ -121,16 +133,37 @@ def mesh_point(cfg: Config = CFG) -> np.ndarray:
     return np.array([a * math.sin(g.gamma), 0.0, cfg.apex_z + a * math.cos(g.gamma)])
 
 
+def _bearer_dirs(mu: float, traction: bool, cfg: Config):
+    """Force directions available at each bearer point: the normal, or the
+    normal tilted by +/- mu along the rolling direction and the generatrix
+    (a pyramid inside the static friction cone)."""
+    pts, nb = TL.bearer_line_rt(cfg)
+    if not traction:
+        return [(p, nb) for p in pts]
+    t_rot = np.array([0.0, 1.0, 0.0])
+    t_gen = (pts[1] - pts[0]) / np.linalg.norm(pts[1] - pts[0])
+    return [(p, nb + mu * t) for p in pts for t in (t_rot, -t_rot, t_gen, -t_gen)]
+
+
 def solve(cons: list, weight_N: float, com: np.ndarray, mu: float, sense: int,
-          tooth_mu: float = 0.0, cfg: Config = CFG) -> dict | None:
-    """LP feasibility of steady turning; returns the forces or None."""
+          tooth_mu: float = 0.0, cfg: Config = CFG, coast: bool = False,
+          traction: bool = False) -> dict | None:
+    """LP feasibility of steady turning; returns the forces or None.  The
+    bearer entries of ``cons`` are replaced by ``_bearer_dirs``."""
     RWi = np.linalg.inv(F.rotor_to_world(cfg))
     Gv = weight_N * (RWi[:3, :3] @ np.array([0.0, 0.0, -1.0]))
-    cols = []
+    cols, kinds = [], []
     for c in cons:
+        if c["kind"] == "bearer":
+            continue
         f = c["n"] - mu * c["drag"] * sense * F.e_t(c["th"])
         cols.append(np.r_[f, np.cross(c["p"], f)])
-    d, pm = gear_dir(sense, tooth_mu, cfg), mesh_point(cfg)
+        kinds.append(c["kind"])
+    if any(c["kind"] == "bearer" for c in cons):
+        for p, f in _bearer_dirs(mu, traction, cfg):
+            cols.append(np.r_[f, np.cross(p, f)])
+            kinds.append("bearer")
+    d, pm = gear_dir(sense, tooth_mu, cfg, coast), mesh_point(cfg)
     cols.append(np.r_[d, np.cross(pm, d)])
     Aeq = np.array(cols).T
     beq = -np.r_[Gv, np.cross(com, Gv)]
@@ -139,31 +172,84 @@ def solve(cons: list, weight_N: float, com: np.ndarray, mu: float, sense: int,
                   method="highs")
     if not res.success:
         return None
-    return dict(gear_N=float(res.x[-1]), forces={c["kind"]: 0.0 for c in cons} | {
-        k: float(sum(x for x, c in zip(res.x[:-1], cons) if c["kind"] == k))
-        for k in {c["kind"] for c in cons}})
+    forces = {k: 0.0 for k in kinds}
+    for x, k in zip(res.x[:-1], kinds):
+        forces[k] += float(x)          # normal force (each generator has a unit normal part)
+    return dict(gear_N=float(res.x[-1]), flank="coast" if coast else "drive", forces=forces)
 
 
-def critical_mu(cons: list, weight_N: float, com: np.ndarray, sense: int, tooth_mu: float = 0.0,
-                cfg: Config = CFG, hi: float = 2.0, step: float = 0.02) -> float:
-    """Largest mu (<= hi) for which steady seated turning exists.  The scan
-    starts at mu = step: below that an unbalanced rotor overruns the crank,
-    which is not a seating failure."""
+def turning(cons: list, weight_N: float, com: np.ndarray, mu: float, sense: int,
+            tooth_sign: float = 0.0, cfg: Config = CFG, traction: bool = False) -> dict | None:
+    """Steady turning on either tooth flank (drive, or coast when gravity
+    overruns the crank), with tooth friction ``tooth_sign`` x mu."""
+    for coast in (False, True):
+        r = solve(cons, weight_N, com, mu, sense, tooth_sign * mu, cfg, coast, traction)
+        if r is not None:
+            return r
+    return None
+
+
+def critical_mu(cons: list, weight_N: float, com: np.ndarray, sense: int, tooth_sign: float = 0.0,
+                cfg: Config = CFG, hi: float = 1.0, step: float = 0.02,
+                traction: bool = False) -> float:
+    """Largest mu (<= hi) up to which steady seated turning exists for every
+    friction from ``step`` on (one coefficient for rollers and teeth)."""
     mus = np.arange(step, hi + 1e-9, step)
-    ok = [solve(cons, weight_N, com, float(m), sense, tooth_mu, cfg) is not None for m in mus]
-    if not any(ok):
+    k = -1
+    for i, m_ in enumerate(mus):
+        if turning(cons, weight_N, com, float(m_), sense, tooth_sign, cfg, traction) is None:
+            break
+        k = i
+    if k < 0:
         return 0.0
-    k = max(i for i, v in enumerate(ok) if v)
     if k == len(mus) - 1:
         return hi
     lo, up = float(mus[k]), float(mus[k + 1])
-    for _ in range(12):
+    for _ in range(10):
         mid = 0.5 * (lo + up)
-        if solve(cons, weight_N, com, mid, sense, tooth_mu, cfg) is None:
+        if turning(cons, weight_N, com, mid, sense, tooth_sign, cfg, traction) is None:
             up = mid
         else:
             lo = mid
     return lo
+
+
+def min_seat_force(cons: list, weight_N: float, com: np.ndarray, cfg: Config = CFG) -> float:
+    """Largest possible load on the lightest-loaded seat (each roller flank
+    and the bearer as a whole) at zero friction: how firmly the rim sits in
+    both flanks of both rollers and on the bearer before any friction acts."""
+    RWi = np.linalg.inv(F.rotor_to_world(cfg))
+    Gv = weight_N * (RWi[:3, :3] @ np.array([0.0, 0.0, -1.0]))
+    best = -1.0
+    for coast in (False, True):
+        cols, groups = [], []
+        for c in cons:
+            if c["kind"] == "bearer":
+                continue
+            cols.append(np.r_[c["n"], np.cross(c["p"], c["n"])])
+            groups.append([len(cols) - 1])
+        bi = []
+        for p, f in _bearer_dirs(0.0, False, cfg):
+            cols.append(np.r_[f, np.cross(p, f)])
+            bi.append(len(cols) - 1)
+        groups.append(bi)
+        d, pm = gear_dir(+1, 0.0, cfg, coast), mesh_point(cfg)
+        cols.append(np.r_[d, np.cross(pm, d)])
+        A = np.array(cols).T
+        n = A.shape[1]
+        Aub, bub = [], []
+        for g in groups:                          # t - sum(group) <= 0
+            row = np.zeros(n + 1)
+            row[g] = -1.0
+            row[-1] = 1.0
+            Aub.append(row)
+            bub.append(0.0)
+        res = linprog(np.r_[np.zeros(n), -1.0], A_ub=np.array(Aub), b_ub=bub,
+                      A_eq=np.c_[A, np.zeros(6)], b_eq=-np.r_[Gv, np.cross(com, Gv)],
+                      bounds=[(0, None)] * n + [(None, None)], method="highs")
+        if res.success:
+            best = max(best, float(res.x[-1]))
+    return best
 
 
 def _rot_com(com: np.ndarray, psi: float) -> np.ndarray:
@@ -171,37 +257,47 @@ def _rot_com(com: np.ndarray, psi: float) -> np.ndarray:
     return np.array([c * com[0] - s * com[1], s * com[0] + c * com[1], com[2]])
 
 
-def seating(cfg: Config = CFG, psis=range(0, 360, 45), quick: bool = False) -> dict:
+def seating(cfg: Config = CFG, psis=range(0, 360, 30), quick: bool = False) -> dict:
     """Critical friction for both crank directions, worst over the rotor
     angle (the centre of mass turns with the rotor), the centre-of-mass
-    uncertainty and the tooth friction sense.  Reported for the service
-    contacts (rollers + bearer) and with the notch as a stop."""
+    uncertainty and the tooth friction sign; one friction coefficient for
+    rollers and teeth.  Reported for the service contacts (rollers +
+    bearer, without and with the bearer's static friction) and with the
+    notch as a stop; plus the lightest seat load at zero friction."""
     m, com = rotor_mass(cfg)
     w = m * 9.81e-3
     if quick:
         psis = range(0, 360, 90)
-    variants = [(dz, tm) for dz in (-COM_SHIFT, 0.0, COM_SHIFT)
-                for tm in (0.0, TOOTH_FRICTION, -TOOTH_FRICTION)]
+    variants = [(dz, ts) for dz in (-COM_SHIFT, 0.0, COM_SHIFT) for ts in TOOTH_SIGNS]
     out = {}
-    for label, cons in (("service", contacts(cfg)), ("with_notch_stop", contacts(cfg, notch=True))):
+    sets = (("service", contacts(cfg), False), ("service_bearer_friction", contacts(cfg), True),
+            ("with_notch_stop", contacts(cfg, notch=True), False))
+    for label, cons, traction in sets:
+        if quick and label == "service_bearer_friction":
+            continue
         rows = []
-        for dz, tm in variants:
+        for dz, ts in variants:
             c0 = com + np.array([0.0, 0.0, dz])
             for sense in (+1, -1):
-                mu = min(critical_mu(cons, w, _rot_com(c0, math.radians(p)), sense, tm, cfg)
-                         for p in psis)
-                rows.append(dict(com_dz_mm=dz, tooth_mu=tm, sense=sense, critical_mu=mu))
+                mu = min(critical_mu(cons, w, _rot_com(c0, math.radians(p)), sense, ts, cfg,
+                                     traction=traction) for p in psis)
+                rows.append(dict(com_dz_mm=dz, tooth_sign=ts, sense=sense, critical_mu=mu))
         worst = min(rows, key=lambda r: r["critical_mu"])
-        nominal = [r for r in rows if r["com_dz_mm"] == 0.0 and r["tooth_mu"] == 0.0]
+        nominal = [r for r in rows if r["com_dz_mm"] == 0.0 and r["tooth_sign"] == 0.0]
         out[label] = dict(rows=rows, worst=worst,
                           nominal_ccw=next(r["critical_mu"] for r in nominal if r["sense"] > 0),
                           nominal_cw=next(r["critical_mu"] for r in nominal if r["sense"] < 0))
-    # operating forces at a typical friction, nominal case
     cons = contacts(cfg)
-    r_op = {s_: solve(cons, w, com, 0.3, s_, 0.0, cfg) for s_ in (+1, -1)}
+    seat = min(min_seat_force(cons, w, _rot_com(com + np.array([0.0, 0.0, dz]), math.radians(p)), cfg)
+               for dz in (-COM_SHIFT, 0.0, COM_SHIFT) for p in psis)
+    # operating forces at a typical friction, nominal case
+    r_op = {s_: turning(cons, w, com, 0.3, s_, 0.0, cfg) for s_ in (+1, -1)}
     return dict(rotor_mass_g=m, com_rt=com.tolist(), roller_drag_factor=roller_drag(cfg),
-                target_mu=TARGET_MU, com_shift_mm=COM_SHIFT, tooth_friction=TOOTH_FRICTION,
+                target_mu=TARGET_MU, com_shift_mm=COM_SHIFT, tooth_friction="= mu (sign +, 0, -)",
+                min_seat_force_N=seat, min_seat_required_N=MIN_SEAT_N,
                 cases=out, seated_to_target=out["service"]["worst"]["critical_mu"] >= TARGET_MU,
+                seats_loaded=seat >= MIN_SEAT_N,
                 forces_at_mu_0_3={("ccw" if s_ > 0 else "cw"): r_op[s_] for s_ in r_op},
-                method="LP feasibility of quasi-static equilibrium with unilateral contacts "
-                       "and Coulomb/rolling drag (scipy linprog)")
+                method="LP feasibility of quasi-static equilibrium with unilateral contacts, "
+                       "Coulomb/rolling drag and one friction coefficient for rollers and teeth "
+                       "(scipy linprog); bearer static friction not relied on")
