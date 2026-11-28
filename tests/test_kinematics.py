@@ -58,6 +58,7 @@ def test_single_degree_of_freedom():
     assert m["dof"] == 1 and m["redundant"] == 0
     kinds = [e["kind"] for e in K.drive_graph(CFG)]
     assert kinds.count("bevel") == 1 and kinds.count("tusk tenon") == CFG.band.n_seg
+    assert kinds.count("rolling") == len(CFG.roller.angles_deg)
 
 
 def test_bevel_pair_geometry():
@@ -87,3 +88,41 @@ def test_crank_phase_advances_one_pitch_per_ring_tooth():
 def test_slats_divide_evenly():
     assert CFG.band.n_slats % CFG.band.n_seg == 0
     assert math.isclose(K.closure(CFG)["slat_step_deg"], 180.0 / CFG.band.n_slats)
+
+
+def test_crank_extremes_follow_the_bearings():
+    """The crank's extreme poses come from its real bearing and stop
+    surfaces: end float -0.15 / +0.30 (pinion face on the cheek; hub, sleeve
+    flange and tower), 0.2 radial play towards the ring, 0.2 plus the hood's
+    settle away from it, and tilts that keep both bearing ends in their bores."""
+    from ouroboros import drive as D
+    from ouroboros import stand as S
+    from ouroboros import tolerance as TL
+    cc = TL.crank_cases(CFG)
+    f = CFG.fits
+    drop, slide = TL.hood_settle(CFG)
+    settle = float((drop + slide) @ S.load_dir(CFG))
+    assert abs(settle - (S.HOOD_FIT + 2 * f.snug / math.cos(math.radians(45.0)))) < 0.01
+    assert abs(cc["crank_in"].info["end_float_mm"] + f.axial_play) < 0.01
+    assert abs(cc["crank_out"].info["end_float_mm"] - 2 * f.axial_play) < 0.01
+    assert abs(cc["crank_up"].info["pitch_point_mm"][2] - f.rotating) < 0.01
+    assert abs(cc["crank_down"].info["pitch_point_mm"][2] + f.rotating + settle) < 0.02
+    st = D.stations(CFG)
+    lim = math.degrees((2 * f.rotating + settle) / (st["tower1"] - st["cheek0"]))
+    for k in ("tilt_spigot_up", "tilt_spigot_down"):
+        assert 0.7 * lim < abs(cc[k].info["tilt_deg"]) <= lim + 0.01, (k, cc[k].info)
+
+
+def test_rotor_rests_on_rollers_and_bearer():
+    """Nominal: the rotor sits where it is drawn.  Crank at the bottom of
+    its bearings with the hood settled (the service pose): the rotor follows
+    it down on the bearer, seated on both rollers, clear of the notch."""
+    from ouroboros import tolerance as TL
+    rd, info = TL.ring_follow(np.eye(4), CFG, margin=0.0)
+    assert abs(info["tip_deg"]) < 0.01 and info["bearer_gap_mm"] < 0.003
+    assert info["roller_gap_mm"] < 0.003 and not info["on_notch"]
+    cd = TL.crank_cases(CFG, margin=-0.05)["crank_down"].crank     # 0.05 mm looser than drawn
+    rd, info = TL.ring_follow(cd, CFG, margin=0.0)
+    assert info["tip_deg"] < -0.5 and info["bearer_gap_mm"] < 0.003
+    assert info["roller_gap_mm"] >= 0.0 and info["roller_gap_mm"] < 0.003
+    assert info["notch_gap_mm"] > 0.05 and not info["on_notch"]

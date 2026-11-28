@@ -4,8 +4,10 @@ engraved 7-segment numbers = clearance per side in 0.01 mm."""
 from __future__ import annotations
 
 import cadquery as cq
+import numpy as np
 
 from . import band as B
+from . import frames as F
 from . import drive as D
 from . import track as T
 from .config import CFG, Config
@@ -95,7 +97,7 @@ def tenon_stub(cfg: Config = CFG) -> cq.Shape:
 
 
 def rim_coupon(cfg: Config = CFG) -> cq.Shape:
-    """30 degrees of the production V rim (no teeth) to slide in a shoe."""
+    """30 degrees of the production V rim (no teeth) to roll on the roller."""
     t = cfg.track
     prof = [(t.r_out - 6.0, cfg.rim_z - 3.6), (t.r_out, cfg.rim_z - 3.6)] + T.rim_profile(cfg) \
         + [(t.r_out, cfg.rim_z + 3.6), (t.r_out - 6.0, cfg.rim_z + 3.6)]
@@ -103,10 +105,20 @@ def rim_coupon(cfg: Config = CFG) -> cq.Shape:
             .revolve(30.0, (0, 0, 0), (0, 1, 0)).val())
 
 
-def shoe_coupon(cfg: Config = CFG) -> cq.Shape:
-    """One production guide shoe on a small foot."""
+def fork_coupon(cfg: Config = CFG) -> cq.Shape:
+    """One production roller fork (cheeks, thrust bosses, pin hole) on a
+    flat foot: try the roller and its pin, roll the rim coupon in it."""
     from . import stand as S
-    return S.shoe(1, cfg)
+    blk, pocket, bosses = S._fork(0, cfg)
+    th = S.roller_polar(0, cfg)
+    m = F.frame(S.roller_radius_rt(cfg) * F.e_r(th) + cfg.rim_z * F.E_Z, F.e_r(th), F.e_t(th))
+    mi = np.linalg.inv(m)
+    loc = F.to_location(mi)
+    body = blk.moved(loc).cut(pocket.moved(loc)).fuse(*[b.moved(loc) for b in bosses])
+    body = body.cut(S._roller_pin_hole(0, cfg).moved(loc))
+    # lay it on the outer face of the bridge (local +X): rotate so +X points down
+    body = body.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 90.0)
+    return body.clean()
 
 
 def hex_ladder(cfg: Config = CFG) -> cq.Shape:
@@ -135,7 +147,7 @@ COUPONS = {
     "coupon_tenon_ladder": tenon_ladder,
     "coupon_tenon_stub": tenon_stub,
     "coupon_rim": rim_coupon,
-    "coupon_shoe": shoe_coupon,
+    "coupon_fork": fork_coupon,
     "coupon_hex_ladder": hex_ladder,
     "coupon_hex_stub": hex_stub,
 }

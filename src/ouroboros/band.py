@@ -31,10 +31,40 @@ from .labels import seven_seg
 V = cq.Vector
 
 
+def seg_bounds(k: int, cfg: Config = CFG) -> tuple[float, float]:
+    """Exact angular boundaries of segment k (the joints lie on either side)."""
+    return k * cfg.seg_angle, (k + 1) * cfg.seg_angle
+
+
 def seg_range(k: int, cfg: Config = CFG) -> tuple[float, float]:
-    """(theta0, theta1) of segment k, shortened by half a joint gap."""
+    """(theta0, theta1) of segment k at the centreline radius: where its
+    joint faces cross the centreline circle."""
     j = 0.5 * cfg.band.joint_gap / cfg.band.r
-    return k * cfg.seg_angle + j, (k + 1) * cfg.seg_angle - j
+    a, b = seg_bounds(k, cfg)
+    return a + j, b - j
+
+
+def joint_frame(k: int, cfg: Config = CFG) -> np.ndarray:
+    """Frame of segment k's start joint face: the radial plane at the exact
+    boundary moved by half the joint gap towards the segment, so that the
+    gap between neighbours is ``joint_gap`` everywhere (not only on the
+    centreline).  X = e_r, Y = e_z, local Z = -e_t (out of the segment)."""
+    th = seg_bounds(k, cfg)[0]
+    return F.trans(0.5 * cfg.band.joint_gap * F.e_t(th)) @ _radial_plane_frame(th)
+
+
+def _joint_slab(k: int, cfg: Config) -> cq.Shape:
+    """Region between segment k's two joint faces (offset half planes)."""
+    a, b = seg_bounds(k, cfg)
+    g = 0.5 * cfg.band.joint_gap
+    R = 2.4 * cfg.sweep_r_max
+    H = 4 * cfg.band.tip_radius
+    half = []
+    for th, sgn in ((a, +1), (b, -1)):
+        box = (cq.Workplane("XY").box(2 * R, R, H).translate((0, 0.5 * R, 0)).val())
+        m = F.frame(sgn * g * F.e_t(th), F.e_r(th), sgn * F.e_t(th))
+        half.append(box.moved(F.to_location(m)))
+    return half[0].intersect(half[1])
 
 
 def slat_angles(k: int, cfg: Config = CFG) -> list[tuple[float, float]]:
@@ -42,7 +72,7 @@ def slat_angles(k: int, cfg: Config = CFG) -> list[tuple[float, float]]:
     by ``groove_w``; the two outer limits leave half a joint gap."""
     b = cfg.band
     m = cfg.slats_per_seg
-    t0, t1 = seg_range(k, cfg)
+    t0, t1 = seg_bounds(k, cfg)
     hg = 0.5 * b.groove_w / b.r
     edges = [k * cfg.seg_angle + i * cfg.seg_angle / m for i in range(m + 1)]
     out = []
@@ -90,31 +120,41 @@ def slat(ta: float, tb: float, cfg: Config = CFG) -> cq.Shape:
 STEP_BEVEL = 2.6      # depth of the 45 deg bevel under each slat step (mm)
 
 
+STEP_DROP = 1.45      # vertical drop per mm of shrink: keeps <= 45 deg on a face tilted up to 27 deg
+
+
 def _step_support(ta: float, tm: float, th0: float, cfg: Config) -> cq.Shape:
-    """45 deg bevel under the lower face of a slat (the face at ``ta``, the
-    side a segment is printed from).
+    """Bevel under the lower face of a slat (the face at ``ta``, the side a
+    segment is printed from), at <= 45 deg to the PRINT vertical.
 
     Each slat is turned 3 deg against the one below it and separated from
     it by the seam groove, so its lower face would start in mid-air by up
-    to 1.8 mm at the band's edges.  This frustum is that face shrunk at
-    45 deg going down: fused into the segment it leaves the groove and the
-    step visible but gives every layer something to rest on.  Planar faces
-    only; trimmed to the slat's own (extended) prism and to the segment."""
+    to 1.8 mm at the band's edges.  The support is that face shrunk by
+    ``STEP_BEVEL`` and moved down by STEP_DROP * STEP_BEVEL along the print
+    vertical (the segment prints standing on its first joint face, so the
+    print vertical is e_t at the segment start, and a slat face is tilted
+    up to 24 deg against the bed).  The extra drop keeps every side face
+    within 45 deg of vertical in print.  Planar faces only; trimmed to the
+    slat's own (extended) prism and to the segment."""
     b = cfg.band
     a = F.alpha(tm, 0.0, cfg)
     u = np.array([math.cos(a), math.sin(a)])
     n = np.array([-math.sin(a), math.cos(a)])
     c0 = np.array([b.r, 0.0])
+    m = _radial_plane_frame(ta)
+    down = -F.e_t(th0)                            # print "down" (world, rotor frame)
+    dl = np.linalg.inv(m)[:3, :3] @ down          # ... in the slat-face frame
 
-    def rect(grow: float, z: float) -> cq.Wire:
+    def rect(grow: float, shift: np.ndarray) -> cq.Wire:
         hs, ht = b.half_w + grow, 0.5 * b.t + grow
         pts = [c0 + s_ * u + t_ * n for s_, t_ in ((-hs, -ht), (hs, -ht), (hs, ht), (-hs, ht))]
-        vs = [V(float(q[0]), float(q[1]), z) for q in pts]
+        vs = [V(float(q[0] + shift[0]), float(q[1] + shift[1]), float(shift[2])) for q in pts]
         return cq.Wire.makePolygon(vs + [vs[0]])
 
     over = 0.3                                    # overlap into the slat for a clean fuse
-    frustum = cq.Solid.makeLoft([rect(over, -over), rect(-STEP_BEVEL, STEP_BEVEL)], ruled=True)
-    frustum = frustum.moved(F.to_location(_radial_plane_frame(ta)))
+    top = rect(over, -over * dl)
+    bottom = rect(-STEP_BEVEL, STEP_DROP * STEP_BEVEL * dl)
+    frustum = cq.Solid.makeLoft([top, bottom], ruled=True).moved(F.to_location(m))
     return (frustum.intersect(_section_prism(tm, 12.0, cfg))
             .intersect(_wedge(th0, ta + (over + 0.2) / b.r, cfg)))
 
@@ -186,21 +226,34 @@ def segment(k: int, cfg: Config = CFG) -> cq.Shape:
     it prints without support, plus web, tusk tenon and an engraved index
     on its bed face.  Planar faces and corner cylinders throughout."""
     b, st = cfg.band, cfg.strut
-    th0, th1 = seg_range(k, cfg)
+    th0, th1 = seg_bounds(k, cfg)
     pieces = [slat(ta, tb, cfg) for ta, tb in slat_angles(k, cfg)]
     for tg in groove_angles(k, cfg):                  # seam bridges (groove floors)
         pieces.append(_section_prism(tg, 0.5 * b.groove_w + 0.6, cfg, offset=-b.groove_d))
     for ta, tb in slat_angles(k, cfg)[1:]:            # printable underside of every step
         pieces.append(_step_support(ta, 0.5 * (ta + tb), th0, cfg))
-    # web + tenon: a plate in the radial plane theta0, growing towards +theta
-    m0 = _radial_plane_frame(th0)
+    # web + tenon: a plate on the start joint face, growing towards +theta;
+    # the foot widens the shoulder that the tusk key clamps on the ring face
+    m0 = joint_frame(k, cfg)
+    zf = cfg.ring_front_z
     plate = (cq.Workplane("XY").polyline(web_polygon(k, cfg)).close().extrude(-st.plate_t)
-             .union(cq.Workplane("XY").polyline(tenon_polygon(cfg)).close().extrude(-st.plate_t)))
+             .union(cq.Workplane("XY").polyline(tenon_polygon(cfg)).close().extrude(-st.plate_t))
+             .union(cq.Workplane("XY").box(st.shoulder_w, st.foot_h, st.foot_t)
+                    .translate((st.tenon_r, zf + 0.5 * st.foot_h, -0.5 * st.foot_t))))
     r0, r1, z0, z1 = key_hole(cfg)
     hole = (cq.Workplane("XY").rect(r1 - r0, z1 - z0).extrude(-(st.plate_t + 2))
             .translate((0.5 * (r0 + r1), 0.5 * (z0 + z1), 1.0)))
+    # 45 deg chamfer on the tenon's two long bed edges (elephant's foot vs
+    # the 0.1 mm slot fit)
+    ch = cfg.fits.elephant_foot
+    z_lo = cfg.ring_land_z - st.tenon_out - 1.0
+    for r_e, sgn in ((st.tenon_r - 0.5 * st.tenon_w, +1.0), (st.tenon_r + 0.5 * st.tenon_w, -1.0)):
+        tri = (cq.Workplane("XZ", origin=(0, z_lo, 0))
+               .polyline([(r_e - sgn * 0.01, 0.01), (r_e + sgn * ch, 0.01), (r_e - sgn * 0.01, -ch)])
+               .close().extrude(-(zf + 0.5 - z_lo)))
+        plate = plate.cut(tri)
     pieces.append(plate.cut(hole).val().moved(F.to_location(m0)))
-    solid = pieces[0].fuse(*pieces[1:]).clean()
+    solid = pieces[0].fuse(*pieces[1:]).clean().intersect(_joint_slab(k, cfg)).clean()
     # index label on the bed (joint) face of the first slat, near one end
     tm = first_slat_angle(k, cfg)
     u, n = F.band_u(tm, 0.0, cfg), F.band_n(tm, 0.0, cfg)
@@ -209,7 +262,8 @@ def segment(k: int, cfg: Config = CFG) -> cq.Shape:
     u0 = u - (u @ et0) * et0
     u0 /= np.linalg.norm(u0)
     n0 = np.cross(et0, u0)
-    origin = b.r * F.e_r(th0) + (0.5 * b.half_w + 3.5) * u0 - 2.0 * n0
+    origin = (b.r * F.e_r(th0) + 0.5 * b.joint_gap * et0 + (0.5 * b.half_w + 3.5) * u0
+              - 2.0 * n0)
     # cutter: X along the text, engraving towards -Z_local; -Z_local must be +e_t
     ml = F.frame(origin, -u0, n0)                    # z = -u0 x n0 = -et0
     lab = seven_seg(f"{k + 1:02d}", h=4.0, depth=0.5).val().moved(F.to_location(ml))
@@ -228,9 +282,9 @@ def tusk_key(cfg: Config = CFG) -> cq.Shape:
 
 
 def segment_print_matrix(k: int, cfg: Config = CFG) -> np.ndarray:
-    """Rotor frame -> print frame for segment k: the joint face at theta0
-    lies on the bed, the segment grows along +Z (= +e_t at theta0)."""
-    th0, _ = seg_range(k, cfg)
+    """Rotor frame -> print frame for segment k: the start joint face lies on
+    the bed, the segment grows along +Z (= +e_t at the segment start)."""
+    th0, _ = seg_bounds(k, cfg)
     m = np.eye(4)
     m[0, :3], m[1, :3], m[2, :3] = F.E_Z, F.e_r(th0), F.e_t(th0)
     return m

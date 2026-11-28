@@ -1,82 +1,153 @@
 # Print guide
 
-**Status: PRINT-READY PROVISIONAL.** Nothing here has been printed or sliced. Settings are
-starting suggestions for PLA+ on a 0.4 mm nozzle; print the coupons and the sector rig first
-(`calibration/`, `output/rig/`) and feed the results back before committing to the full set.
+**Release label: DIGITAL PROTOTYPE (v0.4.0).** Print the calibration coupons now
+(`calibration/`). Hold the sector rig and the full set for v0.4.1: the open design margins in
+`FINAL_REPORT.md` ("Independent review") change the ring's teeth and the tower notch.
 
-Files: `output/release/stl/*.stl` (millimetres, already in print orientation, resting on
-Z = 0), `output/release/step/`, `output/release/manifest.json` (per-part dimensions, colour,
-settings, mass estimate, SHA-256), `output/release/plates.png` (batch layouts).
+Nothing here has been printed or sliced. Settings are starting suggestions for PLA+ on a
+0.4 mm nozzle.
 
-## Before you start
+Files:
+- `output/release/stl/*.stl`: millimetres, already in print orientation, resting on Z = 0;
+- `output/release/step/`;
+- `output/release/manifest.json`: per-part dimensions, colour, settings, mass estimate,
+  SHA-256;
+- `output/release/plates.png`: batch layouts.
 
-- Confirm your printer's usable X, Y, Z. The largest footprint is the stand: 172 × 172 mm
-  (plus brim). Everything is laid out for a 195 × 195 mm bed.
-- One brand of PLA+ in four groups: **blue** (6 band segments), **purple** (6 segments),
-  **charcoal** (stand, crank hood), **gray** (track ring, pinion, sleeve, crankshaft), plus a
-  small **accent** colour (knob, tusk keys, pins). Any colours work; one colour works too.
-- No AMS, no supports, no other filament, no purchased hardware.
+## Your printer and filament
+
+You have an **ELEGOO Centauri Carbon 2 Combo** (CoreXY, 256 × 256 × 256 mm, multicolour
+unit), **ELEGOO PLA+ white** (1 kg) and **ELEGOO Rapid PETG black** (1 kg).
+
+- **Everything fits.** The largest part is the stand, 172 × 172 × 71 mm. The plates are laid
+  out for a 195 mm bed, so on your 256 mm bed each fits with room for its brim.
+- **Filament: one spool of PLA+ is enough.** The sculpture is about 356 g. The coupons, the
+  sector rig (which re-uses production parts) and the spares take well under the rest of a
+  1 kg spool.
+- **Use the PLA+ for every part. Leave the PETG out of this build.**
+  - Every clearance, the coupons and the support-free orientations are set for PLA+.
+  - PETG shrinks, strings and bridges differently, so the fits would need their own coupon
+    round.
+  - PETG is also more flexible, which matters for the gears and the tower.
+  - PLA and PETG do not bond, so the two cannot be mixed within one part.
+- **Colour.** The design names five colour groups (below). They are only names: with white
+  PLA+ alone, print everything white and the sculpture works the same. The renders and the
+  reference picture use blue and purple bands, a charcoal stand and gray gears. To match
+  them, buy blue and purple PLA+ (about 80 g each for the 12 band segments) and, if you like,
+  charcoal (≈ 130 g) and gray (≈ 70 g). Every part is a single colour, so the multicolour
+  unit is not needed. Load the spool for each plate, and turn the prime/purge tower off for
+  single-colour plates.
+- **Speed.** The printer can run very fast. For accuracy:
+  - Print the precision parts at moderate speed: pinion, track ring, sleeve, rollers, pins,
+    keys and coupons.
+  - Outer walls at 40–60 mm/s (25–30 mm/s on the ring's and pinion's teeth), with lower
+    accelerations for those plates.
+  - The stand, hood, crankshaft and band segments can use the normal PLA profile.
+- **Print the coupons with exactly the profile you will use for the parts:** same speeds,
+  same temperatures, same line width. The fits are measured on the coupons, so a different
+  profile makes the measurements meaningless.
+- **Enclosure.** PLA in a closed printer can soften from trapped heat. Print PLA+ with the
+  lid or door open, or as the printer's PLA profile recommends.
+- **Bed.** Use the printer's stock PLA plate and settings. Let the ring and the stand cool on
+  the bed before removing them.
 
 ## Parts
 
-| Part | Qty (+spares) | Colour | Layer | Walls | Infill | Brim | Orientation / notes |
+| Part | Qty (+spares) | Colour group | Layer | Walls | Infill | Brim | Orientation / notes |
 |---|---|---|---|---|---|---|---|
 | band_01 … band_12 | 1 each | blue 01–06, purple 07–12 | 0.20 | 3 | 15 % | yes | Stands on its numbered joint face; web and tenon are the first 3 mm. Tallest 43 mm. |
 | track_ring | 1 | gray | 0.16 | 4 | 40 % | yes | Teeth up, plain front face on the bed. Outer walls 25–30 mm/s. |
 | stand | 1 | charcoal | 0.20 | 4 | 15–40 % | no | As modelled. More infill = more stabilising weight. |
 | crank_cap (crank hood) | 1 | charcoal | 0.20 | 4 | 25 % | yes | Flat rear face on the bed, cavities open upwards. |
-| pinion | 1 (+2) | gray | 0.16 | 4 | 100 % | yes | Collar on the bed, small end up. Replaceable weak link. |
+| roller | 2 (+1) | gray | 0.16 | 4 | 100 % | no | Flat face down; the groove's upper flank overhangs 41°. |
+| pinion | 1 (+2) | gray | 0.16 | 4 | 100 % | yes | Collar on the bed, spigot up. Replaceable weak link. |
 | crank_sleeve | 1 | gray | 0.16 | 4 | 100 % | no | Flat flange down, conical flange up. |
 | crankshaft | 1 | gray | 0.20 | 4 | 100 % | yes | Lying on a hex flat. |
 | knob | 1 | accent | 0.20 | 3 | 30 % | no | Open end down (the bore has a 45° roof). |
 | tusk_key | 12 (+3) | accent | 0.16 | 4 | 100 % | no | Lying on its flat face. |
-| pin_cap | 1 (+1) | accent | 0.16 | 4 | 100 % | no | Lying on its flat. 53 mm long: let it cool flat. |
+| pin_cap | 1 (+1) | accent | 0.16 | 4 | 100 % | no | Lying on its flat; let it cool flat. |
 | pin_shaft | 1 (+2) | accent | 0.16 | 4 | 100 % | no | Lying on its flat. |
+| pin_roller | 2 (+2) | accent | 0.16 | 4 | 100 % | no | Lying on its flat. |
 
-Mass estimate for the whole sculpture ≈ 343 g at these settings (solid volume × 1.24 g/cm³ ×
-an assumed solidity per part — not from a slicer). Allow one 1 kg spool-equivalent in total
-across colours, including coupons, rig and spares. **Print time is not estimated**: no slicer
-was available; take it from your slicer.
+Mass estimate for the whole sculpture ≈ 356 g at these settings (solid volume × 1.24 g/cm³ ×
+an assumed solidity per part, not from a slicer). **Print time is not estimated**: no slicer
+was available, so take it from your slicer.
 
 ## Starting slicer settings
 
-- Nozzle 0.4 mm, line width 0.42–0.45 mm. Layers 0.20 mm; 0.16 mm for gears, sleeve, keys, pins.
-- Temperature and cooling: per your spool's recommendation; do not copy numbers from here.
-- Outer walls first on the pinion, ring teeth and sleeve; 25–30 mm/s outer wall on teeth.
+- Nozzle 0.4 mm, line width 0.42–0.45 mm. Layers 0.20 mm; 0.16 mm for gears, rollers,
+  sleeve, keys and pins.
+- Temperature and cooling: per your spool's recommendation (ELEGOO PLA+). Do not copy
+  numbers from here.
+- Outer walls first on the pinion, ring teeth, rollers and sleeve.
 - Seams: "aligned/rear". On band segments put the seam on the web side.
-- Elephant-foot compensation 0.1–0.2 mm (or rely on the modelled bed chamfers on the
-  coupons). The first layer of each band segment is its joint face: keep it clean.
-- Brim 5 mm where marked; let parts cool on the bed before removal — the ring and the stand
+- Elephant-foot compensation 0.1–0.2 mm. The precision faces that lie on the bed already
+  carry a modelled chamfer:
+  - tenons, the crankshaft's hex flat, the hex bores;
+  - the ring's slots, the coupons.
+
+  The first layer of each band segment is its joint face: keep it clean.
+- Brim 5 mm where marked. Let parts cool on the bed before removal; the ring and the stand
   are large and flat and will warp if pulled hot.
-- **No supports anywhere, and no part needs them.** This is measured on the exported STLs
-  (`docs/VALIDATION_RESULTS.md`, "Printability"): the largest distance any layer reaches
-  beyond the layer below it is under 1.5 mm on every production part. The stand's 45°
-  faces (shoe grooves, tower ramp and upper jaw, corbel under the tower corner) and the
-  45° bevels under the band's slat steps are designed for this.
+- **No supports anywhere.** This is measured on the exported STLs (`VALIDATION_RESULTS.md`,
+  "Printability"):
+  - every layer rests on the one below within 1.5 mm;
+  - no steep down-facing region droops over more than two layers;
+  - no functional part has a wall under 0.6 mm.
+
+  The stand's 45° faces (notch and catcher grooves, tower ramp and upper jaw, corbel, fork
+  cheeks), the pinion's 45° heel cone and the bevels under the band's slat steps are
+  designed for this.
+- The stand and the hood keep a few **knife edges** where two cut volumes meet: a rotor
+  keep-out against a roller pocket or the tower's cavities. They carry nothing and print as
+  a feathered edge. Their area is listed in the results; trim any whisker with a knife.
 
 ## Batches
 
 ![plates](../output/release/plates.png)
 
-11 plates on a 195 × 195 mm bed (see `output/release/plates.json` for coordinates): accent
-small parts; knob; blue segments (two plates); stand; rear plug; track ring; gray gears and
-sleeve; crankshaft; purple segments (two plates); crank hood. Print precision parts on
-their own plate, slowly.
+11 plates (see `output/release/plates.json` for coordinates):
+
+| Plate | Contents |
+|---|---|
+| 1 | accent small parts |
+| 2 | knob |
+| 3–4 | blue segments |
+| 5 | stand |
+| 6 | crank hood |
+| 7 | gray small parts: pinions, rollers, sleeve |
+| 8 | crankshaft |
+| 9 | track ring |
+| 10–11 | purple segments |
+
+Print precision parts on their own plate, at the moderate speeds above. With white only,
+combine plates as you like; the 256 mm bed holds more per plate.
 
 ## What to look at in the sliced preview (not done here)
 
-- Ring and pinion teeth: every tooth has at least two perimeters at the tip (top lands 1.26
-  and 0.89 mm).
-- Band segments: the seam grooves are open (one wall of each is a 45° bevel); the web is
+- **Ring and pinion teeth:** every tooth has at least two perimeters at the tip (top lands
+  1.26 and 0.89 mm).
+- **Ring lip** (the narrow raised ring behind the teeth, at the outer edge of the back face):
+  at least two perimeters at its root.
+- **Band segments:** the seam grooves are open (one wall of each is a 45° bevel); the web is
   solid; no support is generated under the slat steps.
-- Stand: the tower's V-mouth and the V grooves in the shoes are open, with no support
-  material inside. The four shallow rings under the plinth mark the bumper positions.
-- Crank hood: lies on its flat rear face; both cavities open upwards.
+- **Stand:**
+  - the tower's V-mouth, the notch groove and the catcher groove are open, with no support
+    material inside;
+  - both roller forks have a clear pocket between their cheeks;
+  - the four shallow rings under the plinth mark the bumper positions.
+- **Crank hood:** lies on its flat rear face; its cavities open upwards.
+- **Rollers:** the V groove prints without support.
 - No floating islands on the first layers of the stand's legs.
 
 ## Tolerances
 
-STL export: 0.03 mm linear, 0.12 rad angular deflection. Fit clearances per side (assumed):
-rotating 0.20, sliding (rim in shoes) 0.25, snug (tenons, hex, pins) 0.10, press 0.05 mm.
-Change them in `src/ouroboros/config.py` (`Fits`) after the coupons and re-run
-`ouroboros build`.
+STL export: 0.03 mm linear, 0.12 rad angular deflection. Fit clearances per side (assumed
+until the coupons are measured):
+
+| Fit | Clearance | Used for |
+|---|---|---|
+| rotating | 0.20 mm | crank bearings, roller bores |
+| snug | 0.10 mm | tenons, hex, roller pins, cap pin |
+| press | 0.05 mm | knob, shaft cross pin |
+| axial play | 0.15 mm | each crank end stop |

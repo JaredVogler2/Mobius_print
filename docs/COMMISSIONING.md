@@ -1,59 +1,108 @@
 # Physical commissioning plan (stage 07, gate G5)
 
-**Nothing has been printed. No physical result exists in this repository.** This is the
-plan and the feedback loop. Never start a print because a document says so — you decide.
+**Nothing has been printed. No physical result exists in this repository.** This is the plan
+and the feedback loop. Never start a print because a document says so: you decide.
 
-## Tell me first (once)
+## Your setup (as you told me)
 
-Printer model; usable bed X × Y × Z; nozzle; PLA+ brand, colours, and the temperature /
-speed profile you normally use. Record them in `calibration/measurements.yaml`.
+| | |
+|---|---|
+| Printer | ELEGOO Centauri Carbon 2 Combo: CoreXY, 256 × 256 × 256 mm, multicolour unit |
+| Filament for the sculpture | ELEGOO PLA+ (white, 1 kg) |
+| Also on hand | ELEGOO Rapid PETG (black): **not used** for this design; see `PRINT_GUIDE.md` |
+
+Still needed:
+- the nozzle, if not the stock 0.4 mm;
+- the PLA+ profile you print the coupons with.
+
+Record both in `calibration/measurements.yaml`.
 
 ## Staged prints
+
+With the current release (DIGITAL PROTOTYPE, v0.4.0), do step 1 now. Steps 2 onwards wait for
+v0.4.1, whose fixes change the rig's ring and stand (`FINAL_REPORT.md`, "Independent review").
 
 | Step | Print | Purpose | Go / no-go |
 |---|---|---|---|
 | 1 | `calibration/stl/*` (9 coupons, small) | choose real clearances | fill `measurements.yaml`; I update `config.Fits` and regenerate |
-| 2 | `output/rig/stl/*` + the production parts listed in `output/rig/manifest.json` | sector proof of mechanism | 50 slow crank cycles each way without binding, skipping or cracks |
-| 3 | track ring, pinion, sleeve, crankshaft, stand, crank hood, pins | the drive alone | ring turns a full turn in the shoes; crank drives it both ways |
-| 4 | one band segment + keys | segment fit | tenon seats, key locks, no wobble |
-| 5 | remaining segments | the knot | even joints, free full turn |
-| 6 | whole sculpture | commissioning | 100 slow crank turns (20 band turns), then inspect |
+| 2 | `output/rig/stl/*` + the production parts listed in `output/rig/manifest.json` | sector proof of mechanism: mesh, bearer, roller, notch, crank stops, tenons | 50 slow crank cycles each way without binding, skipping or cracks (`RIG.md`) |
+| 3 | track ring, two rollers and pins, stand, crank train, hood, cap pin | the drive alone | with a hand resting lightly on the ring, the crank drives it a full turn both ways; no tight spot; the bearer carries the ring off the notch (see below) |
+| 4 | one band segment + key | segment fit | tenon seats, key locks, foot flat on the ring, no wobble |
+| 5 | remaining segments | the knot | even 0.4 mm joints, free full turn by hand |
+| 6 | whole sculpture | commissioning and seating | crank both ways with no hand on the rotor: it stays on its rollers; 100 slow crank turns (20 band turns), then inspect |
 
-Inspect the drive (step 3) before fitting all segments.
+**Why step 3 needs a hand on the ring.** Without the band, the ring's centre of mass sits
+about 1 mm behind the rim plane. The seating model then cannot hold it in one crank
+direction, while the full rotor's mass is forward of the rim and seats it in both directions
+(`statics.py`, `VALIDATION_RESULTS.md`). So step 3 checks the mesh, the bearer and the
+rollers, and step 6 checks seating.
+
+## Checks only you can make
+
+- **Rotor on the bearer, not the notch** (steps 3, 6). Crank slowly and watch the rim where
+  it passes through the tower's notch.
+  - The model predicts about 0.7 mm or more at the front flank, but only 0.15–0.2 mm at the
+    rear flank once the hood has settled (an open margin, v0.4.1).
+  - If the rim touches, the pinion sits lower than modelled, or the bearer or lip carries
+    flash.
+- **Hood settle** (step 3). With the crank fitted, push the hood gently towards the rear: it
+  should move a few tenths of a millimetre and stop on its pin. The model assumes 0.43 mm
+  along the ramp.
+- **Seams** (steps 5, 6, and again after a week). Each key must be tight; a loose key lets
+  its segment turn about its tenon and close a seam.
 
 ## Stop and report if you see
 
-binding or a tight spot · cracks at a tenon, key or tooth · warm parts · a rocking or
-tipping base · crank force clearly above a light finger push · gear skipping · anything
-touching that should not.
+- binding or a tight spot;
+- cracks at a tenon, key, tooth or roller fork;
+- warm parts;
+- a rocking or tipping base;
+- crank force clearly above a light finger push;
+- gear skipping;
+- the rim rubbing the notch or the catcher;
+- anything touching that should not.
 
 ## What to record (`PHYSICAL_TEST_LOG.md`)
 
-Fits chosen on coupons; measured diameters; backlash at the crank (degrees of free handle
-movement with the band held); handle force (spring scale at the knob, optional); smallest
-gap you can see between moving and fixed parts; wobble of the band's rim (mm); photos of any
-failure; slicer time and filament per plate.
+- Fits chosen on the coupons, and measured diameters.
+- Backlash at the crank: degrees of free handle movement with the band held.
+- Handle force (spring scale at the knob, optional).
+- Gap between the rim and the notch on both sides.
+- Smallest gap you can see between moving and fixed parts.
+- Wobble of the band's rim (mm).
+- Photos of any failure.
+- Slicer time and filament per plate.
 
 ## Failure → root cause → fix
 
 | Observation | Root cause class | Change | Regenerate |
 |---|---|---|---|
-| journal / rim tight or loose | clearance | `Fits.rotating`, `Fits.sliding` | stand, sleeve or ring |
+| journal tight or loose | clearance | `Fits.rotating` | stand, hood, sleeve, pinion |
+| roller tight on its pin | clearance | `Fits.rotating` (roller bore), `Fits.snug` (pin in the fork) | rollers, stand |
+| rim touches the notch in service | hood or crank sits lower than modelled | check hood settle; `Track.notch_clear`; or a tighter cap pin (`Fits.snug`) | stand (and hood) |
 | hood loose or tight in the tower | clearance | `stand.HOOD_FIT` | hood only |
 | tenon tight or loose | clearance | `Fits.snug`; `Strut.key_w1` | ring or keys only |
-| gear noisy, tight | tooth geometry / depth | `Gear.backlash`; `Fits.axial_play` | ring + pinion |
-| tight once per turn | eccentricity / warp | reprint ring cooler and slower; check bed flatness | ring |
-| segments out of line | indexing / first-layer flash | clean; `Band.joint_gap` | segments |
+| gear noisy, tight | tooth geometry or bearer | `Gear.backlash`; `Gear.toe_relief`; clean the bearer | ring + pinion |
+| tight once per turn | eccentricity or warp | reprint the ring cooler and slower; check bed flatness | ring |
+| seams uneven | key loose, or first-layer flash | press the key; clean; `Band.joint_gap` | segments |
 | tooth or tenon breaks along layers | layer anisotropy | more walls, hotter, slower; never reorient the pinion flat | that part |
-| legs or shoes sag | support deformation | `Layout.leg_w`, `Track.shoe_wall` | stand |
-| cannot insert a part | assembly access | report with a photo — this is a design fault | affected parts |
+| legs or forks sag | support deformation | `Layout.leg_w`; fork size in `stand._fork` | stand |
+| cannot insert a part | assembly access | report with a photo: this is a design fault | affected parts |
 
-After each change: `ouroboros build && ouroboros validate`; only the parts whose STL hash
-changed in `output/release/manifest.json` need reprinting. Record the revision in
-`DECISIONS.md`.
+After each change:
+
+```bash
+ouroboros build && ouroboros validate
+```
+
+Only the parts whose STL hash changed in `output/release/manifest.json` need reprinting.
+Record the revision in `DECISIONS.md`.
 
 ## Gate G5
 
-Passed only when you confirm: full repeat motion both ways, 100 crank turns without loosening
-or wear that matters, stable on the desk. Until then the release stays **PRINT-READY
-PROVISIONAL** and is never called physically verified.
+Passed only when you confirm all three:
+- full repeat motion in both directions with no hand on the rotor;
+- 100 crank turns without loosening or wear that matters;
+- stable on the desk.
+
+Until then the release is never called physically verified.

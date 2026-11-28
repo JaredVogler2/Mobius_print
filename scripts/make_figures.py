@@ -62,6 +62,7 @@ ax.add_patch(Polygon(B.tenon_polygon(c), fc="#3b62e0", ec="k", lw=0.8, alpha=0.5
 r0, r1, z0, z1 = B.key_hole(c)
 ax.add_patch(Polygon([(r0, z0), (r1, z0), (r1, z1), (r0, z1)], fc="#c9a53f", ec="k", lw=0.8, label="tusk key window"))
 ax.add_patch(Polygon(T.ring_profile(c), fc="#555b63", ec="k", lw=0.8, label="track ring (body)"))
+ax.add_patch(Polygon(T.lip_profile(c), fc="#7d848c", ec="k", lw=0.8, label="ring lip (on the ring pitch cone)"))
 gr, gp = G.ring_geom(c), G.pinion_geom(c)
 def pol(a, t): return (a * math.sin(t), c.apex_z + a * math.cos(t))
 ax.add_patch(Polygon([pol(gr.a_inner, gr.gamma_f), pol(gr.a_outer, gr.gamma_f),
@@ -73,6 +74,12 @@ def ppol(a, t): return (a * math.cos(t), c.apex_z + a * math.sin(t))
 ax.add_patch(Polygon([ppol(gp.a_inner, gp.gamma_f), ppol(gp.a_outer, gp.gamma_f),
                       ppol(gp.a_outer, gp.gamma_a), ppol(gp.a_inner, gp.gamma_a)],
                      fc="#c8ccd2", ec="k", lw=0.8, label="pinion teeth (16), upper half"))
+br = c.bearer
+ax.plot(*zip(ppol(br.pinion_a0, gp.gamma), ppol(br.pinion_a1, gp.gamma)), color="#2f8f5b", lw=3.0,
+        solid_capstyle="butt", label="pinion bearer cone (on its pitch cone)")
+ax.annotate("bearer: the ring's lip rests on the pinion\n(pitch cones roll; mesh depth set by the gears)",
+            ppol(0.5 * (br.pinion_a0 + br.pinion_a1), gp.gamma), (st["pin0"] - 6, c.apex_z - 14),
+            fontsize=8, arrowprops=dict(arrowstyle="->", lw=0.6))
 ax.add_patch(Polygon([(st["pin0"], c.apex_z - 3.46), (st["arm0"], c.apex_z - 3.46),
                       (st["arm0"], c.apex_z + 3.46), (st["pin0"], c.apex_z + 3.46)],
                      fc="#e3e5e8", ec="k", lw=0.6, label="hex crank shaft"))
@@ -139,8 +146,8 @@ style = {"STD-01": ("#22252a", 1.6, "stand (tower, ramp, upper jaw)"),
 fig, axes = plt.subplots(1, 2, figsize=(12.5, 6.4))
 panels = [(tb["pin_x"], "journal wall, through the cap pin  (x = %.0f mm)" % tb["pin_x"],
            ("STD-01", "CAP-01", "PIN-C1", "SLV-01", "CRK-01")),
-          (0.5 * (tb["x0"] + tb["cheek"] + tb["xt"]), "pinion tray  (x = %.0f mm)"
-           % (0.5 * (tb["x0"] + tb["cheek"] + tb["xt"])), ("STD-01", "CAP-01", "PNN-01", "RNG-01"))]
+          (0.5 * (tb["xc"] + tb["xt"]), "pinion tray  (x = %.0f mm)"
+           % (0.5 * (tb["xc"] + tb["xt"])), ("STD-01", "CAP-01", "PNN-01", "RNG-01"))]
 d = S.load_dir(c)
 for ax, (x, title, pids) in zip(axes, panels):
     for pid in pids:
@@ -165,6 +172,6 @@ axes[0].annotate("", xy=(tb["pin_y"], tb["z_top"] + 1.5), xytext=(tb["pin_y"], t
                  arrowprops=dict(arrowstyle="->", color="#8a6d1a", lw=1.6))
 axes[0].text(tb["pin_y"] + 1.5, tb["z_top"] + 11.0, "cap pin: from above", color="#8a6d1a", fontsize=8)
 fig.suptitle("Crank tower, seen from the crank side: sections of the CAD solids. "
-             "The V-mouth opens to the rear; the hood is pinched between the two jaws.", fontsize=10)
+             "The V-mouth opens to the rear; the hood fills it from behind and is held by the vertical cap pin.", fontsize=10)
 fig.tight_layout(); fig.savefig(OUT / "fig_tower_section.png", dpi=120); plt.close(fig)
 print("figures written to", OUT)

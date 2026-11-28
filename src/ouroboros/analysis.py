@@ -1,17 +1,27 @@
 """Exact (OpenCascade) verification on the real solids: gear mesh
-conjugacy/backlash, intended-contact table, static joint checks.
+conjugacy/backlash (nominal and over the drive's tolerance poses), the
+bearer contact, surface clearances of the contact pairs, static joints.
 
-Pair classification (parts of one rigid group never move relative to each
-other and are checked once by ``static_check``):
-  mesh     pinion <-> track ring teeth
-  bearing  ring V rim in the stand shoes; crank sleeve in tower / cap
-  None     everything else across groups: must keep positive clearance
+Pair classes for the clearance checks (parts of one rigid group never move
+relative to each other and are checked once by ``static_check``):
+  contact  ring V rim on a V roller; pinion teeth + bearer on the ring.
+           Penetration is a failure; the surfaces that are NOT the contact
+           are measured exactly by ``surface_clearances``.
+  fit      designed running fits (spigot, journal sleeve, cross pin in the
+           cheek / tower / hood): distance >= ``FIT_MIN``.
+  guard    rim in the tower notch / bottom catcher (``stand@guards``):
+           distance >= ``GUARD_MIN``; they never touch in service.
+  None     everything else: >= 1.0 mm nominal, >= 0.5 mm in tolerance poses.
+The stand is checked as two bodies: ``stand@guards`` (inside
+``stand.guard_region``) and ``stand@main`` (the rest), so the ring is
+measured against the whole stand, not excused from it.
 """
 from __future__ import annotations
 
 import itertools
 import math
 
+import cadquery as cq
 import numpy as np
 
 from . import assembly as A
@@ -21,21 +31,60 @@ from .config import CFG, Config
 
 RING = ("track_ring", "rig_ring")
 STAND = ("stand", "rig_stand")
-MESH = {frozenset(("pinion", r)) for r in RING}
-BEARING = ({frozenset((r, s)) for r in RING for s in STAND}
-           | {frozenset(("crank_sleeve", s)) for s in STAND}
-           | {frozenset(("crank_sleeve", "crank_cap"))})
+STANDS = tuple(f"{s}@{z}" for s in STAND for z in ("main", "guards"))
+HOUSING = STANDS + ("crank_cap",)
+CONTACT = ({frozenset(("roller", r)) for r in RING} | {frozenset(("pinion", r)) for r in RING})
+FIT = {frozenset((c, h)) for c in ("crank_sleeve", "pinion", "pin_shaft") for h in HOUSING}
+GUARD = {frozenset((r, s)) for r in RING for s in STANDS if s.endswith("@guards")}
+FIT_MIN = 0.10          # mm: running fits are 0.15-0.20 by design
+GUARD_MIN = 0.15        # mm: notch 0.25, catcher 0.50 normal clearance by design
+SURFACE_MIN = 0.20      # mm: non-contact surfaces of the contact pairs
 
 
 def classify(p, q, cfg: Config = CFG) -> str | None:
     key = frozenset((p.part, q.part))
     if p.group == q.group:
         return "rigid"
-    if key in MESH:
-        return "mesh"
-    if key in BEARING:
-        return "bearing"
+    if key in CONTACT:
+        return "contact"
+    if key in FIT:
+        return "fit"
+    if key in GUARD:
+        return "guard"
     return None
+
+
+def required_min(cls: str | None, tolerance_case: bool = False) -> float:
+    return {"contact": 0.0, "fit": FIT_MIN, "guard": GUARD_MIN}.get(
+        cls, 0.5 if tolerance_case else 1.0)
+
+
+def _split_stand(name: str):
+    def build(cfg: Config):
+        from . import stand as S
+        base, zone = name.split("@")
+        shape = A.part_shape(base, cfg)
+        reg = S.guard_region(cfg)
+        res = shape.intersect(reg) if zone == "guards" else shape.cut(reg)
+        return res.clean()
+    return build
+
+
+for _n in STANDS:
+    A.EXTRA_BUILDERS[_n] = _split_stand(_n)
+
+
+def expand_for_check(parts: list) -> list:
+    """Replace each stand instance by its two check bodies."""
+    out = []
+    for p in parts:
+        if p.part in STAND:
+            for z in ("main", "guards"):
+                out.append(A.PartInst(p.pid if z == "main" else p.pid + "g", f"{p.part}@{z}",
+                                      p.pose, p.color, p.moving, p.group))
+        else:
+            out.append(p)
+    return out
 
 
 def interference_volume(sa, sb) -> float:
@@ -62,31 +111,84 @@ def _free_play(make_b, shape_a, limit: float, vol_tol: float = 1e-4, iters: int 
     return tuple(out)
 
 
+_TEETH: dict = {}
+
+
+def teeth_solids(cfg: Config = CFG) -> tuple[list, cq.Shape]:
+    """Teeth only, without the gear bodies (so the bearer cone, which is in
+    rolling contact with the ring lip, does not enter the mesh booleans):
+    a list of the ring's teeth (rotor frame) and the pinion's teeth (crank
+    frame, with the heel tip relief), exactly as fused into the parts."""
+    key = id(cfg)
+    if key not in _TEETH:
+        from . import gears as G
+        gr, gp = G.ring_geom(cfg), G.pinion_geom(cfg)
+        ring = [t.translate(cq.Vector(0, 0, cfg.apex_z)) for t in G.bevel_teeth(gr, 0.0)]
+        br = cfg.bearer
+        pin = cq.Compound.makeCompound(G.bevel_teeth(gp, math.pi / gp.z, a_out=br.pinion_a0,
+                                                      toe_relief=cfg.gear.toe_relief))
+        rb, xb = br.pinion_a0 * math.sin(gp.gamma), br.pinion_a0 * math.cos(gp.gamma)
+        relief = (cq.Workplane("XZ").polyline([(rb, xb), (rb + 6.0, xb - 6.0), (25.0, xb - 6.0),
+                                              (25.0, xb)]).close()
+                  .revolve(360, (0, 0, 0), (0, 1, 0)).val())
+        pin = pin.cut(relief).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 90.0)
+        _TEETH[key] = (ring, pin)
+    return _TEETH[key]
+
+
+def _ring_teeth_near_mesh(ring_teeth: list, pose: np.ndarray, cfg: Config = CFG,
+                          half_deg: float = 22.0) -> cq.Shape:
+    """Ring teeth whose centre lies within +/- half_deg of the mesh (rotor
+    polar 0 in world terms), placed with ``pose``."""
+    RWi = np.linalg.inv(F.rotor_to_world(cfg))
+    keep = []
+    n = len(ring_teeth)
+    for k, t in enumerate(ring_teeth):
+        c = F.apply(RWi @ pose, [60.0 * math.cos(2 * math.pi * k / n),
+                                 60.0 * math.sin(2 * math.pi * k / n), 0.0])
+        if abs(math.degrees(math.atan2(c[1], c[0]))) < half_deg:
+            keep.append(t.moved(F.to_location(pose)))
+    return cq.Compound.makeCompound(keep)
+
+
+def mesh_state(phi: float, cfg: Config = CFG, crank_delta=None, ring_delta=None,
+               play: bool = True, offset: float = 0.0) -> dict:
+    """Interference and free play of the teeth at crank angle ``phi`` with
+    the crank and the rotor displaced by small world motions.  ``offset``
+    (rad) turns the pinion from its kinematic angle, e.g. to centre it in
+    its backlash again after a sideways shift (``tolerance.pinion_offset``):
+    the rotor is free to turn, so a shift along the pitch line only moves
+    the rotor a little; it cannot jam the mesh."""
+    ring_teeth, pin_teeth = teeth_solids(cfg)
+    I = np.eye(4)
+    cd = I if crank_delta is None else crank_delta
+    rd = I if ring_delta is None else ring_delta
+    ax = F.crank_axis_world(cfg)
+    base = F.frame([0.0, ax[1], ax[2]], [1, 0, 0], [0, 1, 0])
+    R_ = _ring_teeth_near_mesh(ring_teeth, rd @ A.rotor_pose(phi, cfg), cfg)
+
+    def make_b(d):
+        return pin_teeth.moved(F.to_location(cd @ base @ F.rot(
+            [1, 0, 0], K.crank_shaft_angle(phi, cfg) + offset + d)))
+
+    out = dict(phi_deg=math.degrees(phi), interference_mm3=interference_volume(R_, make_b(0.0)))
+    if play:
+        # design play is ~0.48 deg of crank per side; 1.6 deg brackets it with
+        # shallow overlaps only (deep overlaps make the booleans very slow)
+        plus, minus = _free_play(make_b, R_, math.radians(1.6), iters=8)
+        out.update(play_plus_deg=math.degrees(plus), play_minus_deg=math.degrees(minus))
+    return out
+
+
 def bevel_mesh_check(cfg: Config = CFG, n_phase: int = 5) -> dict:
-    """Conjugacy / backlash test of the crank stage on the real solids.
+    """Conjugacy / backlash test of the crank stage on the real tooth solids.
 
     For phases across one pinion tooth pitch: (1) interference volume at the
     nominal kinematic pose, (2) free play of the pinion in both senses with
     the rotor held.  Constant, symmetric free play == constant velocity
     ratio (no transmission error) and correct tooth phasing."""
-    ring = A.part_shape("track_ring", cfg)
-    pin = A.part_shape("pinion", cfg)
     pitch = 2 * math.pi / cfg.gear.z_pinion
-    ax = F.crank_axis_world(cfg)
-    base = F.frame([0.0, ax[1], ax[2]], [1, 0, 0], [0, 1, 0])
-    rows = []
-    for k in range(n_phase):
-        phi = k * pitch / n_phase
-        R_ = ring.moved(F.to_location(A.rotor_pose(phi, cfg)))
-
-        def make_b(d, phi=phi):
-            pose = base @ F.rot([1, 0, 0], K.crank_shaft_angle(phi, cfg) + d)
-            return pin.moved(F.to_location(pose))
-
-        v = interference_volume(R_, make_b(0.0))
-        plus, minus = _free_play(make_b, R_, math.radians(5.0))
-        rows.append(dict(phi_deg=math.degrees(phi), interference_mm3=v,
-                         play_plus_deg=math.degrees(plus), play_minus_deg=math.degrees(minus)))
+    rows = [mesh_state(k * pitch / n_phase, cfg) for k in range(n_phase)]
     tot = [r["play_plus_deg"] + r["play_minus_deg"] for r in rows]
     asym = [r["play_plus_deg"] - r["play_minus_deg"] for r in rows]
     return dict(rows=rows,
@@ -94,6 +196,62 @@ def bevel_mesh_check(cfg: Config = CFG, n_phase: int = 5) -> dict:
                 play_mean_deg=float(np.mean(tot)), play_ripple_deg=float(np.ptp(tot)),
                 transmission_error_deg=float(0.5 * np.ptp(asym)),
                 max_interference_mm3=float(max(r["interference_mm3"] for r in rows)))
+
+
+def bearer_check(cfg: Config = CFG, phis=(0.0, 0.1, 0.2)) -> dict:
+    """The bearer cone and the ring lip at the nominal pose: in contact
+    (distance ~0) without interference."""
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    ring, pin = A.part_shape("track_ring", cfg), A.part_shape("pinion", cfg)
+    rows = []
+    for phi in phis:
+        Rs = ring.moved(F.to_location(A.rotor_pose(phi, cfg)))
+        Ps = pin.moved(F.to_location(A.crank_pose(phi, cfg)))
+        d = BRepExtrema_DistShapeShape(Rs.wrapped, Ps.wrapped)
+        d.Perform()
+        rows.append(dict(phi_deg=math.degrees(phi), distance_mm=float(d.Value()),
+                         interference_mm3=interference_volume(Rs, Ps)))
+    return dict(rows=rows, max_distance_mm=max(r["distance_mm"] for r in rows),
+                max_interference_mm3=max(r["interference_mm3"] for r in rows))
+
+
+def mesh_tolerance_check(cfg: Config = CFG, n_phase: int = 3, play: bool = True,
+                         envelope: float = 0.05) -> dict:
+    """Exact mesh at every extreme crank position inside its bearings, with
+    the rotor where it then rests (on the bearer, or on the notch) and the
+    teeth centred in their backlash.  The extremes are taken with every
+    bearing clearance ``envelope`` mm larger than drawn (print scatter, and
+    the linearised contact model), so the check covers more than the
+    drawing allows."""
+    from . import tolerance as TL
+    pitch = 2 * math.pi / cfg.gear.z_pinion
+    lip = zone_shapes(cfg)["track_ring"]["lip"]
+    pin = A.part_shape("pinion", cfg)
+    cases = {}
+    for name, cp in TL.crank_cases(cfg, margin=-envelope).items():
+        cd = cp.crank
+        rd, info = TL.ring_follow(cd, cfg, margin=0.0)
+        off = TL.pinion_offset(cd, rd, cfg)
+        rows = [mesh_state(k * pitch / n_phase + 0.013, cfg, cd, rd, play=play, offset=off)
+                for k in range(n_phase)]
+        P = {p.pid: p for p in A.build(0.0, cfg, crank_delta=cd, ring_delta=rd)}
+        lip_vol = interference_volume(lip.moved(F.to_location(P["RNG-01"].pose)),
+                                      pin.moved(F.to_location(P["PNN-01"].pose)))
+        e = dict(info, **{k: v for k, v in cp.info.items() if k != "limited_by"},
+                 limited_by=cp.info["limited_by"], pinion_offset_deg=math.degrees(off),
+                 lip_interference_mm3=lip_vol,
+                 max_interference_mm3=max(r["interference_mm3"] for r in rows))
+        if play:
+            e["min_play_deg"] = min(min(r["play_plus_deg"], r["play_minus_deg"]) for r in rows)
+            e["mean_total_play_deg"] = float(np.mean([r["play_plus_deg"] + r["play_minus_deg"]
+                                                      for r in rows]))
+        cases[name] = e
+    worst = min(cases.items(), key=lambda kv: kv[1].get("min_play_deg", 0.0))
+    return dict(cases=cases, worst_case=worst[0], envelope_mm=envelope,
+                max_interference_mm3=max(c["max_interference_mm3"] for c in cases.values()),
+                max_lip_interference_mm3=max(c["lip_interference_mm3"] for c in cases.values()),
+                on_notch=[k for k, c in cases.items() if c["on_notch"]],
+                min_play_deg=min(c.get("min_play_deg", 0.0) for c in cases.values()))
 
 
 def static_check(cfg: Config = CFG, margin: float = 1.5) -> list[dict]:
@@ -115,3 +273,177 @@ def static_check(cfg: Config = CFG, margin: float = 1.5) -> list[dict]:
         v = interference_volume(p.shape_world(cfg), q.shape_world(cfg))
         out.append(dict(a=p.pid, b=q.pid, group=p.group, interference_mm3=v))
     return out
+
+
+# ------------------------------------------------- surface clearances
+def _cone_band(a1: float, a2: float, A1: float, A2: float) -> cq.Shape:
+    """Solid of revolution about +Z between the cones of half angle a1 < a2
+    (rad, from +Z) and the spheres A1 < A2 about the origin."""
+    pts = [(A1 * math.sin(a1), A1 * math.cos(a1)), (A2 * math.sin(a1), A2 * math.cos(a1)),
+           (A2 * math.sin(a2), A2 * math.cos(a2)), (A1 * math.sin(a2), A1 * math.cos(a2))]
+    return cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0)).val()
+
+
+_ZONES: dict = {}
+
+
+def zone_shapes(cfg: Config = CFG) -> dict:
+    """Contact zones of the contact pairs, each a sub-solid of its part in
+    the part's own frame:  roller {groove, rest};  track_ring {rim, teeth,
+    lip, rest};  pinion {teeth, bearer, rest}.  A zone may touch only its
+    partner zone; everything else must keep ``SURFACE_MIN``."""
+    key = id(cfg)
+    if key in _ZONES:
+        return _ZONES[key]
+    from . import gears as G
+    from . import track as TR
+    t, br = cfg.track, cfg.bearer
+    d = math.radians(0.3)
+    roller = A.part_shape("roller", cfg)
+    slab = cq.Solid.makeCylinder(30.0, 5.4, cq.Vector(0, 0, -2.7), cq.Vector(0, 0, 1))
+    zones = {"roller": {"groove": roller.intersect(slab), "rest": roller.cut(slab)}}
+    ring = A.part_shape("track_ring", cfg)
+    gr = G.ring_geom(cfg)
+    rim = (cq.Workplane("XZ").polyline([(t.r_out - 0.3, cfg.rim_z - 2.7), (80.0, cfg.rim_z - 2.7),
+                                        (80.0, cfg.rim_z + 2.7), (t.r_out - 0.3, cfg.rim_z + 2.7)])
+           .close().revolve(360, (0, 0, 0), (0, 1, 0)).val())
+    teeth = _cone_band(gr.gamma_f - d, gr.gamma_a + d, gr.a_inner - 0.05,
+                       gr.a_outer + 0.05).translate(cq.Vector(0, 0, cfg.apex_z))
+    lip = _cone_band(math.radians(75.5), gr.gamma + d,                 # lip with its relief
+                     TR.lip_inner_radius(cfg) / math.sin(gr.gamma) - 0.1,
+                     br.ring_a1 + 1.0).translate(cq.Vector(0, 0, cfg.apex_z))
+    zones["track_ring"] = {"rim": ring.intersect(rim), "teeth": ring.intersect(teeth),
+                           "lip": ring.intersect(lip), "rest": ring.cut(rim).cut(teeth).cut(lip)}
+    pin = A.part_shape("pinion", cfg)
+    gp = G.pinion_geom(cfg)
+    rot = lambda s: s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 90.0)
+    pteeth = rot(_cone_band(gp.gamma_f - d, gp.gamma_a + d, gp.a_inner - 0.05, br.pinion_a0))
+    pbear = rot(_cone_band(gp.gamma_f - d, gp.gamma + d, br.pinion_a0, br.pinion_a1 + 0.05))
+    zones["pinion"] = {"teeth": pin.intersect(pteeth), "bearer": pin.intersect(pbear),
+                       "rest": pin.cut(pteeth).cut(pbear)}
+    _ZONES[key] = zones
+    return zones
+
+
+PARTNERS = {("roller", "groove"): ("track_ring", "rim"),
+            ("pinion", "teeth"): ("track_ring", "teeth"),
+            ("pinion", "bearer"): ("track_ring", "lip")}
+
+
+def _partner(part: str, zone: str, other: str) -> str | None:
+    for (pa, za), (pb, zb) in PARTNERS.items():
+        if (pa, za, pb) == (part, zone, other):
+            return zb
+        if (pb, zb, pa) == (part, zone, other):
+            return za
+    return None
+
+
+_ZMESH: dict = {}
+
+
+def _zone_model(part: str, zone: str, cfg: Config, tol: float = 0.01):
+    """FCL model of a zone sub-solid (tessellated once, chordal tol ``tol``)."""
+    import fcl
+    key = (part, zone, id(cfg), tol)
+    if key not in _ZMESH:
+        shape = zone_shapes(cfg)[part][zone]
+        verts, tris = shape.tessellate(tol, 0.1)
+        V = np.array([v.toTuple() for v in verts], dtype=float)
+        m = fcl.BVHModel()
+        m.beginModel(len(V), len(tris))
+        m.addSubModel(V, np.array(tris, dtype=np.int64))
+        m.endModel()
+        _ZMESH[key] = m
+    return _ZMESH[key]
+
+
+def _fcl_dist(ma, pa, mb, pb) -> tuple[float, tuple]:
+    import fcl
+    oa = fcl.CollisionObject(ma, fcl.Transform(np.ascontiguousarray(pa[:3, :3]),
+                                               np.ascontiguousarray(pa[:3, 3])))
+    ob = fcl.CollisionObject(mb, fcl.Transform(np.ascontiguousarray(pb[:3, :3]),
+                                               np.ascontiguousarray(pb[:3, 3])))
+    if fcl.collide(oa, ob, fcl.CollisionRequest(), fcl.CollisionResult()) > 0:
+        return 0.0, ()
+    res = fcl.DistanceResult()
+    d = fcl.distance(oa, ob, fcl.DistanceRequest(enable_nearest_points=True), res)
+    return float(d), tuple(round(float(v), 2) for v in res.nearest_points[0])
+
+
+def surface_clearances(cfg: Config = CFG, phis=(0.0, 0.11), crank_delta=None,
+                       ring_delta=None, lag=None) -> dict:
+    """Distances between every zone of a contact pair and the zones of the
+    other part it is NOT meant to touch (both rollers <-> ring, pinion <->
+    ring), on 0.01 mm tessellations of the exact zone sub-solids.  Worst
+    value over ``phis``."""
+    zones = zone_shapes(cfg)
+    I = np.eye(4)
+    cd = I if crank_delta is None else crank_delta
+    rd = I if ring_delta is None else ring_delta
+    rows = {}
+    for phi in phis:
+        parts = {p.pid: p for p in A.build(phi, cfg, lag=lag)}
+        poses = {"RNG-01": rd @ parts["RNG-01"].pose, "PNN-01": cd @ parts["PNN-01"].pose,
+                 "ROL-01": parts["ROL-01"].pose, "ROL-02": parts["ROL-02"].pose}
+        pairs = [("ROL-01", "roller", "RNG-01", "track_ring"),
+                 ("ROL-02", "roller", "RNG-01", "track_ring"),
+                 ("PNN-01", "pinion", "RNG-01", "track_ring")]
+        for ida, pa, idb, pb in pairs:
+            for (ia, part_a, ib, part_b) in ((ida, pa, idb, pb), (idb, pb, ida, pa)):
+                for zone in zones[part_a]:
+                    partner = _partner(part_a, zone, part_b)
+                    for zb in zones[part_b]:
+                        if zb == partner:
+                            continue
+                        dval, where = _fcl_dist(_zone_model(part_a, zone, cfg), poses[ia],
+                                                _zone_model(part_b, zb, cfg), poses[ib])
+                        key = f"{ia}:{zone} vs {ib}:{zb}"
+                        if key not in rows or dval < rows[key]["distance_mm"]:
+                            rows[key] = dict(distance_mm=dval, at=list(where),
+                                             phi_deg=math.degrees(phi))
+    worst = min(rows.items(), key=lambda kv: kv[1]["distance_mm"])
+    return dict(rows=rows, min_mm=worst[1]["distance_mm"], worst=worst[0],
+                required_mm=SURFACE_MIN, ok=worst[1]["distance_mm"] >= SURFACE_MIN,
+                method="FCL distance on 0.01 mm tessellations of exact zone sub-solids")
+
+
+def segment_play(fc, cfg: Config = CFG, segments=None, iters: int = 18) -> dict:
+    """M5: how far one band segment can turn about its tenon (parallel to
+    the rotor axis, the play left once its key clamps the foot flat) before
+    it touches a neighbour, both senses, on the meshes; against the yaw the
+    tenon's fit would allow (``assembly.segment_fit_yaw``)."""
+    import fcl
+    n = cfg.band.n_seg
+    segments = range(n) if segments is None else segments
+    base = {p.pid: p for p in A.build(0.0, cfg)}
+    RW = F.rotor_to_world(cfg)
+    fit = A.segment_fit_yaw(cfg)
+    rows = []
+
+    def obj(p, pose):
+        return fcl.CollisionObject(fc._model(p.part), fcl.Transform(np.ascontiguousarray(pose[:3, :3]),
+                                                                    np.ascontiguousarray(pose[:3, 3])))
+    req = fcl.CollisionRequest()
+    for k in segments:
+        me = base[f"BND-{k + 1:02d}"]
+        nbrs = [base[f"BND-{(k + d) % n + 1:02d}"] for d in (-1, 1)]
+        nobj = [obj(q, q.pose) for q in nbrs]
+        out = {}
+        for sgn in (+1, -1):
+            def touches(a):
+                pose = RW @ A.segment_yaw_matrix(k, sgn * a, cfg) @ np.linalg.inv(RW) @ me.pose
+                o = obj(me, pose)
+                return any(fcl.collide(o, q, req, fcl.CollisionResult()) > 0 for q in nobj)
+            lo, hi = 0.0, 3.0 * fit
+            if not touches(hi):
+                out[sgn] = hi
+                continue
+            for _ in range(iters):
+                mid = 0.5 * (lo + hi)
+                lo, hi = (lo, mid) if touches(mid) else (mid, hi)
+            out[sgn] = lo
+        rows.append(dict(segment=k + 1, yaw_plus_deg=math.degrees(out[1]), yaw_minus_deg=math.degrees(out[-1])))
+    worst = min(min(r["yaw_plus_deg"], r["yaw_minus_deg"]) for r in rows)
+    return dict(rows=rows, min_touch_yaw_deg=worst, fit_yaw_deg=math.degrees(fit),
+                method="FCL meshes, one segment turned about its tenon, neighbours fixed; bisection")

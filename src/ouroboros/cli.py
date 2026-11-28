@@ -37,7 +37,7 @@ def cmd_build(args) -> int:
     t0 = time.time()
     _log("[build] production parts")
     manifest = EX.export_parts(rel, CFG, log=_log)
-    EX.write_json(dict(version=CFG.version, units="mm", status="PRINT-READY PROVISIONAL "
+    EX.write_json(dict(version=CFG.version, units="mm", status=f"{CFG.release_label} "
                        "(digital validation only; physical gates G2/G5 pending)",
                        parts=manifest), rel / "manifest.json")
     EX.write_bom(manifest, rel / "BOM.csv", CFG)
@@ -82,7 +82,7 @@ def cmd_build(args) -> int:
 # ------------------------------------------------------------- validate
 def cmd_validate(args) -> int:
     from . import (analysis as AN, assembly as A, fastcheck as FC, kinematics as K,
-                   metrics as M, rig as RG)
+                   metrics as M, rig as RG, statics as ST, tolerance as TL)
     from .config import CFG
     rep_dir = OUT / "reports"
     rep_dir.mkdir(parents=True, exist_ok=True)
@@ -99,8 +99,33 @@ def cmd_validate(args) -> int:
                              solids=len(A.part_shape(n).Solids()),
                              volume_mm3=float(A.part_shape(n).Volume()))
                      for n in A.PART_BUILDERS}
-    _log("[validate] bevel mesh on solids")
-    rep["mesh"] = AN.bevel_mesh_check(CFG, n_phase=3 if quick else 6)
+    _log("[validate] bevel mesh on the tooth solids (nominal)")
+    rep["mesh"] = AN.bevel_mesh_check(CFG, n_phase=3 if quick else 5)
+    _log("[validate] bearer cone on the ring lip")
+    rep["bearer"] = AN.bearer_check(CFG)
+    _log("[validate] mesh over the crank's tolerance poses (rotor follows the bearer)")
+    rep["mesh_tolerance"] = AN.mesh_tolerance_check(CFG, n_phase=1 if quick else 2)
+    for k, c in rep["mesh_tolerance"]["cases"].items():
+        _log(f"    {k:24s} interference {c['max_interference_mm3']:.4f}  "
+             f"min play {c['min_play_deg']:.3f} deg  rotor tip {c['tip_deg']:+.3f} deg")
+    _log("[validate] surface clearances of the contact pairs")
+    surf = {"nominal": AN.surface_clearances(CFG, phis=(0.0, 0.11) if quick else (0.0, 0.11, 0.23))}
+    for name, cp in TL.crank_cases(CFG).items():
+        if quick and name not in ("crank_up", "crank_down", "tilt_spigot_up", "crank_out"):
+            continue
+        rd, _ = TL.ring_follow(cp.crank, CFG, margin=0.0)
+        surf[name] = AN.surface_clearances(CFG, phis=(0.05,), crank_delta=cp.crank, ring_delta=rd,
+                                           lag=TL.ring_lag(cp.crank, rd, CFG))
+    rep["surfaces"] = dict(cases={k: dict(min_mm=v["min_mm"], worst=v["worst"]) for k, v in surf.items()},
+                           nominal_rows=surf["nominal"]["rows"],
+                           min_mm=min(v["min_mm"] for v in surf.values()),
+                           required_mm=AN.SURFACE_MIN, method=surf["nominal"]["method"])
+    _log(f"    min {rep['surfaces']['min_mm']:.3f} mm")
+    _log("[validate] rotor seating (quasi-static LP, both directions)")
+    rep["statics"] = ST.seating(CFG, quick=quick)
+    sv = rep["statics"]["cases"]["service"]
+    _log(f"    service contacts: worst critical mu {sv['worst']['critical_mu']:.3f}; "
+         f"nominal CCW {sv['nominal_ccw']:.3f}, CW {sv['nominal_cw']:.3f}")
     _log("[validate] joints (static)")
     rep["joints"] = AN.static_check(CFG)
     _log("[validate] collision sweep")
@@ -111,25 +136,31 @@ def cmd_validate(args) -> int:
     prog = lambda k, n: (k % 150 == 0) and _log(f"    {k}/{n}")
     rep["sweep"] = fc.sweep(phis, progress=prog)
     rep["sweep"]["step_deg_crank"] = math.degrees(step)
-    b = math.radians(K.backlash(CFG)["mesh_rotor_deg"])
-    c = CFG.fits.sliding * 1.4
-    cases = {"lag_plus_backlash": dict(lag=+b), "lag_minus_backlash": dict(lag=-b),
-             "rotor_axial_plus": dict(shift=[0, 0, c]), "rotor_axial_minus": dict(shift=[0, 0, -c]),
-             "rotor_radial_down": dict(shift=[0, -c, 0]), "rotor_radial_up": dict(shift=[0, c, 0]),
-             "rotor_side": dict(shift=[c, 0, 0])}
+    half_b = 0.5 * math.radians(K.backlash(CFG)["mesh_rotor_deg"])
+    cases = {"lag_plus_half_backlash": dict(lag=+half_b), "lag_minus_half_backlash": dict(lag=-half_b)}
+    for name, cp in TL.crank_cases(CFG, margin=0.06).items():     # 0.06: mesh chordal error
+        cases[name] = TL.pose_kwargs(cp, CFG, margin=0.06)
+    yaw = A.segment_fit_yaw(CFG)                          # every segment at its tenon's full play
+    cases["segments_yaw_plus"] = dict(segment_yaw=+yaw)
+    cases["segments_yaw_minus"] = dict(segment_yaw=-yaw)
     rep["tolerance_cases"] = {}
     cstep = math.radians(30.0 if quick else 10.0)
     coarse = np.linspace(0.0, period, int(round(period / cstep)), endpoint=False)
     for name, kw in cases.items():
-        fcx = FC.FastChecker(CFG, builder=lambda phi, lag=None, kw=kw: A.build(
-            phi, CFG, lag=kw.get("lag"), rotor_shift=kw.get("shift")))
+        fcx = FC.FastChecker(CFG, builder=lambda phi, lag=None, kw=kw: A.build(phi, CFG, **kw))
         fcx.share(fc)                                            # share tessellations
         r = fcx.sweep(coarse)
         rep["tolerance_cases"][name] = dict(
             n_poses=r["n_poses"], global_min=r["global_min"], pair=r["global_min_pair"],
-            collisions=len(r["collisions"]),
+            collisions=len(r["collisions"]), fit_min=r["fits"]["min"], guard_min=r["guards"]["min"],
             mating_hits=sorted({(a, b_, c_) for a, b_, c_, _ in r["mating_hits"]}))
-        _log(f"    {name}: min {r['global_min']:.3f} collisions {len(r['collisions'])}")
+        _log(f"    {name:24s} free min {r['global_min']:.3f}  fits {r['fits']['min']:.3f}  "
+             f"guards {r['guards']['min']:.3f}  collisions {len(r['collisions'])}  "
+             f"penetrations {len(r['mating_hits'])}")
+    _log("[validate] band segment play about the tenons")
+    rep["segment_play"] = AN.segment_play(fc, CFG)
+    _log(f"    a segment touches a neighbour at {rep['segment_play']['min_touch_yaw_deg']:.2f} deg; "
+         f"its tenon fit allows {rep['segment_play']['fit_yaw_deg']:.2f} deg")
     _log("[validate] assembly paths")
     rep["assembly_paths"] = FC.assembly_paths(fc, CFG)
     _log("[validate] rig sweep")
@@ -138,8 +169,9 @@ def cmd_validate(args) -> int:
     r = fr.sweep(np.arange(-span, span + 1e-9, math.radians(4.0)))
     rep["rig_sweep"] = dict(n_poses=r["n_poses"], global_min=r["global_min"],
                             pair=r["global_min_pair"], collisions=len(r["collisions"]),
-                            mating_hits=len(r["mating_hits"]))
-    _log("[validate] printability of the exported STLs (support-free, layer on layer)")
+                            mating_hits=len(r["mating_hits"]), fit_min=r["fits"]["min"],
+                            guard_min=r["guards"]["min"])
+    _log("[validate] printability of the exported STLs (support-free, layer on layer, overhangs)")
     rep["printability"] = printability_report(0.2 if quick else 0.12)
     _log("[validate] envelope / mass / stability / torque / fidelity")
     rep["envelope"] = M.envelope(CFG, step_deg=12.0 if quick else 4.0)
@@ -180,43 +212,78 @@ def printability_report(pixel: float) -> dict:
             r = PR.analyse_stl(stl, layer=e.get("layer_mm", 0.2) or 0.2, pixel=pixel)
             r["file"] = str(stl.relative_to(ROOT))
             out["parts"][name] = r
-            _log(f"    {name:28s} max reach {r['max_reach_mm']:.2f} mm")
+            _log(f"    {name:28s} max reach {r['max_reach_mm']:.2f} mm, cantilever "
+                 f"{r['overhangs']['largest_cantilever_mm2']:.1f} mm2, walls < {r['thin']['limit_mm']} mm "
+                 f"over {r['thin']['thin_area_mm2']:.1f} mm2")
     out["max_reach_mm"] = max((r["max_reach_mm"] for r in out["parts"].values()), default=None)
+    out["largest_cantilever_mm2"] = max((r["overhangs"]["largest_cantilever_mm2"]
+                                         for r in out["parts"].values()), default=None)
+    out["overhang_limit_deg"] = PR.OVERHANG_MAX_DEG
+    out["cantilever_limit_mm2"] = PR.CANTILEVER_MAX_MM2
     out["support_free"] = (not out["missing"] and bool(out["parts"])
-                           and out["max_reach_mm"] <= PR.REACH_LIMIT)
+                           and out["max_reach_mm"] <= PR.REACH_LIMIT
+                           and all(r["overhangs"]["ok"] for r in out["parts"].values()))
+    # thin walls: every functional part must be clear; the stand and hood keep
+    # knife edges where two cavities meet (cosmetic, listed in the results)
+    out["thin_limit_mm"], out["thin_area_max_mm2"] = PR.THIN_MM, PR.THIN_AREA_MAX_MM2
+    out["thin_cosmetic_parts"] = list(THIN_COSMETIC)
+    out["thin_functional_ok"] = all(r["thin"]["ok"] for n, r in out["parts"].items()
+                                    if n not in THIN_COSMETIC)
     return out
 
 
+THIN_COSMETIC = ("stand", "crank_cap", "rig_stand")   # cut-intersection edges, no function
+
+
 def verdict(rep: dict) -> dict:
-    sw = rep["sweep"]
+    sw, ap, mt = rep["sweep"], rep["assembly_paths"], rep["mesh_tolerance"]
+    tc = rep["tolerance_cases"].values()
+    from . import analysis as AN
     checks = {
         "half-twist closure": rep["kinematics"]["closure"]["half_twist"]
         and rep["kinematics"]["closure"]["direction_reverses"],
         "single degree of freedom": rep["kinematics"]["mobility"]["dof"] == 1,
         "all parts valid single solids": all(v["valid"] and v["solids"] == 1 and v["volume_mm3"] > 0
                                              for v in rep["solids"].values()),
-        "bevel mesh: no interference": rep["mesh"]["max_interference_mm3"] < 1e-3,
+        "bevel mesh: no interference (nominal)": rep["mesh"]["max_interference_mm3"] < 1e-3,
         "bevel mesh: transmission error < 0.2 deg crank": rep["mesh"]["transmission_error_deg"] < 0.2,
+        "bearer cone touches the ring lip, no interference": rep["bearer"]["max_distance_mm"] < 0.02
+        and rep["bearer"]["max_interference_mm3"] < 1e-3,
+        "mesh at every crank tolerance pose: no interference, free play > 0.05 deg each side":
+            mt["max_interference_mm3"] < 1e-3 and mt["min_play_deg"] > 0.05,
+        "no wall under 0.6 mm on any functional part (stand and hood edges listed)":
+            rep["printability"]["thin_functional_ok"],
+        "rotor rides the bearer at every crank tolerance pose (lip clear of the teeth, notch untouched)":
+            mt["max_lip_interference_mm3"] < 1e-3 and not mt["on_notch"],
+        f"contact pairs: other surfaces >= {AN.SURFACE_MIN} mm (nominal and tolerance poses)":
+            rep["surfaces"]["min_mm"] >= AN.SURFACE_MIN,
+        f"rotor stays seated both ways up to mu {rep['statics']['target_mu']} (worst case)":
+            rep["statics"]["seated_to_target"],
         "joints: no interference": all(j["interference_mm3"] < 1e-3 for j in rep["joints"]),
         "sweep: no collisions": len(sw["collisions"]) == 0,
-        "sweep: no penetration at running fits": len(sw["mating_hits"]) == 0,
-        "sweep: min clearance >= 1.0 mm": sw["global_min"] is not None and sw["global_min"] >= 1.0,
-        "tolerance cases: no collisions": all(c["collisions"] == 0
-                                              for c in rep["tolerance_cases"].values()),
-        "tolerance cases: min clearance >= 0.5 mm": all(c["global_min"] >= 0.5
-                                                        for c in rep["tolerance_cases"].values()),
-        "assembly path clear: rotor into shoes": rep["assembly_paths"]["rotor_lowering"]["clear"],
-        "assembly path clear: crank into mesh": rep["assembly_paths"]["crank_insertion"]["clear"],
-        "assembly path clear: crank approach from the rear":
-            rep["assembly_paths"]["crank_approach"]["clear"]
-            and rep["assembly_paths"]["crank_approach"]["lowest_point_above_desk_mm"] > 0.0,
-        "assembly path clear: hood from the rear":
-            rep["assembly_paths"]["hood_insertion"]["clear"]
-            and rep["assembly_paths"]["hood_insertion"]["lowest_point_above_desk_mm"] > 0.0,
-        "assembly path clear: cap pin from above": rep["assembly_paths"]["pin_insertion"]["clear"],
-        "rig sweep: no collisions": rep["rig_sweep"]["collisions"] == 0
+        "sweep: no penetration at contacts, fits or guards": len(sw["mating_hits"]) == 0,
+        "sweep: free clearance >= 1.0 mm": sw["global_min"] is not None and sw["global_min"] >= 1.0,
+        f"sweep: running fits >= {AN.FIT_MIN} mm": sw["fits"]["min"] is not None
+        and sw["fits"]["min"] >= AN.FIT_MIN,
+        f"sweep: notch and catcher >= {AN.GUARD_MIN} mm": sw["guards"]["min"] is not None
+        and sw["guards"]["min"] >= AN.GUARD_MIN,
+        "tolerance cases: no collisions, no penetrations": all(c["collisions"] == 0 and not c["mating_hits"]
+                                                              for c in tc),
+        "tolerance cases: free >= 0.5 mm (fits and notch may close, never penetrate)": all(
+            c["global_min"] >= 0.5 and c["fit_min"] >= 0.0 and c["guard_min"] >= 0.0 for c in tc),
+        "assembly path clear: rollers and their pins": all(
+            v["clear"] for k, v in ap.items() if k.startswith("roller_")),
+        "assembly path clear: rotor onto the rollers": ap["rotor_lowering"]["clear"],
+        "assembly path clear: crank from the rear and up the ramp into mesh":
+            ap["crank_approach"]["clear"] and ap["crank_insertion"]["clear"]
+            and ap["crank_approach"]["lowest_point_above_desk_mm"] > 0.0,
+        "assembly path clear: hood from the rear": ap["hood_insertion"]["clear"]
+        and ap["hood_insertion"]["lowest_point_above_desk_mm"] > 0.0,
+        "assembly path clear: cap pin from above": ap["pin_insertion"]["clear"],
+        "rig sweep: no collisions or penetrations": rep["rig_sweep"]["collisions"] == 0
         and rep["rig_sweep"]["mating_hits"] == 0,
-        "printable without support (every STL, reach <= 3 mm)": rep["printability"]["support_free"],
+        "printable without support (every STL: reach <= 3 mm, no cantilever > 60 deg over 3 mm2)":
+            rep["printability"]["support_free"],
         "envelope within 195 mm target": rep["envelope"]["within_target"],
         "centre of mass inside footprint": rep["stability"]["com_inside_footprint"],
         "orientation error <= 5 deg": rep["fidelity"]["max_abs_error_deg"] <= 5.0,
@@ -228,71 +295,178 @@ def verdict(rep: dict) -> dict:
 
 def results_markdown(rep: dict) -> str:
     v, sw, m, e = rep["verdict"], rep["sweep"], rep["mesh"], rep["envelope"]
+    mt, bc, sf, stx = rep["mesh_tolerance"], rep["bearer"], rep["surfaces"], rep["statics"]
     L = ["# Validation results (generated)", "",
          "Generated by `ouroboros validate`" + (" --quick" if rep["quick"] else "")
          + f" for version {rep['version']}.  Do not edit by hand; see `docs/VALIDATION.md` "
          "for method, limits and interpretation.", "",
          f"**Status: {v['status']}**", "", "| Check | Result |", "|---|---|"]
     L += [f"| {k} | {'PASS' if ok else 'FAIL'} |" for k, ok in v["checks"].items()]
-    L += ["", "## Gear mesh (exact solids)", "",
+    L += ["", "## Gear mesh (exact tooth solids, nominal pose)", "",
           f"- interference at nominal pose: {m['max_interference_mm3']:.4f} mm^3 (max over phases)",
           f"- free play at the crank: {m['play_mean_deg']:.3f} deg mean "
-          f"(design {m['design_backlash_crank_deg']:.3f} deg), ripple {m['play_ripple_deg']:.3f} deg",
+          f"(design {m['design_backlash_crank_deg']:.3f} deg at the heel; the pinion's toe relief "
+          f"adds play towards the toe), ripple {m['play_ripple_deg']:.3f} deg",
           f"- transmission error: +/-{m['transmission_error_deg']:.3f} deg of crank", "",
           "| crank phase deg | interference mm^3 | play + deg | play - deg |", "|---|---|---|---|"]
     L += [f"| {r['phi_deg']:.2f} | {r['interference_mm3']:.4f} | {r['play_plus_deg']:.3f} | "
           f"{r['play_minus_deg']:.3f} |" for r in m["rows"]]
+    L += ["", "## Bearer (pinion bearer cone on the ring lip, nominal pose)", "",
+          f"- distance {bc['max_distance_mm']:.4f} mm (in contact), interference "
+          f"{bc['max_interference_mm3']:.4f} mm^3", "",
+          "## Mesh over the crank's tolerance poses", "",
+          "Each case drives the crank train to one extreme inside its bearings: the shaft as a "
+          "rigid body (three translations, two tilts), the sleeve sliding on its hex between the "
+          "pinion hub and the crank arm, the hood giving up to 0.2 mm under load.  The extreme "
+          "is the solution of a linear programme over every gap between the crank train and "
+          "the stand and hood that is under 1.2 mm at the nominal pose (from the meshes), with "
+          f"every clearance {mt['envelope_mm']:.2f} mm larger than drawn.  The rotor then tips "
+          "about its roller line onto the bearer (or onto the tower notch) and turns to centre "
+          "the teeth in their backlash (it is free to turn).", "",
+          "| case | tilt deg | yaw deg | end float mm | rotor tip deg | interference mm^3 | "
+          "min play deg | total play deg | limited by |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    L += [f"| {k} | {c['tilt_deg']:+.3f} | {c['yaw_deg']:+.3f} | {c['end_float_mm']:+.3f} | "
+          f"{c['tip_deg']:+.3f}{' (notch)' if c['on_notch'] else ''} | "
+          f"{c['max_interference_mm3']:.4f} | {c['min_play_deg']:.3f} | {c['mean_total_play_deg']:.3f} | "
+          f"{'; '.join(c['limited_by'])} |"
+          for k, c in mt["cases"].items()]
+    L += ["", f"Worst case: {mt['worst_case']} (min play {mt['min_play_deg']:.3f} deg).  The ring "
+          f"lip never reaches the pinion's tooth heels (largest lip/pinion overlap "
+          f"{mt['max_lip_interference_mm3']:.5f} mm^3); the rotor rests on the bearer in every case"
+          + (f", except on the notch in {', '.join(mt['on_notch'])}" if mt["on_notch"] else "")
+          + ".", "",
+          "## Surface clearances of the contact pairs", "",
+          f"Each contact zone (roller groove, rim; tooth flanks; bearer cone, lip) may touch only "
+          f"its partner; every other zone pair must keep {sf['required_mm']} mm. "
+          f"Method: {sf['method']}.", "",
+          f"- minimum over the nominal pose and the crank tolerance poses: {sf['min_mm']:.3f} mm", "",
+          "| pose | min mm | where |", "|---|---|---|"]
+    L += [f"| {k} | {c['min_mm']:.3f} | {c['worst']} |" for k, c in sf["cases"].items()]
+    L += ["", "| zone pair (nominal) | distance mm |", "|---|---|"]
+    rows = sorted(sf["nominal_rows"].items(), key=lambda kv: kv[1]["distance_mm"])
+    seen = set()
+    for k, r in rows:
+        a_, b_ = k.split(" vs ")
+        key = frozenset((a_, b_))
+        if key in seen:
+            continue
+        seen.add(key)
+        L.append(f"| {k} | {r['distance_mm']:.3f} |")
+        if len(seen) >= 12:
+            break
+    sv, sn = stx["cases"]["service"], stx["cases"]["with_notch_stop"]
+    L += ["", "## Rotor seating (quasi-static, both crank directions)", "",
+          f"Linear programme: can the rotor turn steadily on its two V rollers and the bearer "
+          f"with all contact forces >= 0? Roller drag factor {stx['roller_drag_factor']:.3f} x mu "
+          f"(pin and thrust friction brought out to the rim, plus slip). Worst over the rotor "
+          f"angle, the centre of mass +/-{stx['com_shift_mm']} mm along the axis and tooth "
+          f"friction +/-{stx['tooth_friction']}. Target: seated up to mu {stx['target_mu']}.", "",
+          f"- rotor {stx['rotor_mass_g']:.1f} g, centre of mass (rotor frame) "
+          f"({stx['com_rt'][0]:.1f}, {stx['com_rt'][1]:.1f}, {stx['com_rt'][2]:.1f}) mm",
+          f"- service contacts: nominal critical mu {sv['nominal_ccw']:.3f} (CCW) / "
+          f"{sv['nominal_cw']:.3f} (CW); worst case {sv['worst']['critical_mu']:.3f} "
+          f"(CoM {sv['worst']['com_dz_mm']:+.1f} mm, tooth friction {sv['worst']['tooth_mu']:+.1f}, "
+          f"{'CCW' if sv['worst']['sense'] > 0 else 'CW'})",
+          f"- with the tower notch as a stop: worst case {sn['worst']['critical_mu']:.3f}",
+          f"- at mu 0.3: tooth force {stx['forces_at_mu_0_3']['ccw']['gear_N']:.2f} N (CCW), "
+          f"{stx['forces_at_mu_0_3']['cw']['gear_N']:.2f} N (CW); bearer load "
+          f"{stx['forces_at_mu_0_3']['ccw']['forces']['bearer']:.2f} / "
+          f"{stx['forces_at_mu_0_3']['cw']['forces']['bearer']:.2f} N"]
     L += ["", "## Collision sweep (full repeat cycle)", "",
           f"- {sw['n_poses']} poses at {sw['step_deg_crank']:.1f} deg of crank over "
           f"{rep['kinematics']['repeat_period_crank_turns']:.0f} crank turns (one rotor turn)",
           f"- method: {sw['method']}, surface tolerance {sw['tessellation_tol']} mm, "
-          f"{sw['triangles']} triangles",
-          f"- collisions between non-mating parts: {len(sw['collisions'])}",
-          f"- penetrations at running fits: {len(sw['mating_hits'])}",
-          f"- global minimum clearance: {sw['global_min']:.3f} mm ({sw['global_min_pair']})", "",
-          "| part pair | min clearance mm | crank deg | instances |", "|---|---|---|---|"]
+          f"{sw['triangles']} triangles; the stand is measured as `stand@main` and "
+          "`stand@guards` (notch and catcher)",
+          f"- collisions: {len(sw['collisions'])}; penetrations at contacts, fits or guards: "
+          f"{len(sw['mating_hits'])}",
+          f"- free pairs, global minimum: {sw['global_min']:.3f} mm ({sw['global_min_pair']})",
+          f"- running fits, minimum: {sw['fits']['min']:.3f} mm; notch and catcher, minimum: "
+          f"{sw['guards']['min']:.3f} mm", "",
+          "| free part pair | min clearance mm | crank deg | instances |", "|---|---|---|---|"]
     L += [f"| {r['parts']} | {r['min_distance']:.3f} | {r['phi_deg']:.0f} | {r['instances']} |"
           for r in sw["by_part_pair"][:14]]
-    L += ["", "## Tolerance cases", "", "| case | poses | min clearance mm | pair | collisions |",
-          "|---|---|---|---|---|"]
-    L += [f"| {k} | {c['n_poses']} | {c['global_min']:.3f} | {c['pair']} | {c['collisions']} |"
+    L += ["", "| fit / guard pair | min distance mm |", "|---|---|"]
+    L += [f"| {r['parts']} | {r['min_distance']:.3f} |"
+          for r in sw["fits"]["by_part_pair"] + sw["guards"]["by_part_pair"]]
+    L += ["", "## Tolerance cases (full cycle, coarse)", "",
+          "| case | poses | free min mm | pair | fits min | guards min | collisions | penetrations |",
+          "|---|---|---|---|---|---|---|---|"]
+    L += [f"| {k} | {c['n_poses']} | {c['global_min']:.3f} | {c['pair']} | {c['fit_min']:.3f} | "
+          f"{c['guard_min']:.3f} | {c['collisions']} | {len(c['mating_hits'])} |"
           for k, c in rep["tolerance_cases"].items()]
+    L += ["", "Crank cases: the crank train at each extreme of its bearings (0.06 mm short of contact "
+          "for the meshes), the rotor at rest on rollers and bearer, teeth centred in their backlash. "
+          "`segments_yaw_*`: every band segment turned about its tenon by the full play of its fit."]
+    sp = rep.get("segment_play")
+    if sp:
+        L += ["", "## Band segment play", "",
+              f"One segment turned about its tenon (parallel to the rotor axis; the only motion left "
+              f"once its key clamps the foot flat), neighbours fixed. Method: {sp['method']}.", "",
+              f"- the tenon's snug fit would allow +/-{sp['fit_yaw_deg']:.2f} deg",
+              f"- a segment first touches a neighbour at {sp['min_touch_yaw_deg']:.2f} deg (worst segment)",
+              "- so the seams stay open only while the tusk key clamps the foot: re-seat the keys "
+              "after the first week (`COMMISSIONING.md`). A touching seam is cosmetic; the band "
+              "still clears the stand with every segment at the full fit yaw (cases above).", "",
+              "| segment | touch at + deg | touch at - deg |", "|---|---|---|"]
+        L += [f"| {r['segment']:02d} | {r['yaw_plus_deg']:.2f} | {r['yaw_minus_deg']:.2f} |"
+              for r in sp["rows"]]
     ap = rep["assembly_paths"]
 
     def _path(key, text):
-        e = ap[key]
-        extra = (f", lowest point {e['lowest_point_above_desk_mm']:.1f} mm above the desk"
-                 if "lowest_point_above_desk_mm" in e else "")
-        return (f"- {text}: {'clear' if e['clear'] else 'BLOCKED'}, "
-                f"min clearance {e['min_clearance_mm']:.2f} mm{extra}")
+        e_ = ap[key]
+        extra = (f", lowest point {e_['lowest_point_above_desk_mm']:.1f} mm above the desk"
+                 if "lowest_point_above_desk_mm" in e_ else "")
+        return (f"- {text}: {'clear' if e_['clear'] else 'BLOCKED'}, "
+                f"min clearance {e_['min_clearance_mm']:.2f} mm{extra}")
 
-    L += ["", "## Assembly access (in assembly order)", "",
-          _path("rotor_lowering", f"rotor lowered in its plane into the shoes, "
+    L += ["", "## Assembly access (in assembly order)", ""]
+    for k in sorted(x for x in ap if x.startswith("roller_")):
+        L.append(_path(k, ("roller " + k.split("_")[1] + (" slid into its fork" if k.endswith("fork")
+                                                           else " pin pushed in from behind")
+                           + f", {ap[k]['travel_mm']:.0f} mm")))
+    L += [_path("rotor_lowering", f"rotor lowered in its plane onto the rollers, "
                                   f"{ap['rotor_lowering']['travel_mm']:.0f} mm"),
           _path("crank_approach", f"crank brought in level from behind, "
                                   f"{ap['crank_approach']['straight_back_mm']:.0f} mm"),
           _path("crank_insertion", f"crank pushed up the ramp along the rotor axis into mesh, "
-                                   f"{ap['crank_insertion']['travel_mm']:.0f} mm"),
+                                   f"{ap['crank_insertion']['travel_mm']:.0f} mm (the rotor rests "
+                                   "on the notch, then rides up on the bearer)"),
           _path("hood_insertion", f"hood slid in level from behind, "
                                   f"{ap['hood_insertion']['travel_mm']:.0f} mm"),
           _path("pin_insertion", f"cap pin dropped in from above, "
                                  f"{ap['pin_insertion']['travel_mm']:.0f} mm"),
-          "", "Minimum clearances along the hood and pin paths are their sliding fits."]
+          "", "Minimum clearances along the roller, pin and hood paths are their sliding fits."]
     pr = rep["printability"]
     L += ["", "## Printability without support (measured on the exported STLs)", "",
-          "Every layer of every STL is compared with the layer below it; the *reach* is the "
-          "largest horizontal distance from newly printed material to material in the layer "
-          f"below (a bridge of span L has reach L/2). Up to {pr['ok_mm']:.0f} mm is covered by "
-          f"ordinary perimeters; up to {pr['limit_mm']:.0f} mm is a short bridge or ledge; "
-          "more would need support.", "",
+          "Two screens on every STL in its print pose. Layer on layer: the *reach* is the largest "
+          "horizontal distance from newly printed material to material in the layer below (a "
+          f"bridge of span L has reach L/2; up to {pr['ok_mm']:.0f} mm ordinary perimeters, up to "
+          f"{pr['limit_mm']:.0f} mm a short bridge). Surface: down-facing facets steeper than "
+          f"{pr['overhang_limit_deg']:.0f} deg from vertical, grouped into regions; a region rising "
+          "over more than two layers is a *cantilever* (it droops) and must stay under "
+          f"{pr['cantilever_limit_mm2']:.0f} mm^2.", "",
           f"- parts analysed: {len(pr['parts'])}; missing or stale files: {len(pr['missing'])}",
-          f"- largest reach anywhere: {pr['max_reach_mm']:.2f} mm", "",
-          "| STL | layers | max reach mm | area with reach > 1 mm, mm^2 | worst place (z, x, y) mm |",
-          "|---|---|---|---|---|"]
+          f"- largest reach anywhere: {pr['max_reach_mm']:.2f} mm; largest cantilever region: "
+          f"{pr['largest_cantilever_mm2']:.1f} mm^2", "",
+          f"Wall thickness: rays from points over every face run inwards to the opposite face; "
+          f"surface where the wall is under {pr['thin_limit_mm']} mm (about 1.5 extrusion widths) "
+          f"is a sliver. Every functional part must have under {pr['thin_area_max_mm2']:.0f} mm^2 "
+          f"of it. The stand and the hood keep knife edges where two cut volumes meet (rotor "
+          f"keep-out against a roller pocket or the tower's cavities): they carry nothing and "
+          f"print as a feathered edge; their area is listed. Thin features on the bed itself "
+          f"(fillets meeting the first layer) are not counted.", "",
+          "| STL | layers | max reach mm | steep area mm^2 | largest cantilever mm^2 | "
+          "wall < limit mm^2 | thinnest mm | worst place (z, x, y) mm |",
+          "|---|---|---|---|---|---|---|---|"]
     for name, r in sorted(pr["parts"].items(), key=lambda kv: -kv[1]["max_reach_mm"]):
         w = r["worst"][0] if r["worst"] else None
-        L.append(f"| {name} | {r['layers']} | {r['max_reach_mm']:.2f} | "
-                 f"{r['area_reach_over_1mm_mm2']:.1f} | "
+        o, tn = r["overhangs"], r["thin"]
+        L.append(f"| {name} | {r['layers']} | {r['max_reach_mm']:.2f} | {o['steep_area_mm2']:.1f} | "
+                 f"{o['largest_cantilever_mm2']:.1f} | {tn['thin_area_mm2']:.1f}"
+                 + (" (edges)" if name in pr["thin_cosmetic_parts"] else "")
+                 + f" | {tn['min_mm']:.2f} | "
                  + (f"{w['z']:.1f}, {w['x']:.1f}, {w['y']:.1f}" if w else "-") + " |")
     st, tq, fd, mp = rep["stability"], rep["torque"], rep["fidelity"], rep["mass"]
     L += ["", "## Envelope, mass, stability", "",
@@ -305,10 +479,10 @@ def results_markdown(rep: dict) -> str:
           f"- horizontal push at the top that starts tipping: {st['tip_push_at_top_N']:.2f} N",
           f"- downward force on the crank knob that starts tipping: "
           f"{st['tip_force_down_on_knob_N']:.1f} N", "",
-          "## Hand torque estimate (assumed friction, not measured)", "",
+          "## Hand torque estimate (seating model, assumed friction, not measured)", "",
           "| mu | crank torque N mm | handle force N |", "|---|---|---|"]
     L += [f"| {c['mu']} | {c['crank_torque_Nmm']:.1f} | {c['handle_force_N']:.2f} |"
-          for c in tq["cases"]]
+          for c in tq["cases"] if c["crank_torque_Nmm"] is not None]
     L += ["", "## Orientation fidelity", "",
           f"- {fd['samples']} exact sections: max |error| {fd['max_abs_error_deg']:.3f} deg, "
           f"rms {fd['rms_error_deg']:.3f} deg (target <= 5 deg; flat-slat facet limit "
@@ -381,7 +555,7 @@ def cmd_render(args) -> int:
                         "-crf", "20", str(mp4)], check=True)
         if name == "hero":
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp4), "-vf",
-                            "fps=12,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse",
+                            "scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse",
                             str(rd / "loop_hero.gif")], check=True)
     shutil.rmtree(fd)
     _log("[render] done")
@@ -396,11 +570,14 @@ def main(argv=None) -> int:
     v = sub.add_parser("validate")
     v.add_argument("--quick", action="store_true", help="coarser sampling (minutes instead of ~20)")
     r = sub.add_parser("render")
-    r.add_argument("--frames", type=int, default=120)
+    # 144 frames per repeat: 2.5 deg of rotor per frame, under half the 6 deg slat
+    # pitch, so the seams read as moving forwards (no wagon-wheel effect); every
+    # frame also goes into the GIF
+    r.add_argument("--frames", type=int, default=144)
     r.add_argument("--no-video", action="store_true")
     a = sub.add_parser("all")
     a.add_argument("--quick", action="store_true")
-    a.add_argument("--frames", type=int, default=120)
+    a.add_argument("--frames", type=int, default=144)
     a.add_argument("--no-video", action="store_true")
     args = ap.parse_args(argv)
     if args.cmd == "build":

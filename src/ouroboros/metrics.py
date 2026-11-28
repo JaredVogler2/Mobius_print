@@ -97,29 +97,32 @@ def stability(cfg: Config = CFG) -> dict:
 
 
 def torque_estimate(cfg: Config = CFG, mu=(0.2, 0.3, 0.45)) -> dict:
-    """Hand torque ESTIMATE (not measured).  Model: rotor weight carried by
-    the two lower V shoes (flank angle from the rim profile), sliding
-    friction at the rim radius, bevel mesh efficiency 0.9, plain crank
-    bearing with the pinion separating force."""
-    mp = mass_properties(cfg)
-    t, g, lay = cfg.track, cfg.gear, cfg.layout
-    w = mp["by_group_g"].get("rotor", 0.0) * 9.81e-3
-    half = math.atan2(0.5 * t.rim_w, t.rim_h)          # flank angle from radial
-    wedge = 1.0 / math.sin(half)                       # normal force amplification
-    r_rim = t.r_out + 0.5 * t.rim_h
+    """Hand torque ESTIMATE (not measured), from the seating model
+    (``statics``): the tooth force that turns the rotor on its two V
+    rollers and the bearer (worst of both directions), a mesh efficiency of
+    0.9, and the two plain crank bearings (spigot, journal) carrying the
+    tooth and bearer forces."""
+    from . import statics as ST
+    m, com = ST.rotor_mass(cfg)
+    w = m * 9.81e-3
+    cons = ST.contacts(cfg)
+    g, c = cfg.gear, cfg.crank
+    gp = G.pinion_geom(cfg)
+    r_mean = 0.5 * (gp.a_inner + gp.a_outer) * math.sin(gp.gamma)
+    r_bear = 0.5 * (c.spigot_r + 0.5 * c.journal_d)
     out = []
-    for m in mu:
-        radial = w * math.cos(lay.tilt) / math.cos(math.radians(50.0))   # two shoes at +/-50 deg
-        axial = w * math.sin(lay.tilt)
-        n = radial * wedge + axial / math.cos(half)
-        t_rotor = m * n * r_rim                                          # N mm
-        t_crank = t_rotor / g.ratio / 0.9
-        ft = t_crank / g.r_pinion
-        t_bear = m * ft * 1.1 * 0.5 * cfg.crank.journal_d
-        tc = t_crank + t_bear
-        out.append(dict(mu=m, rotor_friction_Nmm=t_rotor, crank_torque_Nmm=tc,
-                        handle_force_N=tc / cfg.crank.crank_r))
-    return dict(rotor_weight_N=w, cases=out,
+    for m_ in mu:
+        worst = None
+        for sense in (+1, -1):
+            r = ST.solve(cons, w, com, m_, sense, 0.0, cfg)
+            if r is None:
+                continue
+            fg, fb = r["gear_N"], r["forces"].get("bearer", 0.0)
+            tc = fg * math.cos(g.pressure) * r_mean / 0.9 + m_ * (fg + fb) * r_bear
+            worst = tc if worst is None else max(worst, tc)
+        out.append(dict(mu=m_, crank_torque_Nmm=worst,
+                        handle_force_N=None if worst is None else worst / c.crank_r))
+    return dict(rotor_weight_N=w, roller_drag_factor=ST.roller_drag(cfg), cases=out,
                 note="estimate from assumed friction coefficients; measure on the rig")
 
 
@@ -210,6 +213,7 @@ def min_features(cfg: Config = CFG) -> dict:
     """Analytic minimum feature sizes (automated wall-thickness analysis of
     arbitrary solids is not attempted; see docs/VALIDATION.md)."""
     b, st, t, c, g = cfg.band, cfg.strut, cfg.track, cfg.crank, cfg.gear
+    ro = cfg.roller
     gr, gp = G.ring_geom(cfg), G.pinion_geom(cfg)
     return dict(
         ring_top_land_mm=G.top_land(gr), pinion_top_land_mm=G.top_land(gp),
@@ -218,6 +222,11 @@ def min_features(cfg: Config = CFG) -> dict:
         web_plate_mm=st.plate_t,
         tenon_wall_beside_key_mm=0.5 * (st.tenon_w - st.key_h) - cfg.fits.snug,
         ring_wall_inside_slot_mm=(st.tenon_r - 0.5 * st.tenon_w - cfg.fits.snug) - t.r_in,
-        shoe_wall_mm=t.shoe_wall, sleeve_wall_at_hex_corner_mm=0.5 * c.journal_d
+        roller_flange_at_groove_mouth_mm=0.5 * ro.width - (
+            0.5 * t.rim_w - (ro.flange_clear) * t.rim_w / (2 * t.rim_h)),
+        fork_cheek_mm=ro.cheek_t, catcher_and_notch_wall_mm=t.shoe_wall,
+        sleeve_wall_at_hex_corner_mm=0.5 * c.journal_d
+        - (0.5 * c.shaft_af + cfg.fits.snug) / math.cos(math.pi / 6),
+        spigot_wall_at_hex_corner_mm=c.spigot_r
         - (0.5 * c.shaft_af + cfg.fits.snug) / math.cos(math.pi / 6),
         nozzle_mm=cfg.prn.nozzle)

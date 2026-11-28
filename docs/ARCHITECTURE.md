@@ -52,7 +52,7 @@ verified before it was set aside.
 | C | Closed ring of crown-bevel pairs between tangent vane shafts, in a split hoop | each vane pivots in place | **Built and verified digitally, then rejected on appearance.** Conjugate mesh (0 mm³ interference, ±0.004° error), 360-pose sweep with 0 collisions. But every station needs a ≈ 12 mm seam (gear pair + frame fin), coverage 65 %, and pivoting blades collide at the inner radius once a/R exceeds ≈ 0.3 — it cannot make the knot. Renders: `images/study_vane_ring_*.png`. |
 | D | "Bead chain": ≈ 70 thin slats pivoting individually on a circular spine | each slat pivots in place | **Rejected.** Couplings must hide in the hub (r ≈ 6 mm): 0.1 mm of clearance is ≈ 1° per joint, 36 joints in series (≈ 34° lost motion). A common drive member cannot reach the hubs without crossing the swept torus. Uniform slats also collide at the inner radius. |
 | F | "Möbius gear" style: fixed twisted ring gear, planet gears, moving inner toothed band | band slides along itself | **Rejected for PLA+.** The moving band must flex continuously (it is rubber-like in the well-known original). Not possible as one rigid part; TPU or a jointed-link chain would break the PLA+-only rule and cannot be verified digitally. |
-| **E** | **Rigid slatted knot band on a rear ring gear, turned by a bevel pinion** | **the whole band rotates about its axis** | **Selected.** Reproduces the target surface motion exactly (§1), 100 % coverage with 0.3 mm joints, 33 parts, one gear mesh, all rigid PLA+. |
+| **E** | **Rigid slatted knot band on a rear ring gear, turned by a bevel pinion** | **the whole band rotates about its axis** | **Selected.** Reproduces the target surface motion exactly (§1), 100 % coverage with 0.4 mm joints, 37 parts, one gear mesh, all rigid PLA+. |
 
 ![coverage](images/fig_architecture_coverage.png)
 
@@ -69,14 +69,14 @@ motion. It is the only way to have the knot shape in rigid PLA+.
 | Band half width a (width) | 34 mm (68 mm), a/R = 0.65 |
 | Band thickness (constant) | 7.0 mm, corner radius 2.2 mm |
 | Slats | 60 flat slats, 3° twist step, 1.0 × 0.8 mm seam grooves |
-| Printed band segments | 12 (5 slats each), 0.3 mm joints |
-| Track ring | bevel ring gear 80 T, module 1.5 (pitch r 60), V rim r 63.2, 12 tenon slots |
-| Pinion / ratio | 16 T; 5 crank turns per rotor turn |
+| Printed band segments | 12 (5 slats each), constant 0.40 mm joints |
+| Track ring | bevel ring gear 80 T, module 1.5 (pitch r 60), V rim r 61.0–63.2, bearer lip, 12 tenon slots |
+| Pinion / ratio | 16 T with spigot and bearer cone; 5 crank turns per rotor turn |
 | Rotor tilt | plane leans back 45° |
-| Supports | 3 fixed V shoes at −50°, 0°, +50° from the bottom, on A-frame legs |
-| Envelope incl. crank sweep | 191.2 × 172.0 × 166.8 mm (target 195) |
-| Parts | 33 printed parts, 22 unique designs, no purchased hardware |
-| Mass (estimate) | ≈ 343 g |
+| Supports | 2 V rollers at ±45° from the bottom + the pitch-cone bearer at the mesh; notch and catcher as safety stops |
+| Envelope incl. crank sweep | see `VALIDATION_RESULTS.md` (target 195, limit 203.2) |
+| Parts | 37 printed parts, 24 unique designs, no purchased hardware (bumper pads recommended) |
+| Mass (estimate) | ≈ 356 g |
 
 ### Drive path (single degree of freedom)
 
@@ -116,14 +116,21 @@ slat is rigidly part of the body the gear turns.
 
 ### Supports and bearings
 
-- The rotor's V rim (60° flanks, r 61.0–63.2) runs in three fixed V shoes with 0.25 mm
-  clearance: two carry the weight, the bottom one guides. The V constrains radial and both
-  axial directions, so the three shoes define the rotor plane. Plain PLA-on-PLA sliding.
-- The crank shaft is a flat-printed hex bar in a round journal sleeve (Ø10). The tower is
-  split by a V-mouth that opens to the rear: the journal seats in its corner and a wedge-
-  shaped hood closes it from behind (`MECHANISM.md`, "Crank tower"). The pinion's thrust
-  collar bears on the sleeve flange.
-- Struts never obstruct anything: everything that rotates is one body; the stand is cut by
+- The rotor's V rim (5.0 × 2.2 mm, flanks 41° from the rotor axis) runs in **two V rollers**
+  at ±45° from the bottom. Rim and groove touch along whole flank lines. The rollers turn on
+  pins in forks on the A-frame legs.
+- A **pitch-cone bearer** takes the fifth motion. The pinion carries a smooth cone on its
+  pitch cone beyond the tooth heels, and the ring a lip on its pitch cone. The ring rests on
+  the pinion, and the mesh depth is set by the gears (`MECHANISM.md`).
+- A V notch on the tower (0.75 mm clear) and a V catcher on the bottom post (0.5 mm clear)
+  are safety stops; neither touches in service.
+- The crank shaft is a flat-printed hex bar. The pinion's spigot runs in a cheek bearing and
+  a round journal sleeve (Ø10) in the tower, so the two bearings straddle the pinion. The
+  tower is split by a V-mouth that opens to the rear; a wedge-shaped hood closes both
+  bearings from behind and is locked by a vertical pin.
+- End float is −0.15 / +0.30 mm: the pinion's toe face on the cheek; the hub, the sleeve
+  flange and the tower.
+- Struts never obstruct anything: everything that rotates is one body. The stand is cut by
   the rotor's swept volume + 1.6 mm at build time (`stand.rotor_keepout`).
 
 ### Index table (assembly phase)
@@ -153,28 +160,32 @@ a segment in the wrong slot does not line up with its neighbours — indexing is
 
 | # | Risk | Likelihood | Effect | Mitigation / evidence |
 |---|---|---|---|---|
-| R1 | V rim / shoe sliding friction higher than assumed | medium | stiff crank | estimate 15–38 N·mm at the crank for μ 0.2–0.45; rig measures it; dry PTFE optional |
-| R2 | Printed fits off (tenon slots, journal, hex) | medium | loose or tight joints | coupons with ladders; tusk wedge takes up ±0.4 mm; all fits PROVISIONAL until G2 |
-| R3 | Segment joint faces print rough (top face is sloped) | medium | segments do not close the loop | 0.3 mm designed gap per joint; struts, not faces, set position |
-| R4 | Pinion tooth failure under abuse | low | no drive | 16 T pinion is the designated replaceable weak link (est. 0.59 N·m at 20 MPa, ×15–40 over operating) |
-| R5 | Rotor lifted or tipped out of the shoes | low | parts drop | V captures both axial directions; do not invert; handling note in the manual |
-| R6 | Light sculpture tips when pushed | medium | falls over | CoM 78 mm inside the rim; ≈ 1.6 N push at the top tips it; bumper pads + higher plinth infill recommended |
-| R7 | Mesh distances are sampled, not continuous | — | undetected near-miss | 900 poses at 2° + tolerance cases; rigid rotation about a fixed axis makes clearances periodic |
-| R8 | Pinch point at the bevel mesh | low | finger pinch | mesh sits behind the ring inside the tower under the hood, no opening at the back; residual risk documented |
-| R9 | Hood sits loose or tight between the tower jaws (two printed 45° faces) | medium | crank journal rattles, or hood will not seat | 0.15 mm per face assumed; the sector rig uses the real tower and hood; `stand.HOOD_FIT` |
-| R10 | Long printed cap pin (Ø3 × 53) bends or binds | low | hood hard to lock | hole in the hood has running clearance, snug only in the stand; spare pin in the BOM |
+| R1 | Roller pins bind or the rollers drag | low | stiff crank | rollers on Ø2.5 pins with running clearance and thrust bosses; the seating model keeps the rotor seated up to μ 0.5; the rig measures the handle force |
+| R2 | Printed fits off (tenon slots, journals, hex, roller pins) | medium | loose or tight joints | coupons with ladders; all fits PROVISIONAL until G2 |
+| R3 | Band seams uneven: a segment turns about its tenon if its key is loose | medium | seams touch (cosmetic) | constant 0.40 mm joint gap; a segment touches its neighbour at 0.53–1.8°, its tenon fit allows 1.64°, so the key's clamp on the 9 × 15 mm foot holds it; re-seat keys after a week |
+| R4 | Pinion tooth failure under abuse | low | no drive | 16 T pinion is the designated replaceable weak link (est. 0.59 N·m at 20 MPa); 2 spares |
+| R5 | Rotor lifted or tipped out of the rollers | low | parts drop | the seating model holds both crank directions to μ 0.5; notch and catcher stop it; do not invert |
+| R6 | Light sculpture tips or skids when pushed | medium | falls over | CoM well inside the rim (numbers in `VALIDATION_RESULTS.md`); bumper pads and higher plinth infill recommended |
+| R7 | Mesh distances are sampled, not continuous | — | undetected near-miss | 900 poses at 2°, 18 tolerance cases; rigid rotation about a fixed axis makes clearances periodic |
+| R8 | Pinch point at the bevel mesh | low | finger pinch | mesh behind the ring inside the tower under the hood; residual risk documented |
+| R9 | Hood settles on its ramp and pin more or less than modelled (0.43 mm) | medium | mesh runs lower or higher than drawn | the bearer keeps the depth; the notch has 0.75 mm, so the rotor follows up to ~0.9° of tip; rig check of the hood |
+| R10 | The rim leaves the rollers' flank lines unevenly (printed V profiles) | medium | ticking, uneven drag | matched V profiles, 0.35 mm tip relief in the groove; coupon of the rim and roller fit |
+| R11 | Knife edges on the stand and hood where two cut volumes meet | low | ragged edges | listed in `VALIDATION_RESULTS.md` (printability); they carry nothing |
 
 ## 6. Acceptance criteria (measurable)
 
 | Criterion | Target | Achieved (digital) |
 |---|---|---|
 | Half-twist closure, 1 DOF | exact | yes |
-| Orientation error vs reference | ≤ 5° | 0.94° max over 156 sampled sections, rms 0.61° (flat-slat facet limit 1.5° at the slat edges) |
+| Orientation error vs reference | ≤ 5° | 1.49° max over 156 sampled sections, rms 0.74° (flat-slat facet limit 1.5° at the slat edges) |
 | Gear mesh interference at nominal | 0 | 0 mm³ |
-| Transmission error | < 0.2° crank | ±0.04° |
-| Non-mating clearance over the cycle | ≥ 1.0 mm | see `VALIDATION_RESULTS.md` |
-| Envelope incl. crank sweep | ≤ 195 mm | 191.2 mm |
+| Mesh at every crank tolerance extreme (clearances 0.05 mm larger) | 0 interference, play > 0.05° each side | `VALIDATION_RESULTS.md` |
+| Rotor seated both ways | up to μ 0.5 | `VALIDATION_RESULTS.md`, "Rotor seating" |
+| Transmission error | < 0.2° crank | `VALIDATION_RESULTS.md` |
+| Non-mating clearance over the cycle | ≥ 1.0 mm (≥ 0.5 mm at tolerance poses) | `VALIDATION_RESULTS.md` |
+| Envelope incl. crank sweep | ≤ 195 mm | `VALIDATION_RESULTS.md` |
 | Every part within a 195 mm bed | yes | yes (largest footprint 172 × 172 mm) |
-| Printable without supports | reach ≤ 3 mm | measured on every STL: ≤ 1.0 mm on production parts |
-| Every assembly step possible | no collision | 5 paths walked on the meshes, all clear |
+| Printable without supports | reach ≤ 3 mm, no drooping cantilever > 3 mm² | measured on every STL |
+| No sliver on a functional part | < 1 mm² under 0.6 mm | measured on every STL |
+| Every assembly step possible | no collision | 9 paths walked on the meshes, all clear |
 | Physical fit and motion | observed | **pending owner (G2, G5)** |
