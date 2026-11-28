@@ -78,7 +78,7 @@ br = c.bearer
 ax.plot(*zip(ppol(br.pinion_a0, gp.gamma), ppol(br.pinion_a1, gp.gamma)), color="#2f8f5b", lw=3.0,
         solid_capstyle="butt", label="pinion bearer cone (on its pitch cone)")
 ax.annotate("bearer: the ring's lip rests on the pinion\n(pitch cones roll; mesh depth set by the gears)",
-            ppol(0.5 * (br.pinion_a0 + br.pinion_a1), gp.gamma), (st["hub1"] + 2, c.apex_z + 22),
+            ppol(0.5 * (br.pinion_a0 + br.pinion_a1), gp.gamma), (st["pin0"] - 6, c.apex_z - 14),
             fontsize=8, arrowprops=dict(arrowstyle="->", lw=0.6))
 ax.add_patch(Polygon([(st["pin0"], c.apex_z - 3.46), (st["arm0"], c.apex_z - 3.46),
                       (st["arm0"], c.apex_z + 3.46), (st["pin0"], c.apex_z + 3.46)],
@@ -172,6 +172,6 @@ axes[0].annotate("", xy=(tb["pin_y"], tb["z_top"] + 1.5), xytext=(tb["pin_y"], t
                  arrowprops=dict(arrowstyle="->", color="#8a6d1a", lw=1.6))
 axes[0].text(tb["pin_y"] + 1.5, tb["z_top"] + 11.0, "cap pin: from above", color="#8a6d1a", fontsize=8)
 fig.suptitle("Crank tower, seen from the crank side: sections of the CAD solids. "
-             "The V-mouth opens to the rear; the hood is pinched between the two jaws.", fontsize=10)
+             "The V-mouth opens to the rear; the hood fills it from behind and is held by the vertical cap pin.", fontsize=10)
 fig.tight_layout(); fig.savefig(OUT / "fig_tower_section.png", dpi=120); plt.close(fig)
 print("figures written to", OUT)

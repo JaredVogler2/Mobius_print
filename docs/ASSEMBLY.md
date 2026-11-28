@@ -98,8 +98,10 @@ beside its slots on the plain (front) face.
 
 - Five turns of the crank = one turn of the band. Turn slowly both ways.
 - **The rotor rides on the pinion, not on the notch.** Look at the rim where it passes
-  through the notch on the tower: there should be a visible gap of about half a millimetre
-  on both sides. If the rim touches the notch, see Troubleshooting.
+  through the notch on the tower. Once the hood has settled, the gap is uneven: about
+  0.7 mm or more at the front flank, and as little as 0.15–0.2 mm at the rear flank. The rim
+  must not touch either flank. If it does, see Troubleshooting. This margin is one of the
+  open items for v0.4.1 (`FINAL_REPORT.md`).
 - No clicking, no tooth skipping, no rub against the tower, forks or legs.
 - Reverse direction: the band follows within about one degree of crank.
 - If anything binds, stop and look; do not push through it.

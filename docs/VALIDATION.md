@@ -128,7 +128,7 @@ The checks centre the teeth in their backlash for each pose (`tolerance.ring_lag
 - the 16-frame contact sheet;
 - two exploded views, every part on its real assembly path;
 - a capped section through the crank and rotor axes;
-- the looped animation: 126 frames per repeat, so the seams visibly travel.
+- the looped animation: 144 frames per repeat (2.5° of rotor per frame), so the seams visibly travel forwards.
 
 All frames are rendered from `assembly.build(phi)`, the same transforms the collision sweep
 uses.

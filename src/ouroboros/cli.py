@@ -37,7 +37,7 @@ def cmd_build(args) -> int:
     t0 = time.time()
     _log("[build] production parts")
     manifest = EX.export_parts(rel, CFG, log=_log)
-    EX.write_json(dict(version=CFG.version, units="mm", status="PRINT-READY PROVISIONAL "
+    EX.write_json(dict(version=CFG.version, units="mm", status=f"{CFG.release_label} "
                        "(digital validation only; physical gates G2/G5 pending)",
                        parts=manifest), rel / "manifest.json")
     EX.write_bom(manifest, rel / "BOM.csv", CFG)
@@ -555,7 +555,7 @@ def cmd_render(args) -> int:
                         "-crf", "20", str(mp4)], check=True)
         if name == "hero":
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp4), "-vf",
-                            "fps=12,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse",
+                            "scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse",
                             str(rd / "loop_hero.gif")], check=True)
     shutil.rmtree(fd)
     _log("[render] done")
@@ -570,11 +570,14 @@ def main(argv=None) -> int:
     v = sub.add_parser("validate")
     v.add_argument("--quick", action="store_true", help="coarser sampling (minutes instead of ~20)")
     r = sub.add_parser("render")
-    r.add_argument("--frames", type=int, default=126)    # not a multiple of 60 slats
+    # 144 frames per repeat: 2.5 deg of rotor per frame, under half the 6 deg slat
+    # pitch, so the seams read as moving forwards (no wagon-wheel effect); every
+    # frame also goes into the GIF
+    r.add_argument("--frames", type=int, default=144)
     r.add_argument("--no-video", action="store_true")
     a = sub.add_parser("all")
     a.add_argument("--quick", action="store_true")
-    a.add_argument("--frames", type=int, default=126)
+    a.add_argument("--frames", type=int, default=144)
     a.add_argument("--no-video", action="store_true")
     args = ap.parse_args(argv)
     if args.cmd == "build":

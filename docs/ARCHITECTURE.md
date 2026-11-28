@@ -166,7 +166,7 @@ a segment in the wrong slot does not line up with its neighbours — indexing is
 | R4 | Pinion tooth failure under abuse | low | no drive | 16 T pinion is the designated replaceable weak link (est. 0.59 N·m at 20 MPa); 2 spares |
 | R5 | Rotor lifted or tipped out of the rollers | low | parts drop | the seating model holds both crank directions to μ 0.5; notch and catcher stop it; do not invert |
 | R6 | Light sculpture tips or skids when pushed | medium | falls over | CoM well inside the rim (numbers in `VALIDATION_RESULTS.md`); bumper pads and higher plinth infill recommended |
-| R7 | Mesh distances are sampled, not continuous | — | undetected near-miss | 900 poses at 2°, 16 tolerance cases; rigid rotation about a fixed axis makes clearances periodic |
+| R7 | Mesh distances are sampled, not continuous | — | undetected near-miss | 900 poses at 2°, 18 tolerance cases; rigid rotation about a fixed axis makes clearances periodic |
 | R8 | Pinch point at the bevel mesh | low | finger pinch | mesh behind the ring inside the tower under the hood; residual risk documented |
 | R9 | Hood settles on its ramp and pin more or less than modelled (0.43 mm) | medium | mesh runs lower or higher than drawn | the bearer keeps the depth; the notch has 0.75 mm, so the rotor follows up to ~0.9° of tip; rig check of the hood |
 | R10 | The rim leaves the rollers' flank lines unevenly (printed V profiles) | medium | ticking, uneven drag | matched V profiles, 0.35 mm tip relief in the groove; coupon of the rim and roller fit |
@@ -177,7 +177,7 @@ a segment in the wrong slot does not line up with its neighbours — indexing is
 | Criterion | Target | Achieved (digital) |
 |---|---|---|
 | Half-twist closure, 1 DOF | exact | yes |
-| Orientation error vs reference | ≤ 5° | 0.94° max over 156 sampled sections, rms 0.61° (flat-slat facet limit 1.5° at the slat edges) |
+| Orientation error vs reference | ≤ 5° | 1.49° max over 156 sampled sections, rms 0.74° (flat-slat facet limit 1.5° at the slat edges) |
 | Gear mesh interference at nominal | 0 | 0 mm³ |
 | Mesh at every crank tolerance extreme (clearances 0.05 mm larger) | 0 interference, play > 0.05° each side | `VALIDATION_RESULTS.md` |
 | Rotor seated both ways | up to μ 0.5 | `VALIDATION_RESULTS.md`, "Rotor seating" |

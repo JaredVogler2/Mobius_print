@@ -253,6 +253,8 @@ class Config:
     envelope_target: float = 195.0
     envelope_limit: float = 203.2
     version: str = "0.4.0"
+    # DIGITAL PROTOTYPE | PRINT-READY PROVISIONAL | PHYSICALLY VERIFIED (only after the owner's G5)
+    release_label: str = "DIGITAL PROTOTYPE"
 
     # ---- band ---------------------------------------------------------
     @property

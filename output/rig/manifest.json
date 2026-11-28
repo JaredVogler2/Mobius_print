@@ -40,7 +40,7 @@
    "step": "step/rig_stand.step",
    "stl": "stl/rig_stand.stl",
    "stl_sha256": "bdbf95feb500cc7946f12d6ac6139ab052eb426f6b61e635f729d3be1e95e943",
-   "step_sha256": "b8914b4fe5b7405f889c3e5494dcfab7ad54c9e2dde61dc1d5dffa7c8a072608",
+   "step_sha256": "413889d0e6306a64cdfb20ab8d100260320d897df80d384061aaaa997d4e50a9",
    "mesh": {
     "triangles": 7362,
     "watertight": true,
@@ -110,7 +110,7 @@
    "step": "step/rig_ring.step",
    "stl": "stl/rig_ring.stl",
    "stl_sha256": "acc9fa4a98caf9607601dc69eabf7cecba28e9a65479e69e68459aa37e06edba",
-   "step_sha256": "9aa6b8887c9e7bf1dd7c95162a7d45555c6f1e7cb9366a95805a7ad03c68e2aa",
+   "step_sha256": "42dfaabe4f57084ded79eb35d64e729e645592cb5815f20e85901572289aa166",
    "mesh": {
     "triangles": 3268,
     "watertight": true,

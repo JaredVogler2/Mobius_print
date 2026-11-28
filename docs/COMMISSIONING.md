@@ -19,6 +19,9 @@ Record both in `calibration/measurements.yaml`.
 
 ## Staged prints
 
+With the current release (DIGITAL PROTOTYPE, v0.4.0), do step 1 now. Steps 2 onwards wait for
+v0.4.1, whose fixes change the rig's ring and stand (`FINAL_REPORT.md`, "Independent review").
+
 | Step | Print | Purpose | Go / no-go |
 |---|---|---|---|
 | 1 | `calibration/stl/*` (9 coupons, small) | choose real clearances | fill `measurements.yaml`; I update `config.Fits` and regenerate |
@@ -37,9 +40,11 @@ rollers, and step 6 checks seating.
 ## Checks only you can make
 
 - **Rotor on the bearer, not the notch** (steps 3, 6). Crank slowly and watch the rim where
-  it passes through the tower's notch: there should be a visible gap on both sides (about
-  0.5–0.7 mm, less on the lower side). If the rim touches the notch, the pinion sits lower
-  than modelled, or the bearer or lip carries flash.
+  it passes through the tower's notch.
+  - The model predicts about 0.7 mm or more at the front flank, but only 0.15–0.2 mm at the
+    rear flank once the hood has settled (an open margin, v0.4.1).
+  - If the rim touches, the pinion sits lower than modelled, or the bearer or lip carries
+    flash.
 - **Hood settle** (step 3). With the crank fitted, push the hood gently towards the rear: it
   should move a few tenths of a millimetre and stop on its pin. The model assumes 0.43 mm
   along the ramp.

@@ -202,7 +202,7 @@ test suite. `ASSEMBLY.md` is the owner's version.
 | Source | Rotor angle | Band orientation |
 |---|---|---|
 | bevel mesh backlash 0.20 mm (heel) | 0.19° | ±0.10° |
-| flat-slat faceting | — | ≤ 1.5° at slat edges; measured 0.94° max, 0.61° rms over 156 sections |
+| flat-slat faceting | — | ≤ 1.5° at slat edges; measured 1.49° max, 0.74° rms over 156 sections |
 | tenon position in slot (±0.1 mm at r 48) | — | ±0.12° per segment about the axis |
 
 On reversal the crank turns about 1° before the rotor follows (heel backlash plus the toe

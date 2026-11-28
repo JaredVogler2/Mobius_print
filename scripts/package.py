@@ -15,7 +15,7 @@ def main() -> None:
     status = "UNVALIDATED"
     if rep.exists():
         status = json.loads(rep.read_text())["verdict"]["status"]
-    name = f"OUROBOROS-v{CFG.version}-PRINT-READY-PROVISIONAL"
+    name = f"OUROBOROS-v{CFG.version}-{CFG.release_label.replace(' ', '-')}"
     target = OUT / f"{name}.zip"
     include = [OUT / "release", OUT / "rig", OUT / "reports", OUT / "renders",
                ROOT / "calibration", ROOT / "docs"]
@@ -25,7 +25,7 @@ def main() -> None:
                 if f.is_file() and f.suffix != ".zip":
                     z.write(f, Path(name) / f.relative_to(ROOT))
         z.writestr(f"{name}/STATUS.txt",
-                   f"OUROBOROS {CFG.version}\nPRINT-READY PROVISIONAL - never printed.\n"
+                   f"OUROBOROS {CFG.version}\n{CFG.release_label} - never printed.\n"
                    f"Digital validation: {status}\nStart with docs/FINAL_REPORT.md\n")
     print(f"wrote {target} ({target.stat().st_size / 1e6:.1f} MB)")
 

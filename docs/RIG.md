@@ -1,6 +1,8 @@
 # Sector rig (stage 02, gate G2) — PROTOTYPE
 
 A full-scale slice of the real machine. Print it after the coupons and before the full set.
+With v0.4.0 (DIGITAL PROTOTYPE), wait for v0.4.1: its fixes change the ring's teeth and the
+tower notch, both part of this rig.
 
 ![rig](../output/renders/rig.png)
 
@@ -29,7 +31,7 @@ It exercises every interface of the design:
 
 | | |
 |---|---|
-| Ring sector | 150°, rim radius 61.0–63.2 |
+| Ring sector | 150°, rim radius 61.0–63.0 |
 | Bevel | 16 : 80, module 1.5, cone distance 61.19, pitch cones 11.31° / 78.69° |
 | Bearer | pinion cone on its pitch cone at cone distance 61.5–63.6; ring lip 62.1–63.2 |
 | Crank bearings | spigot Ø9.6 in Ø10.0 (cheek), journal Ø10 in Ø10.4 (tower) |
