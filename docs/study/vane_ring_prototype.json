@@ -1,0 +1,110 @@
+{
+ "note": "Evidence recorded from the fully modelled pivoting-vane ring prototype (architecture C) before the owner selected the knot-band rotor. Source: git history of this branch.",
+ "candidates": {
+  "A_m15": {
+   "name": "A annular spur + pinions + miter bevels",
+   "module": 1.5,
+   "miter_teeth": 10,
+   "vane_length": 2.5232951066067084,
+   "coverage": 0.07616612221313274,
+   "gears": 37,
+   "moving_parts": 49,
+   "bearings": 49,
+   "meshes_in_series": 2,
+   "ring_gear_clears_sweep": true,
+   "worst_phase_error_deg": 2.177239621497128,
+   "notes": "large rotating ring needs a 140 mm printed track bearing; 36 gears + 12 extra shafts; seam gap dominated by the vertical miter"
+  },
+  "A_m10": {
+   "name": "A annular spur + pinions + miter bevels",
+   "module": 1.0,
+   "miter_teeth": 10,
+   "vane_length": 11.524661714921407,
+   "coverage": 0.3478740121777329,
+   "gears": 37,
+   "moving_parts": 49,
+   "bearings": 49,
+   "meshes_in_series": 2,
+   "ring_gear_clears_sweep": true,
+   "worst_phase_error_deg": 3.265859432245692,
+   "notes": "large rotating ring needs a 140 mm printed track bearing; 36 gears + 12 extra shafts; seam gap dominated by the vertical miter"
+  },
+  "B": {
+   "name": "B annular cam + followers",
+   "amplitude_deg": 60.0,
+   "net_twist_deg": -1.4695761589768237e-14,
+   "max_orientation_error_deg": 89.99999999999999,
+   "rms_orientation_error_deg": 32.57011072085877,
+   "max_pressure_angle_deg": 7.457598254557171,
+   "cam_volume_cm3": 83.46145376448315,
+   "moving_parts": 25,
+   "notes": "zero net twist: the band is an oscillating wave, not a half-twisted (Mobius-like) ribbon; needs conjugate track for positive return"
+  },
+  "C": {
+   "name": "C crown-bevel ring (selected)",
+   "vane_length": 21.528837773122653,
+   "coverage": 0.6498518879702126,
+   "gears": 25,
+   "moving_parts": 40,
+   "bearings": 26,
+   "meshes_in_series": 7,
+   "worst_phase_error_deg": 6.602656496269487,
+   "steady_lag_deg": 3.3013282481347437,
+   "notes": "exact conjugate motion; backlash accumulates along the chain but as a smooth lag (neighbours differ by one mesh)"
+  },
+  "D": {
+   "name": "D bead chain of individual slats",
+   "slats": 72,
+   "joints_in_series": 36,
+   "backlash_per_joint_deg": 0.954929658551372,
+   "worst_phase_error_deg": 34.37746770784939,
+   "notes": "couplings must sit inside the hub (r ~ 6 mm): 0.1 mm of clearance is ~1 deg per joint, x36 in series; conjugate (bevel) couplings need >= 17 mm hubs and FDM-marginal module < 1; a common drive member would cross the swept torus"
+  },
+  "E": {
+   "name": "E rigid rotating band",
+   "moving_parts": 1,
+   "notes": "visually equivalent for a continuous band, but the vanes do not change orientation at fixed stations: it is a turntable, not the specified synchronized transmission"
+  }
+ },
+ "vane_ring_prototype": {
+  "stations": 12,
+  "r_vertex": 64.0,
+  "band_width": 40.0,
+  "band_thickness": 9.0,
+  "bevel": {
+   "z": 12,
+   "module_outer": 1.5,
+   "pitch_cone_deg": 75.0
+  },
+  "measured_on_solids": {
+   "bevel_mesh_interference_mm3": 0.0,
+   "bevel_free_play_deg": 1.0208,
+   "bevel_design_backlash_deg": 1.0186,
+   "bevel_transmission_error_deg": 0.0039,
+   "spur_mesh_interference_mm3": 0.0,
+   "spur_free_play_deg": 1.1484,
+   "full_assembly_sweep": {
+    "poses": 360,
+    "step_deg_crank": 1.0,
+    "non_mating_collisions": 0,
+    "min_clearance_mm": 0.79,
+    "min_pair": "pinion face vs drive vane notch"
+   },
+   "fin_to_tooth_clearance_mm": 1.17
+  },
+  "mobility": {
+   "bodies": 38,
+   "constraints": 38,
+   "redundant": 1,
+   "dof": 1
+  },
+  "phase_closure": {
+   "total_twist": -3.141592653589793,
+   "tooth_pitch": 0.5235987755982988,
+   "residual": -5.551115123125783e-17,
+   "closes": true,
+   "z_even": true
+  },
+  "why_not_selected": "Individually pivoting blades need a seam of ~12 mm (gear pair + frame fin) at every station and collide at the inner radius once the band is wide (a/R > ~0.3); the owner's reference is a wide knot-shaped band (a/R ~ 0.65) with hairline seams."
+ }
+}

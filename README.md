@@ -19,3 +19,28 @@ Read [the agent master brief](prompt_series/00_MASTER.md), then execute prompts 
 01 Geometry and mechanical architecture; 02 fit coupons and proof of mechanism; 03 ring and transmission; 04 sculpture and stand; 05 verification and motion renders; 06 manufacturing release; 07 physical prototype and correction; 08 independent review.
 
 Do not label the final design physically validated until a real printed assembly has been tested. Begin with low part count and robust motion, then improve aesthetics.
+
+---
+
+## Project status (added by the build)
+
+**PRINT-READY PROVISIONAL — digitally validated, never printed.** The sculpture built here is
+the owner-selected **slatted Möbius knot band**: a 68 mm wide, 7 mm thick band of 60 flat
+slats (12 printable segments) that turns as one piece on a hidden bevel ring gear, driven by
+a side crank. Why the band turns whole instead of each vane pivoting: `docs/ARCHITECTURE.md` §3.
+
+| I want to… | Go to |
+|---|---|
+| see it | `output/renders/view_hero.png`, `output/renders/loop_hero.gif` |
+| know what was decided and why | `docs/FINAL_REPORT.md`, `docs/DECISIONS.md` |
+| print the test pieces first | `calibration/MEASUREMENT_SHEET.md`, then `docs/RIG.md` |
+| print the sculpture | `docs/PRINT_GUIDE.md`, `output/release/stl/`, `docs/BOM.csv` |
+| assemble it | `docs/ASSEMBLY.md` |
+| check the evidence | `docs/VALIDATION.md`, `docs/VALIDATION_RESULTS.md` |
+| report test results | `calibration/measurements.yaml`, `docs/PHYSICAL_TEST_LOG.md` |
+
+Rebuild everything from source (needs [uv](https://docs.astral.sh/uv/), ffmpeg, and Xvfb when headless):
+
+    make all        # environment, build, validate, tests, renders, figures, release archive
+    make build      # only the printable files
+    make validate   # only the digital validation

@@ -1,0 +1,263 @@
+"""Central typed configuration for OUROBOROS (knot-band rotor).
+
+Units: millimetres and radians internally (``*_deg`` fields are degrees).
+Every dimension used by geometry, kinematics, tests and documentation is
+defined here exactly once.
+
+Coordinate systems (all right handed) -- see ``frames.py``:
+  W   world:  +X viewer's right, +Y away from viewer, +Z up, desk at Z = 0.
+  RT  rotor:  origin at the band centre, +z = rotation axis pointing at the
+              viewer and upward, +x = world +X at rotor angle 0.
+  GL  gear:   origin at the common bevel apex, +Z from the apex into the
+              gear body.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field, asdict
+
+DEG = math.pi / 180.0
+
+
+@dataclass(frozen=True)
+class Fits:
+    """Clearances PER SIDE (mm).  PROVISIONAL until coupon feedback (G2)."""
+    rotating: float = 0.20        # journal in bearing bore, radial
+    sliding: float = 0.25         # ring rim in the guide shoes
+    snug: float = 0.10            # locating fit, hand press (tenons, keys)
+    press: float = 0.05           # light tap fit
+    axial_play: float = 0.15      # per side axial float of a rotating part
+    elephant_foot: float = 0.40   # bed-side chamfer on precision faces
+    source: str = "ASSUMED baseline (no coupon measurements yet)"
+
+
+@dataclass(frozen=True)
+class PrintProfile:
+    material: str = "PLA+"
+    density_g_cm3: float = 1.24   # typical PLA+; assumption, spool dependent
+    nozzle: float = 0.40
+    layer: float = 0.20
+    layer_fine: float = 0.16      # gears / precision parts
+    bed_x: float = 195.0          # target usable bed (hard limit 203.2)
+    bed_y: float = 195.0
+    bed_z: float = 195.0
+    bed_hard_limit: float = 203.2
+    brim: float = 5.0
+    min_wall: float = 2.0
+    stl_linear_tol: float = 0.03
+    stl_angular_tol: float = 0.12  # rad
+
+
+@dataclass(frozen=True)
+class Band:
+    """The knot: a Mobius band  C(theta) + s*u(theta),  |s| <= half_w,
+    u = cos(alpha) e_r + sin(alpha) e_z,  alpha = theta/2 + alpha0."""
+    r: float = 52.0               # centreline radius R
+    half_w: float = 34.0          # half width a  (a/R = 0.65: "knot" look)
+    t: float = 7.0                # constant thickness
+    corner_r: float = 2.2         # section corner radius
+    alpha0_deg: float = 90.0      # band orientation at theta = 0
+    n_seg: int = 12               # printed segments
+    n_slats: int = 60             # visual slats (must be a multiple of n_seg)
+    groove_w: float = 1.0         # slat seam grooves
+    groove_d: float = 0.8
+    joint_gap: float = 0.30       # hairline between neighbouring segments
+
+    @property
+    def alpha0(self) -> float:
+        return self.alpha0_deg * DEG
+
+    @property
+    def tip_radius(self) -> float:
+        """Largest distance of a band point from the centreline."""
+        return math.hypot(self.half_w, 0.5 * self.t)
+
+
+@dataclass(frozen=True)
+class Strut:
+    """Web + tusk tenon that fixes every band segment to the track ring."""
+    plate_t: float = 3.0          # web thickness (first layers of the print)
+    web_span: float = 24.0        # length of slat the web grows out of
+    shoulder_w: float = 15.0      # shoulder bearing on the ring front face
+    tenon_w: float = 7.0          # radial width of the tenon
+    tenon_r: float = 48.2         # tenon centre radius on the ring
+    tenon_out: float = 5.4        # projection behind the ring rear land
+    key_h: float = 3.0            # tusk key height (radial)
+    key_w0: float = 2.6           # tusk key width, thin end
+    key_w1: float = 3.4           # ... thick end (wedge)
+    key_len: float = 11.0
+
+
+@dataclass(frozen=True)
+class Gear:
+    """Bevel stage: pinion on the crank shaft, ring gear on the rotor."""
+    z_ring: int = 80
+    z_pinion: int = 16
+    m_outer: float = 1.5          # module at the outer pitch radius
+    face: float = 6.0             # face width measured on the ring pitch radius
+    pressure_deg: float = 20.0
+    ha_ring: float = 0.90         # addendum coefficients (stub ring: no
+    ha_pinion: float = 1.00       # involute interference at z_pinion = 16)
+    clearance: float = 0.25       # tip clearance coefficient
+    backlash: float = 0.20        # circular backlash at the outer pitch circle
+
+    @property
+    def pressure(self) -> float:
+        return self.pressure_deg * DEG
+
+    @property
+    def ratio(self) -> float:     # crank turns per rotor turn
+        return self.z_ring / self.z_pinion
+
+    @property
+    def r_ring(self) -> float:
+        return 0.5 * self.m_outer * self.z_ring
+
+    @property
+    def r_pinion(self) -> float:
+        return 0.5 * self.m_outer * self.z_pinion
+
+    @property
+    def gamma_ring(self) -> float:
+        return math.atan2(self.z_ring, self.z_pinion)
+
+    @property
+    def gamma_pinion(self) -> float:
+        return math.atan2(self.z_pinion, self.z_ring)
+
+    @property
+    def cone_dist(self) -> float:
+        return self.r_ring / math.sin(self.gamma_ring)
+
+    @property
+    def cone_dist_inner(self) -> float:
+        return (self.r_ring - self.face) / math.sin(self.gamma_ring)
+
+
+@dataclass(frozen=True)
+class Track:
+    """Hidden rear ring: bevel ring gear + V rim running in three shoes."""
+    gap_to_band: float = 4.0      # ring front face to the band sweep
+    thickness: float = 8.0        # land to front face
+    r_in: float = 43.0
+    r_out: float = 61.0           # rim base radius
+    rim_h: float = 2.2            # V rim height
+    rim_w: float = 5.0            # V rim base width
+    shoe_angles_deg: tuple = (-50.0, 0.0, 50.0)   # from the bottom
+    shoe_arc_deg: float = 14.0
+    shoe_wall: float = 3.2
+
+
+@dataclass(frozen=True)
+class Crank:
+    shaft_af: float = 6.0         # hex shaft across flats
+    journal_d: float = 10.0       # sleeve journal diameter
+    tower_x0: float = 65.0        # bearing tower, inner face
+    tower_t: float = 11.0
+    flange_d: float = 15.0
+    flange_t: float = 1.4
+    arm_gap: float = 1.2          # tower sleeve to crank arm
+    arm_t: float = 5.0
+    crank_r: float = 18.0
+    knob_d: float = 10.0
+    knob_len: float = 15.0
+    xpin_d: float = 2.2           # cross pin pinion <-> shaft
+    cap_pin_d: float = 3.0
+
+
+@dataclass(frozen=True)
+class Layout:
+    """World placement.  Desk is Z = 0."""
+    tilt_deg: float = 45.0        # rotor plane leans back from vertical
+    plinth_d: float = 172.0
+    plinth_h: float = 12.0
+    plinth_y: float = 8.0         # plinth centre (world Y)
+    ground_clear: float = 13.0    # lowest band sweep above the plinth top
+    leg_w: float = 9.0
+
+    @property
+    def tilt(self) -> float:
+        return self.tilt_deg * DEG
+
+
+@dataclass(frozen=True)
+class Colors:
+    """Physical colour groups (separate single-colour prints, no AMS)."""
+    blue: tuple = (0.10, 0.30, 0.86)
+    purple: tuple = (0.50, 0.18, 0.80)
+    charcoal: tuple = (0.13, 0.14, 0.16)
+    gray: tuple = (0.62, 0.64, 0.67)
+    accent: tuple = (0.80, 0.66, 0.25)
+    # band colour group per segment index (length n_seg, cycled if shorter)
+    band_groups: tuple = ("blue",) * 6 + ("purple",) * 6
+
+
+@dataclass(frozen=True)
+class Config:
+    band: Band = field(default_factory=Band)
+    strut: Strut = field(default_factory=Strut)
+    gear: Gear = field(default_factory=Gear)
+    track: Track = field(default_factory=Track)
+    crank: Crank = field(default_factory=Crank)
+    layout: Layout = field(default_factory=Layout)
+    fits: Fits = field(default_factory=Fits)
+    prn: PrintProfile = field(default_factory=PrintProfile)
+    colors: Colors = field(default_factory=Colors)
+    envelope_target: float = 195.0
+    envelope_limit: float = 203.2
+    version: str = "0.3.0"
+
+    # ---- band ---------------------------------------------------------
+    @property
+    def seg_angle(self) -> float:
+        return 2.0 * math.pi / self.band.n_seg
+
+    @property
+    def slats_per_seg(self) -> int:
+        return self.band.n_slats // self.band.n_seg
+
+    @property
+    def sweep_r_max(self) -> float:
+        """Largest radius reached by the band (from the rotor axis)."""
+        return self.band.r + self.band.tip_radius
+
+    # ---- track ring axial stations (rotor z) ----------------------------
+    @property
+    def ring_front_z(self) -> float:
+        return -(self.band.tip_radius + self.track.gap_to_band)
+
+    @property
+    def ring_land_gl(self) -> float:
+        """Rear land of the ring in gear-local Z: level with the tooth
+        roots at the outer end of the face."""
+        g = self.gear
+        gamma_f = g.gamma_ring - math.atan((g.ha_pinion + g.clearance) * g.m_outer / g.cone_dist)
+        return round(g.cone_dist * math.cos(gamma_f) + 0.15, 2)
+
+    @property
+    def apex_z(self) -> float:
+        """Rotor z of the bevel apex = of the crank axis."""
+        return self.ring_front_z - self.track.thickness - self.ring_land_gl
+
+    @property
+    def ring_land_z(self) -> float:
+        return self.apex_z + self.ring_land_gl
+
+    @property
+    def rim_z(self) -> float:
+        """Rotor z of the V-rim apex plane."""
+        return self.ring_front_z - 0.5 * self.track.thickness + 0.4
+
+    # ---- world layout ---------------------------------------------------
+    @property
+    def rotor_center_z(self) -> float:
+        """Height of the band centre: lowest swept point sits
+        ``ground_clear`` above the plinth."""
+        lay, b = self.layout, self.band
+        return lay.plinth_h + lay.ground_clear + b.r * math.cos(lay.tilt) + b.tip_radius
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+CFG = Config()

@@ -1,0 +1,63 @@
+# Physical test log
+
+**Empty template. No physical test has been performed.** Fill in what you actually observe;
+write "not measured" rather than guessing. Note the uncertainty of each measurement
+(e.g. calipers ±0.05 mm, spring scale ±0.1 N, "by eye").
+
+| Field | Value |
+|---|---|
+| Date | |
+| Printer / nozzle / slicer | |
+| Usable bed X × Y × Z (mm) | |
+| PLA+ brand, colours, nozzle °C, bed °C | |
+| Git commit of the files printed | |
+
+## Coupons (step 1)
+
+| Coupon | Result | Uncertainty |
+|---|---|---|
+| hole ladder — smallest hole the gauge pin turns in freely (label) | | |
+| hole ladder — smallest hole the pin enters at all (label) | | |
+| horizontal holes — same two labels | | |
+| tenon ladder — tightest slot the stub enters by hand (label) | | |
+| tusk key — seats and holds the stub? | | |
+| hex ladder — tightest bore the hex stub enters by hand (label) | | |
+| rim in shoe — slides freely / drags / jams | | |
+| gauge pin diameter measured (nominal 10.00) | | |
+| hex stub across flats measured (nominal 6.00) | | |
+
+## Sector rig (step 2)
+
+| Item | Result | Uncertainty |
+|---|---|---|
+| hood slides in by hand and closes flush; play between the jaws (none / slight / rattles) | | |
+| cap pin drops in and can be pulled again | | |
+| crank shaft rattle in the tower with the hood pinned | | |
+| underside of the slat steps on segments 11, 12, 01 (clean / drooped) | | |
+| ring sector turns freely over its travel, both ways | | |
+| crank free play with the ring held (deg) | | |
+| handle force to keep it moving (N) | | |
+| 50 slow cycles each way completed without binding | | |
+| tooth marks, cracks, loosening after the cycles | | |
+| smallest visible gap moving ↔ fixed (mm) | | |
+| print time / filament from slicer | | |
+
+## Full assembly (steps 3–6)
+
+| Item | Result | Uncertainty |
+|---|---|---|
+| drive alone: full turn of the ring by crank, both ways | | |
+| segment joints even (max step between neighbours, mm) | | |
+| band rim wobble over one turn (mm) | | |
+| crank free play (deg) | | |
+| handle force (N) | | |
+| 100 crank turns completed | | |
+| wear / loosening found at the check after 50 and 100 turns | | |
+| desk stability (push at the top that rocks it, N or "light finger") | | |
+| anything touching that should not | | |
+
+## Failures and photos
+
+| # | What happened | Where | Photo | Suspected cause |
+|---|---|---|---|---|
+| | | | | |

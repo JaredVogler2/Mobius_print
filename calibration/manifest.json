@@ -1,0 +1,518 @@
+{
+ "status": "PROTOTYPE (calibration coupons)",
+ "parts": {
+  "coupon_hole_ladder": {
+   "part": "coupon_hole_ladder",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 16368.46,
+   "print_bbox_mm": [
+    148.016,
+    27.016,
+    5.01
+   ],
+   "orientation_matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -74.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     -13.5
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/coupon_hole_ladder.step",
+   "stl": "stl/coupon_hole_ladder.stl",
+   "stl_sha256": "bac93b34dbeb132185cebedd3da09e12134197f32aeaf39d9bf609fa3b71ee91",
+   "step_sha256": "1d9b276a7da3d12a447125e03730b527c14b120671ed8cec1b5cb283a422b1dd",
+   "mesh": {
+    "triangles": 5260,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 16370.53034560303,
+    "volume_rel_err": 0.00012621154868343513,
+    "bbox_mm": [
+     148.0,
+     27.0,
+     5.0
+    ],
+    "bbox_abs_err": 0.015558355592652617,
+    "z_min": 0.0
+   }
+  },
+  "coupon_hole_ladder_horizontal": {
+   "part": "coupon_hole_ladder_horizontal",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 8739.84,
+   "print_bbox_mm": [
+    76.0,
+    8.005,
+    19.0
+   ],
+   "orientation_matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -38.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     -4.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/coupon_hole_ladder_horizontal.step",
+   "stl": "stl/coupon_hole_ladder_horizontal.stl",
+   "stl_sha256": "a6bf2b87206f074100e70c2832e7a4b29d77ee341f9e5fe30ef14276ce14a287",
+   "step_sha256": "7c2bc30b1bb98b073f8bc303daded894251e95cbcde17e2027d514967fa25955",
+   "mesh": {
+    "triangles": 2172,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 8741.497206254253,
+    "volume_rel_err": 0.00018925554554154896,
+    "bbox_mm": [
+     76.0,
+     8.0,
+     19.0
+    ],
+    "bbox_abs_err": 0.00483393133818133,
+    "z_min": 0.0
+   }
+  },
+  "coupon_gauge_pin": {
+   "part": "coupon_gauge_pin",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 1497.89,
+   "print_bbox_mm": [
+    16.004,
+    16.005,
+    16.012
+   ],
+   "orientation_matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/coupon_gauge_pin.step",
+   "stl": "stl/coupon_gauge_pin.stl",
+   "stl_sha256": "88b26e66593b610b99dae552c225fb07d8ea09b013cd16b0dd444ce974c85b23",
+   "step_sha256": "7de782184205dac1fee6693f22caa40cda99861210638db0a581a98b177e6c5d",
+   "mesh": {
+    "triangles": 1152,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 1496.9691917611624,
+    "volume_rel_err": 0.0006115325348875934,
+    "bbox_mm": [
+     15.996,
+     15.998,
+     16.0
+    ],
+    "bbox_abs_err": 0.011923015851451169,
+    "z_min": 0.0
+   }
+  },
+  "coupon_tenon_ladder": {
+   "part": "coupon_tenon_ladder",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 10059.26,
+   "print_bbox_mm": [
+    68.016,
+    20.016,
+    8.008
+   ],
+   "orientation_matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -34.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     -10.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/coupon_tenon_ladder.step",
+   "stl": "stl/coupon_tenon_ladder.stl",
+   "stl_sha256": "95881c2c2b5c91622b728e271b1677e8dec99fd2db602b0c3440a53fa31fac19",
+   "step_sha256": "1510aae03320641a744d42bf991cec61e76c01fe609be17ab377a32d16cc357f",
+   "mesh": {
+    "triangles": 1420,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 10059.22223241623,
+    "volume_rel_err": 3.3276572109408007e-06,
+    "bbox_mm": [
+     68.0,
+     20.0,
+     8.0
+    ],
+    "bbox_abs_err": 0.015558355592659723,
+    "z_min": 0.0
+   }
+  },
+  "coupon_tenon_stub": {
+   "part": "coupon_tenon_stub",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 795.24,
+   "print_bbox_mm": [
+    15.0,
+    25.8,
+    3.0
+   ],
+   "orientation_matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -48.2
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.5
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/coupon_tenon_stub.step",
+   "stl": "stl/coupon_tenon_stub.stl",
+   "stl_sha256": "13bd2d152c8d3ceea79f628b52787d72b7afa76e1095cbaa08b7904e529ce719",
+   "step_sha256": "2cbba04155077986ac1d2f3f6c1ae5f4f6227fd38fc2af530adf61139091a3be",
+   "mesh": {
+    "triangles": 56,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 795.2399759387969,
+    "volume_rel_err": 3.025653013067701e-08,
+    "bbox_mm": [
+     15.0,
+     25.8,
+     3.0
+    ],
+    "bbox_abs_err": 9.62939459725476e-07,
+    "z_min": 0.0
+   }
+  },
+  "coupon_rim": {
+   "part": "coupon_rim",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 1488.55,
+   "print_bbox_mm": [
+    15.633,
+    31.683,
+    7.252
+   ],
+   "orientation_matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -55.415699
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     -15.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     45.379672
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/coupon_rim.step",
+   "stl": "stl/coupon_rim.stl",
+   "stl_sha256": "922fdb9a72ecdee5b204420644e6c10489c06034cbe9ee472d5cf84e60ba08e6",
+   "step_sha256": "4f267d934de9c5ce30d3241a33e4c545fc58886c51907a84ab4251fe58eead64",
+   "mesh": {
+    "triangles": 136,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 1487.7093684432682,
+    "volume_rel_err": 0.0005640405055160627,
+    "bbox_mm": [
+     15.569,
+     31.6,
+     7.2
+    ],
+    "bbox_abs_err": 0.0830170658759215,
+    "z_min": 0.0
+   }
+  },
+  "coupon_shoe": {
+   "part": "coupon_shoe",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 697.86,
+   "print_bbox_mm": [
+    16.224,
+    5.64,
+    9.84
+   ],
+   "orientation_matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     63.579871
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     46.697956
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/coupon_shoe.step",
+   "stl": "stl/coupon_shoe.stl",
+   "stl_sha256": "377112145c68fa2d6db8eb38b8536aa08f2ec5d970f3ce52e6edfea024350291",
+   "step_sha256": "db83098656202ba25426aa62cee3ef649933a6a7cc16d5c3817feaada5fb1245",
+   "mesh": {
+    "triangles": 80,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 697.5785120459365,
+    "volume_rel_err": 0.0003980055111606839,
+    "bbox_mm": [
+     16.184,
+     5.587,
+     9.8
+    ],
+    "bbox_abs_err": 0.05353192395602946,
+    "z_min": 0.018283851444721222
+   }
+  },
+  "coupon_hex_ladder": {
+   "part": "coupon_hex_ladder",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 7046.32,
+   "print_bbox_mm": [
+    60.016,
+    22.016,
+    6.008
+   ],
+   "orientation_matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -30.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     -11.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/coupon_hex_ladder.step",
+   "stl": "stl/coupon_hex_ladder.stl",
+   "stl_sha256": "1be4c3959bca96abae712fed0f93a987dabe9edef33401ab7a903052e62b2656",
+   "step_sha256": "1ed7602b26c67518469d7c3460cdd115f9eb7b6373292df0af1568b54975b78e",
+   "mesh": {
+    "triangles": 1452,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 7046.294411059783,
+    "volume_rel_err": 3.619549118494006e-06,
+    "bbox_mm": [
+     60.0,
+     22.0,
+     6.0
+    ],
+    "bbox_abs_err": 0.015558355592652617,
+    "z_min": 0.0
+   }
+  },
+  "coupon_hex_stub": {
+   "part": "coupon_hex_stub",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 935.31,
+   "print_bbox_mm": [
+    30.0,
+    6.0,
+    6.928
+   ],
+   "orientation_matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -15.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     3.464102
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/coupon_hex_stub.step",
+   "stl": "stl/coupon_hex_stub.stl",
+   "stl_sha256": "da59b3110660d59a27ce51dbf593a7052a088e8ced5a383f83d0f6249bf48f31",
+   "step_sha256": "bad321d54b06dfae4fa74de2642d26a21418c9163c389c2e12a52bb6295addfa",
+   "mesh": {
+    "triangles": 20,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 935.3074085712433,
+    "volume_rel_err": 2.9419150769537392e-08,
+    "bbox_mm": [
+     30.0,
+     6.0,
+     6.928
+    ],
+    "bbox_abs_err": 3.243489965498725e-07,
+    "z_min": 0.0
+   }
+  }
+ }
+}
