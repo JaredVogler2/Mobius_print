@@ -222,7 +222,7 @@ ring, so when the tusk key is driven it clamps the rib's flanks into the groove'
 segment can neither turn about its tenon nor slide along the ring: its place is set by the
 groove, positively, not by friction. Before the key is driven the tenon alone would let it
 turn ±1.64°; a rib printed 0.05 mm off at one end would leave ±0.25°. A segment touches its
-neighbour only beyond 0.53° (worst case), so the 0.50 mm joints stay open. The slot has
+neighbour only beyond 0.66° (worst case), so the 0.50 mm joints stay open. The slot has
 0.25 mm of tangential clearance on purpose: the V-seat, not the slot, locates the segment
 along the ring, and two fits doing the same job would fight.
 
