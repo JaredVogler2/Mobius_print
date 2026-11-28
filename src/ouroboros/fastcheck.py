@@ -125,12 +125,16 @@ class FastChecker:
             collisions=collisions, mating_hits=mating)
 
 
+ROTOR_PATH_DEG = 30.0
+
+
 def assembly_paths(fc: "FastChecker", cfg: Config = CFG, reach: float = 40.0,
                    step: float = 0.5) -> dict:
     """Assembly access, checked on the meshes.
 
     1. Rotor: with the crank absent, the assembled rotor is lowered in its
-       own plane into the three shoes.
+       own plane into the three shoes, coming from the upper side away from
+       the crank tower (``ROTOR_PATH_DEG`` off the in-plane vertical).
     2. Crank: with the rotor seated and the rear plug absent, the crank
        assembly is pushed along the rotor axis into mesh (the only direction
        in which a bevel pair can engage).
@@ -138,7 +142,11 @@ def assembly_paths(fc: "FastChecker", cfg: Config = CFG, reach: float = 40.0,
     from . import frames as F
     from . import stand as S
     out = {}
-    up = F.rotor_to_world(cfg)[:3, 1]                      # rotor +y: in-plane, upwards
+    # in the rotor plane, upwards and 30 deg away from the crank tower: this
+    # leaves all three shoes radially and moves the ring away from the tower
+    a = math.radians(ROTOR_PATH_DEG)
+    RW = F.rotor_to_world(cfg)
+    up = -math.sin(a) * RW[:3, 0] + math.cos(a) * RW[:3, 1]
     worst, clear = None, True
     for s_ in np.arange(step, reach + 1e-9, step):
         parts = [p for p in A.build(0.0, cfg) if p.group != "crank"

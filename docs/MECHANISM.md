@@ -59,8 +59,9 @@ upside down.
 
 1. Plug the 12 segments into the ring from the front (slot numbers match); drive a tusk key
    through each tenon window behind the ring.
-2. Lower the rotor in its own plane into the three shoes (rim into the grooves, ring behind
-   the band).
+2. Lower the rotor in its own plane into the three shoes, coming from the upper side away
+   from the crank tower (30° off the in-plane vertical), rim into the grooves, ring behind
+   the band.
 3. Slide the sleeve and the pinion on the hex shaft and fit the cross pin. Push this crank
    assembly into the tower **from the rear, along the rotor axis** (forward and up at 45°):
    the journal runs up its loading slot and the pinion engages the ring.
@@ -70,8 +71,9 @@ upside down.
 A bevel pair can only be engaged along the ring gear's axis, and the V shoes only accept the
 rim radially — hence rotor first, crank second, from behind. Both paths are checked on the
 meshes in `ouroboros validate` ("assembly access"): no collision over 40 mm of travel each.
-(An earlier top-loading saddle was rejected because the pinion would have had to pass through
-the ring teeth.)
+(Two earlier variants failed this check and were redesigned: a top-loading crank saddle,
+where the pinion would have had to pass through the ring teeth, and a tower set only 0.25 mm
+from the ring, which blocked a straight vertical lift of the rotor.)
 
 ## Backlash and phase error
 

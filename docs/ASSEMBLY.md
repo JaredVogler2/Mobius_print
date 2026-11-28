@@ -29,7 +29,9 @@ beside its slots on the plain (front) face.
 ## 2. Rotor into the stand
 
 1. Hold the rotor by the ring, band towards you, leaning back like the shoes.
-2. Lower it in its own plane until the V rim drops into the three shoe grooves.
+2. Bring it in from the **upper left** (the side away from the crank tower) and lower it
+   in its own plane, down and to the right, until the V rim drops into the three shoe
+   grooves. Coming straight down, the ring would meet the tower, which wraps round it.
 3. Spin it by hand: it should turn freely a full turn with a faint, even rubbing sound.
    A tight spot once per turn means a high segment or flash in a groove.
 

@@ -32,12 +32,14 @@ def _xcyl(x0, x1, y, z, r) -> cq.Shape:
 @lru_cache(maxsize=None)
 def rotor_keepout(cfg: Config = CFG, margin: float = 1.6) -> cq.Shape:
     """Solid of revolution (rotor frame) enclosing everything that turns
-    with the band, grown by ``margin``; the V rim is left to the shoes."""
+    with the band, grown by ``margin``.  Tower, legs and plinth are cut by
+    it; the three shoes (the only parts meant to run close to the ring) are
+    added afterwards with their own running clearance."""
     b, t, s = cfg.band, cfg.track, cfg.strut
     z_back = cfg.ring_land_z - s.tenon_out - margin
     core = (cq.Workplane("XZ")
-            .polyline([(0.0, z_back), (t.r_out + cfg.fits.sliding, z_back),
-                       (t.r_out + cfg.fits.sliding, 0.0), (0.0, 0.0)]).close()
+            .polyline([(0.0, z_back), (t.r_out + margin, z_back),
+                       (t.r_out + margin, 0.0), (0.0, 0.0)]).close()
             .revolve(360, (0, 0, 0), (0, 1, 0)).val())
     torus = cq.Solid.makeTorus(b.r, b.tip_radius + margin)
     return core.fuse(torus)
