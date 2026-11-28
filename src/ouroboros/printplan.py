@@ -45,7 +45,7 @@ def plan(cfg: Config = CFG) -> dict[str, PlanEntry]:
                          0.72, "Stand on the numbered joint face (web + tenon are the first "
                                "3 mm). Seam on the inner face."))
     entries += [
-        E("track_ring", "Track ring (bevel ring gear + V rim)", RX180, "charcoal", fine, 4, 40,
+        E("track_ring", "Track ring (bevel ring gear + V rim)", RX180, "gray", fine, 4, 40,
           "none", True, True, 0.80,
           "Teeth UP, plain front face on the bed. Slow outer walls 25-30 mm/s."),
         E("tusk_key", "Tusk key (wedge)", np.eye(4), "accent", fine, 4, 100, "none", False, True,
@@ -53,9 +53,9 @@ def plan(cfg: Config = CFG) -> dict[str, PlanEntry]:
         E("stand", "Stand (plinth, A-frames, shoes, tower)", np.eye(4), "charcoal", std, 4, 15,
           "none", False, False, 0.30,
           "As modelled. Shoe grooves and legs lean <= 45 deg (no support)."),
-        E("crank_cap", "Crank rear plug / pinion guard", F.rot([1, 0, 0], 0.5 * math.pi),
-          "charcoal", std, 3, 40, "none", True, False, 0.80,
-          "Guard plate on the bed; the bearing plug rises at 45 deg (no support)."),
+        E("crank_cap", "Crank hood (rear bearing half + pinion guard)",
+          F.rot([1, 0, 0], -0.5 * math.pi), "charcoal", std, 4, 25, "none", True, False, 0.55,
+          "Flat rear face on the bed, cavities open upwards (no support)."),
         E("pinion", "Bevel pinion 16T", X_DOWN, "gray", fine, 4, 100, "none", True, True, 1.0,
           "Collar on the bed, small end up. Designated weak link; print 2 spares."),
         E("crank_sleeve", "Crank journal sleeve", X_UP, "gray", fine, 4, 100, "none", False, True,

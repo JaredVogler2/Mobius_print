@@ -24,6 +24,11 @@ Newest last. "Evidence" points at files or commands that can be re-run.
 | D18 | 04 | No wall mount | not structurally verified; the brief makes it optional | — |
 | D19 | 06 | No 3MF and no slicer time estimate | no slicer in the build environment; STL + layouts + settings supplied instead | `PRINT_GUIDE.md` |
 | D20 | 07 | Release label: **PRINT-READY PROVISIONAL** | every fit is an assumed baseline until coupon and rig feedback | `STATUS.md` |
+| D21 | 05 | Every assembly step is walked on the meshes (rotor, crank approach, crank into mesh, hood, cap pin), the moved part checked against everything | the first path check (rotor, crank) had passed while the rear plug could not be inserted at all: its guard plate met the plinth after 1 mm | `fastcheck.assembly_paths`, negative controls in `tests/test_checks.py` |
+| D22 | 06 | Printability is measured, not asserted: `printability.py` compares every layer of every exported STL with the layer below | with no slicer, "no supports" was a design rule nobody had checked. First run: rear plug oriented upside down (22 mm reach), first tower with walls hanging over its loading slots (15 mm), tower corner 7 mm beyond the plinth rim, Ø13 flat recesses, 1.9 mm ledges under the slat steps | `VALIDATION_RESULTS.md`, "Printability" |
+| D23 | 03 | Crank tower redesigned: V-mouth open to the rear (45° ramp + 45° upper jaw + quarter-round seat), wedge hood sliding in level, vertical cap pin | removes both D21 and D22 defects at once; no opening at the back; the stand has no surface that starts in mid-air; same part count | `stand.py`, `MECHANISM.md`, `images/fig_tower_section.png` |
+| D24 | 04 | 45° bevel under every slat step of the band; 45° corbel under the tower corner; bumper recesses replaced by locator rings; 45° roof in the knob bore | brings the reach of every part under 1.5 mm; the band is the centrepiece and should not carry drooped ledges | `band._step_support`, `stand._corbel` |
+| D25 | 06 | Track ring printed in the gear colour (gray), not charcoal | matches the renders and the reference picture's gray gears; a test now ties render colours to the print plan | `printplan.py`, `tests/test_checks.py` |
 
 ## Deviations from the written brief
 

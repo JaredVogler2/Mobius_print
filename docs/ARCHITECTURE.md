@@ -74,9 +74,9 @@ motion. It is the only way to have the knot shape in rigid PLA+.
 | Pinion / ratio | 16 T; 5 crank turns per rotor turn |
 | Rotor tilt | plane leans back 45° |
 | Supports | 3 fixed V shoes at −50°, 0°, +50° from the bottom, on A-frame legs |
-| Envelope incl. crank sweep | 188.6 × 172.0 × 166.7 mm (target 195) |
+| Envelope incl. crank sweep | 191.2 × 172.0 × 166.8 mm (target 195) |
 | Parts | 33 printed parts, 22 unique designs, no purchased hardware |
-| Mass (estimate) | ≈ 334 g |
+| Mass (estimate) | ≈ 343 g |
 
 ### Drive path (single degree of freedom)
 
@@ -119,8 +119,10 @@ slat is rigidly part of the body the gear turns.
 - The rotor's V rim (60° flanks, r 61.0–63.2) runs in three fixed V shoes with 0.25 mm
   clearance: two carry the weight, the bottom one guides. The V constrains radial and both
   axial directions, so the three shoes define the rotor plane. Plain PLA-on-PLA sliding.
-- The crank shaft is a flat-printed hex bar in a round journal sleeve (Ø10) running in the
-  tower saddle; the pinion's thrust collar bears on the sleeve flange.
+- The crank shaft is a flat-printed hex bar in a round journal sleeve (Ø10). The tower is
+  split by a V-mouth that opens to the rear: the journal seats in its corner and a wedge-
+  shaped hood closes it from behind (`MECHANISM.md`, "Crank tower"). The pinion's thrust
+  collar bears on the sleeve flange.
 - Struts never obstruct anything: everything that rotates is one body; the stand is cut by
   the rotor's swept volume + 1.6 mm at build time (`stand.rotor_keepout`).
 
@@ -156,19 +158,23 @@ a segment in the wrong slot does not line up with its neighbours — indexing is
 | R3 | Segment joint faces print rough (top face is sloped) | medium | segments do not close the loop | 0.3 mm designed gap per joint; struts, not faces, set position |
 | R4 | Pinion tooth failure under abuse | low | no drive | 16 T pinion is the designated replaceable weak link (est. 0.59 N·m at 20 MPa, ×15–40 over operating) |
 | R5 | Rotor lifted or tipped out of the shoes | low | parts drop | V captures both axial directions; do not invert; handling note in the manual |
-| R6 | Light sculpture tips when pushed | medium | falls over | CoM 79 mm inside the rim; ≈ 1.5 N push at the top tips it; bumper pads + higher plinth infill recommended |
+| R6 | Light sculpture tips when pushed | medium | falls over | CoM 78 mm inside the rim; ≈ 1.6 N push at the top tips it; bumper pads + higher plinth infill recommended |
 | R7 | Mesh distances are sampled, not continuous | — | undetected near-miss | 900 poses at 2° + tolerance cases; rigid rotation about a fixed axis makes clearances periodic |
-| R8 | Pinch point at the bevel mesh | low | finger pinch | mesh sits behind the ring inside the tower pocket under the cap; residual risk documented |
+| R8 | Pinch point at the bevel mesh | low | finger pinch | mesh sits behind the ring inside the tower under the hood, no opening at the back; residual risk documented |
+| R9 | Hood sits loose or tight between the tower jaws (two printed 45° faces) | medium | crank journal rattles, or hood will not seat | 0.15 mm per face assumed; the sector rig uses the real tower and hood; `stand.HOOD_FIT` |
+| R10 | Long printed cap pin (Ø3 × 53) bends or binds | low | hood hard to lock | hole in the hood has running clearance, snug only in the stand; spare pin in the BOM |
 
 ## 6. Acceptance criteria (measurable)
 
 | Criterion | Target | Achieved (digital) |
 |---|---|---|
 | Half-twist closure, 1 DOF | exact | yes |
-| Orientation error vs reference | ≤ 5° | 1.45° max (flat-slat facet limit 1.5°), rms 0.48° |
+| Orientation error vs reference | ≤ 5° | 0.94° max over 156 sampled sections, rms 0.61° (flat-slat facet limit 1.5° at the slat edges) |
 | Gear mesh interference at nominal | 0 | 0 mm³ |
 | Transmission error | < 0.2° crank | ±0.04° |
 | Non-mating clearance over the cycle | ≥ 1.0 mm | see `VALIDATION_RESULTS.md` |
-| Envelope incl. crank sweep | ≤ 195 mm | 188.6 mm |
-| Every part within a 195 mm bed, no supports | yes | yes |
+| Envelope incl. crank sweep | ≤ 195 mm | 191.2 mm |
+| Every part within a 195 mm bed | yes | yes (largest footprint 172 × 172 mm) |
+| Printable without supports | reach ≤ 3 mm | measured on every STL: ≤ 1.0 mm on production parts |
+| Every assembly step possible | no collision | 5 paths walked on the meshes, all clear |
 | Physical fit and motion | observed | **pending owner (G2, G5)** |

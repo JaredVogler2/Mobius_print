@@ -40,7 +40,7 @@
    "step": "step/coupon_hole_ladder.step",
    "stl": "stl/coupon_hole_ladder.stl",
    "stl_sha256": "bac93b34dbeb132185cebedd3da09e12134197f32aeaf39d9bf609fa3b71ee91",
-   "step_sha256": "1dcac89216f74cd94bb861940bed277adf9558dac92c03cffe8029d1d6163a9b",
+   "step_sha256": "1d9b276a7da3d12a447125e03730b527c14b120671ed8cec1b5cb283a422b1dd",
    "mesh": {
     "triangles": 5260,
     "watertight": true,
@@ -97,7 +97,7 @@
    "step": "step/coupon_hole_ladder_horizontal.step",
    "stl": "stl/coupon_hole_ladder_horizontal.stl",
    "stl_sha256": "a6bf2b87206f074100e70c2832e7a4b29d77ee341f9e5fe30ef14276ce14a287",
-   "step_sha256": "2b6685f3d5b6153d09b2205b81a1d009f0f0f55885f8796b5555ec3cc3413072",
+   "step_sha256": "7c2bc30b1bb98b073f8bc303daded894251e95cbcde17e2027d514967fa25955",
    "mesh": {
     "triangles": 2172,
     "watertight": true,
@@ -154,7 +154,7 @@
    "step": "step/coupon_gauge_pin.step",
    "stl": "stl/coupon_gauge_pin.stl",
    "stl_sha256": "88b26e66593b610b99dae552c225fb07d8ea09b013cd16b0dd444ce974c85b23",
-   "step_sha256": "5aa6f01a70841c0e48462d27405830d378e53cb3ee4bc1858e4d3f200e57dbea",
+   "step_sha256": "7de782184205dac1fee6693f22caa40cda99861210638db0a581a98b177e6c5d",
    "mesh": {
     "triangles": 1152,
     "watertight": true,
@@ -211,7 +211,7 @@
    "step": "step/coupon_tenon_ladder.step",
    "stl": "stl/coupon_tenon_ladder.stl",
    "stl_sha256": "95881c2c2b5c91622b728e271b1677e8dec99fd2db602b0c3440a53fa31fac19",
-   "step_sha256": "b487e77bb0df5e1fcbca038bd105a63078f2a654f7ba33155fca79574172ac97",
+   "step_sha256": "1510aae03320641a744d42bf991cec61e76c01fe609be17ab377a32d16cc357f",
    "mesh": {
     "triangles": 1420,
     "watertight": true,
@@ -268,7 +268,7 @@
    "step": "step/coupon_tenon_stub.step",
    "stl": "stl/coupon_tenon_stub.stl",
    "stl_sha256": "13bd2d152c8d3ceea79f628b52787d72b7afa76e1095cbaa08b7904e529ce719",
-   "step_sha256": "e3ff30d0db2e6016ad52a25915fadb20b894b897bf0c6981e1b2b92a0aca6927",
+   "step_sha256": "2cbba04155077986ac1d2f3f6c1ae5f4f6227fd38fc2af530adf61139091a3be",
    "mesh": {
     "triangles": 56,
     "watertight": true,
@@ -325,7 +325,7 @@
    "step": "step/coupon_rim.step",
    "stl": "stl/coupon_rim.stl",
    "stl_sha256": "922fdb9a72ecdee5b204420644e6c10489c06034cbe9ee472d5cf84e60ba08e6",
-   "step_sha256": "b303af32f639b1f1c65a6c3c2c785c5a3e7d24fa048795eb73e5bd00cebab935",
+   "step_sha256": "4f267d934de9c5ce30d3241a33e4c545fc58886c51907a84ab4251fe58eead64",
    "mesh": {
     "triangles": 136,
     "watertight": true,
@@ -382,7 +382,7 @@
    "step": "step/coupon_shoe.step",
    "stl": "stl/coupon_shoe.stl",
    "stl_sha256": "377112145c68fa2d6db8eb38b8536aa08f2ec5d970f3ce52e6edfea024350291",
-   "step_sha256": "063b8dd2c23a80c480924f1085fbca47bb33abafc7888e4f91767bea67343a76",
+   "step_sha256": "db83098656202ba25426aa62cee3ef649933a6a7cc16d5c3817feaada5fb1245",
    "mesh": {
     "triangles": 80,
     "watertight": true,
@@ -439,7 +439,7 @@
    "step": "step/coupon_hex_ladder.step",
    "stl": "stl/coupon_hex_ladder.stl",
    "stl_sha256": "1be4c3959bca96abae712fed0f93a987dabe9edef33401ab7a903052e62b2656",
-   "step_sha256": "83d04164cab31b086aff035d56981b896afd2c85d129d5e1b5c9de5c3ee0d56b",
+   "step_sha256": "1ed7602b26c67518469d7c3460cdd115f9eb7b6373292df0af1568b54975b78e",
    "mesh": {
     "triangles": 1452,
     "watertight": true,
@@ -496,7 +496,7 @@
    "step": "step/coupon_hex_stub.step",
    "stl": "stl/coupon_hex_stub.stl",
    "stl_sha256": "da59b3110660d59a27ce51dbf593a7052a088e8ced5a383f83d0f6249bf48f31",
-   "step_sha256": "3d9d419aeb565729adb01e0d1ead564a76317a64f9ac2ac6be66f6a9f80c7cf3",
+   "step_sha256": "bad321d54b06dfae4fa74de2642d26a21418c9163c389c2e12a52bb6295addfa",
    "mesh": {
     "triangles": 20,
     "watertight": true,

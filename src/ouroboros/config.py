@@ -205,7 +205,7 @@ class Config:
     colors: Colors = field(default_factory=Colors)
     envelope_target: float = 195.0
     envelope_limit: float = 203.2
-    version: str = "0.2.0"
+    version: str = "0.3.0"
 
     # ---- band ---------------------------------------------------------
     @property

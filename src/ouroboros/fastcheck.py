@@ -32,6 +32,7 @@ class FastChecker:
         self.cfg, self.tol, self.ang = cfg, tol, ang
         self.builder = builder or (lambda phi, lag=None: A.build(phi, cfg, lag=lag))
         self.models: dict = {}
+        self.verts: dict = {}
         self.corners: dict = {}
         self.ntri = 0
         self._dreq = fcl.DistanceRequest(enable_nearest_points=True)
@@ -47,10 +48,21 @@ class FastChecker:
             m.addSubModel(V, T)
             m.endModel()
             self.models[name] = m
+            self.verts[name] = V
             lo, hi = V.min(axis=0), V.max(axis=0)
             self.corners[name] = np.array(list(itertools.product(*zip(lo, hi))))
             self.ntri += len(T)
         return self.models[name]
+
+    def share(self, other: "FastChecker") -> "FastChecker":
+        """Reuse another checker's tessellations (same configuration)."""
+        self.models, self.verts, self.corners = other.models, other.verts, other.corners
+        return self
+
+    def lowest_z(self, p) -> float:
+        """Lowest world z of a part instance (exact on the mesh vertices)."""
+        self._model(p.part)
+        return float((self.verts[p.part] @ p.pose[:3, :3].T + p.pose[:3, 3])[:, 2].min())
 
     def _aabb(self, p):
         c = self.corners[p.part] @ p.pose[:3, :3].T + p.pose[:3, 3]
@@ -125,56 +137,72 @@ class FastChecker:
             collisions=collisions, mating_hits=mating)
 
 
-ROTOR_PATH_DEG = 30.0
+def _walk(fc: "FastChecker", cfg: Config, who, offsets, absent=()) -> dict:
+    """Move a set of parts (part ids and/or group names in ``who``) rigidly
+    through ``offsets`` (world vectors, mm) and check every pose against
+    everything else.  Stops at the first collision."""
+    from . import frames as F
+    who = (who,) if isinstance(who, str) else tuple(who)
+    worst, lowest = None, None
+    for off in offsets:
+        parts = [p for p in A.build(0.0, cfg) if p.pid not in absent and p.group not in absent]
+        walked = [p for p in parts if p.pid in who or p.group in who]
+        for p in walked:
+            p.pose = F.trans(off) @ p.pose
+            p.group, p.moving = "walk", True      # checked against its own former group too
+        c = fc.check(0.0, parts=parts)
+        ids = {p.pid for p in walked}
+        hits = [h for h in c["collisions"] + c["mating_hits"] if h[0] in ids or h[1] in ids]
+        if hits:
+            return dict(clear=False, min_clearance_mm=worst, lowest_point_mm=lowest,
+                        first_hit=dict(offset_mm=[float(v) for v in off], hits=hits[:3]))
+        d = min([x[2] for x in c["pairs"] if x[0] in ids or x[1] in ids] or [99.0])
+        worst = d if worst is None else min(worst, d)
+        z = min(fc.lowest_z(p) for p in walked)
+        lowest = z if lowest is None else min(lowest, z)
+    return dict(clear=True, min_clearance_mm=worst, lowest_point_mm=lowest)
 
 
 def assembly_paths(fc: "FastChecker", cfg: Config = CFG, reach: float = 40.0,
                    step: float = 0.5) -> dict:
-    """Assembly access, checked on the meshes.
+    """Assembly access, checked on the meshes, in assembly order.
 
-    1. Rotor: with the crank absent, the assembled rotor is lowered in its
-       own plane into the three shoes, coming from the upper side away from
-       the crank tower (``ROTOR_PATH_DEG`` off the in-plane vertical).
-    2. Crank: with the rotor seated and the rear plug absent, the crank
-       assembly is pushed along the rotor axis into mesh (the only direction
-       in which a bevel pair can engage).
+    1. Rotor: with the crank, hood and pin absent, the assembled rotor is
+       lowered in its own plane into the three shoes, coming from the upper
+       side away from the crank tower (``stand.rotor_path_dir``).
+    2. Crank into mesh: with the rotor seated, the crank assembly slides up
+       the tower ramp along the rotor axis (the only direction in which a
+       bevel pair can engage) over ``stand.CRANK_SLOT_TRAVEL``.
+    3. Crank approach: before that it comes in level from behind.
+    4. Hood: slides in level from behind over the seated crank.
+    5. Cap pin: drops in from above through hood and ramp.
     A path is clear when no pose along it shows a collision."""
-    from . import frames as F
     from . import stand as S
     out = {}
-    # in the rotor plane, upwards and 30 deg away from the crank tower: this
-    # leaves all three shoes radially and moves the ring away from the tower
-    a = math.radians(ROTOR_PATH_DEG)
-    RW = F.rotor_to_world(cfg)
-    up = -math.sin(a) * RW[:3, 0] + math.cos(a) * RW[:3, 1]
-    worst, clear = None, True
-    for s_ in np.arange(step, reach + 1e-9, step):
-        parts = [p for p in A.build(0.0, cfg) if p.group != "crank"
-                 and p.pid not in ("CAP-01", "PIN-C1")]
-        for p in parts:
-            if p.group == "rotor":
-                p.pose = F.trans(s_ * up) @ p.pose
-        c = fc.check(0.0, parts=parts)
-        if c["collisions"] or c["mating_hits"]:
-            clear = False
-            out["rotor_first_hit"] = dict(travel_mm=float(s_), hits=(c["collisions"] + c["mating_hits"])[:3])
-            break
-        d = min([x[2] for x in c["pairs"]] or [99.0])
-        worst = d if worst is None else min(worst, d)
-    out["rotor_lowering"] = dict(clear=clear, travel_mm=reach, min_clearance_mm=worst)
-    d_load = S.load_dir(cfg)
-    worst, clear = None, True
-    for s_ in np.arange(step, reach + 1e-9, step):
-        parts = [p for p in A.build(0.0, cfg) if p.pid not in ("CAP-01", "PIN-C1")]
-        for p in parts:
-            if p.group == "crank":
-                p.pose = F.trans(s_ * d_load) @ p.pose
-        c = fc.check(0.0, parts=parts)
-        if c["collisions"] or c["mating_hits"]:
-            clear = False
-            out["crank_first_hit"] = dict(travel_mm=float(s_), hits=(c["collisions"] + c["mating_hits"])[:3])
-            break
-        d = min([x[2] for x in c["pairs"]] or [99.0])
-        worst = d if worst is None else min(worst, d)
-    out["crank_insertion"] = dict(clear=clear, travel_mm=reach, min_clearance_mm=worst)
+    steps = np.arange(step, reach + 1e-9, step)
+    y_hat, z_hat = np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0])
+    up = S.rotor_path_dir(cfg)
+
+    def entry(r, **kw):
+        e = dict(clear=r["clear"], min_clearance_mm=r["min_clearance_mm"], **kw)
+        if not r["clear"]:
+            e["first_hit"] = r["first_hit"]
+        return e
+
+    r = _walk(fc, cfg, "rotor", [s_ * up for s_ in steps], absent=("crank", "CAP-01", "PIN-C1"))
+    out["rotor_lowering"] = entry(r, travel_mm=reach)
+    d_load, slot = S.load_dir(cfg), S.CRANK_SLOT_TRAVEL
+    r = _walk(fc, cfg, "crank", [s_ * d_load for s_ in np.arange(step, slot + 1e-9, step)],
+              absent=("CAP-01", "PIN-C1"))
+    out["crank_insertion"] = entry(r, travel_mm=slot)
+    back = 80.0
+    r = _walk(fc, cfg, "crank", [slot * d_load + t * y_hat for t in np.arange(0.0, back + 1e-9, step)],
+              absent=("CAP-01", "PIN-C1"))
+    out["crank_approach"] = entry(r, slot_travel_mm=slot, straight_back_mm=back,
+                                  lowest_point_above_desk_mm=r["lowest_point_mm"])
+    r = _walk(fc, cfg, ("CAP-01",), [s_ * y_hat for s_ in steps], absent=("PIN-C1",))
+    out["hood_insertion"] = entry(r, travel_mm=reach, lowest_point_above_desk_mm=r["lowest_point_mm"])
+    lift = S.cap_pin_len(cfg) + 5.0
+    r = _walk(fc, cfg, ("PIN-C1",), [s_ * z_hat for s_ in np.arange(step, lift + 1e-9, step)])
+    out["pin_insertion"] = entry(r, travel_mm=lift)
     return out

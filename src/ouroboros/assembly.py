@@ -113,11 +113,15 @@ def build(phi: float = 0.0, cfg: Config = CFG, lag=None, explode: float = 0.0,
     if rotor_shift is not None:
         RP = F.rotor_to_world(cfg) @ F.trans(rotor_shift) @ np.linalg.inv(F.rotor_to_world(cfg)) @ RP
     n_axis = F.rotor_to_world(cfg)[:3, 2]
-    lift = F.trans(55.0 * ex * n_axis)                       # band away from ring
-    add(PartInst("STD-01", "stand", F.trans([0, 0, -45.0 * ex]), "charcoal", group="base"))
-    add(PartInst("CAP-01", "crank_cap", F.trans(40.0 * ex * S.load_dir(cfg)), "charcoal", group="base"))
+    # exploded view: every sub-assembly moves along its real assembly path
+    RP = F.trans(50.0 * ex * S.rotor_path_dir(cfg)) @ RP     # rotor out of the shoes
+    lift = F.trans(50.0 * ex * n_axis)                       # band forward of the ring
+    crank_out = ex * S.crank_explode_offset(cfg)             # crank down the slot and back
+    add(PartInst("STD-01", "stand", np.eye(4), "charcoal", group="base"))
+    add(PartInst("CAP-01", "crank_cap", F.trans(ex * np.array([0.0, 105.0, 0.0])),
+                 "charcoal", group="base"))                  # hood: straight back
     tb = S.tower_box(cfg)
-    m = F.frame([0.5 * (tb["xt"] + tb["x1"]), tb["pin_y"], tb["pin_z"] - S.PIN_BELOW + 45.0 * ex],
+    m = F.frame([tb["pin_x"], tb["pin_y"], tb["pin_z"] - S.PIN_BELOW + 0.5 + 60.0 * ex],
                 [0, 0, 1], [1, 0, 0])
     add(PartInst("PIN-C1", "pin_cap", m, "accent", group="base"))
     add(PartInst("RNG-01", "track_ring", RP, "gray", True, "rotor"))
@@ -129,15 +133,15 @@ def build(phi: float = 0.0, cfg: Config = CFG, lag=None, explode: float = 0.0,
         back = F.trans(-22.0 * ex * F.E_Z)
         add(PartInst(f"KEY-{k + 1:02d}", "tusk_key", RP @ back @ key_local(k, cfg),
                      "accent", True, "rotor"))
-    CK = F.trans(75.0 * ex * S.load_dir(cfg)) @ crank_pose(phi, cfg)
+    CK = F.trans(crank_out) @ crank_pose(phi, cfg)
     st = D.stations(cfg)
-    add(PartInst("CRK-01", "crankshaft", F.trans([34.0 * ex, 0, 0]) @ CK, "gray", True, "crank"))
-    add(PartInst("PNN-01", "pinion", F.trans([-16.0 * ex, 0, 0]) @ CK, "gray", True, "crank"))
-    add(PartInst("SLV-01", "crank_sleeve", F.trans([10.0 * ex, 0, 0]) @ CK, "gray", True, "crank"))
-    add(PartInst("KNB-01", "knob", F.trans([56.0 * ex, 0, 0]) @ CK, "accent", True, "crank"))
+    add(PartInst("CRK-01", "crankshaft", F.trans([58.0 * ex, 0, 0]) @ CK, "gray", True, "crank"))
+    add(PartInst("PNN-01", "pinion", F.trans([8.0 * ex, 0, 0]) @ CK, "gray", True, "crank"))
+    add(PartInst("SLV-01", "crank_sleeve", F.trans([30.0 * ex, 0, 0]) @ CK, "gray", True, "crank"))
+    add(PartInst("KNB-01", "knob", F.trans([84.0 * ex, 0, 0]) @ CK, "accent", True, "crank"))
     pl = D.xpin_len(cfg)
     m = F.frame([st["xpin"], 0, -0.5 * pl + 26.0 * ex], [0, 0, 1], [0, 1, 0])
-    add(PartInst("PIN-S1", "pin_shaft", F.trans([-16.0 * ex, 0, 0]) @ CK @ m, "accent", True, "crank"))
+    add(PartInst("PIN-S1", "pin_shaft", F.trans([8.0 * ex, 0, 0]) @ CK @ m, "accent", True, "crank"))
     return out
 
 

@@ -14,7 +14,7 @@ speed profile you normally use. Record them in `calibration/measurements.yaml`.
 |---|---|---|---|
 | 1 | `calibration/stl/*` (9 coupons, small) | choose real clearances | fill `measurements.yaml`; I update `config.Fits` and regenerate |
 | 2 | `output/rig/stl/*` + the production parts listed in `output/rig/manifest.json` | sector proof of mechanism | 50 slow crank cycles each way without binding, skipping or cracks |
-| 3 | track ring, pinion, sleeve, crankshaft, stand, rear plug, pins | the drive alone | ring turns a full turn in the shoes; crank drives it both ways |
+| 3 | track ring, pinion, sleeve, crankshaft, stand, crank hood, pins | the drive alone | ring turns a full turn in the shoes; crank drives it both ways |
 | 4 | one band segment + keys | segment fit | tenon seats, key locks, no wobble |
 | 5 | remaining segments | the knot | even joints, free full turn |
 | 6 | whole sculpture | commissioning | 100 slow crank turns (20 band turns), then inspect |
@@ -39,6 +39,7 @@ failure; slicer time and filament per plate.
 | Observation | Root cause class | Change | Regenerate |
 |---|---|---|---|
 | journal / rim tight or loose | clearance | `Fits.rotating`, `Fits.sliding` | stand, sleeve or ring |
+| hood loose or tight in the tower | clearance | `stand.HOOD_FIT` | hood only |
 | tenon tight or loose | clearance | `Fits.snug`; `Strut.key_w1` | ring or keys only |
 | gear noisy, tight | tooth geometry / depth | `Gear.backlash`; `Fits.axial_play` | ring + pinion |
 | tight once per turn | eccentricity / warp | reprint ring cooler and slower; check bed flatness | ring |

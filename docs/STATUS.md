@@ -18,9 +18,9 @@ an assumed baseline until the owner's coupon and rig measurements (gates G2, G5)
 | 01 Architecture | Five candidates compared with real volumes; pivoting-vane ring (C) fully prototyped in CAD and verified, then set aside when the owner asked for the knot shape; knot-band rotor (E) selected. |
 | 02 Calibration + rig | 9 coupons and a 15-part sector rig (crops of production parts + production parts) exported; rig sweep clean. Waiting for prints. |
 | 03 Drive + ring | Bevel 16:80 on spherical-involute solids, track ring, tusk-tenon carrier, crank train; mesh verified on solids. |
-| 04 Sculpture + stand | 60-slat knot band in 12 segments, round plinth, A-frame legs with V shoes, rear-loading crank tower with guard. Envelope 188.6 × 172.0 × 166.7 mm. |
-| 05 Verification + animation | Full-cycle sweep at 2° of crank (900 poses), tolerance cases, assembly-path checks, renders and looped animation from CAD transforms. |
-| 06 Print release | 22 unique parts as oriented watertight STL + STEP, assembly STEP, manifest with hashes, BOM, 11 plates within 195 × 195 mm. |
+| 04 Sculpture + stand | 60-slat knot band in 12 segments, round plinth, A-frame legs with V shoes, crank tower with a rear V-mouth and a pinned hood (third tower design; see D21–D23). |
+| 05 Verification + animation | Full-cycle sweep at 2° of crank (900 poses), tolerance cases, every assembly step walked on the meshes, renders and looped animation from CAD transforms. |
+| 06 Print release | 22 unique parts as oriented watertight STL + STEP, assembly STEP, manifest with hashes, BOM, plate layouts within 195 × 195 mm. Support-free printability measured on every STL. |
 | 07 Commissioning | Plan, measurement templates and failure-to-fix table written. No physical data exists. |
 | 08 Independent review | See `FINAL_REPORT.md`. |
 
@@ -29,7 +29,7 @@ an assumed baseline until the owner's coupon and rig measurements (gates G2, G5)
 | Kind | Items |
 |---|---|
 | **Measured physically** | nothing yet |
-| **Simulated on the CAD solids** | gear mesh interference and backlash, joint interference, clearances over the cycle, envelope, orientation error, mesh watertightness, assembly paths |
+| **Simulated on the CAD solids / exported meshes** | gear mesh interference and backlash, joint interference, clearances over the cycle, envelope, orientation error, mesh watertightness, all five assembly paths, layer-on-layer support of every STL |
 | **Estimated** | mass (volume × 1.24 g/cm³ × per-part solidity), hand torque (assumed μ), tooth strength (assumed 20 MPa) |
 | **Assumed** | all fit clearances (`config.Fits`), printer bed 195 × 195 × 195 mm, PLA+ density |
 

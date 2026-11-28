@@ -87,6 +87,38 @@ def slat(ta: float, tb: float, cfg: Config = CFG) -> cq.Shape:
     return _section_prism(tm, half, cfg).intersect(_wedge(ta, tb, cfg))
 
 
+STEP_BEVEL = 2.6      # depth of the 45 deg bevel under each slat step (mm)
+
+
+def _step_support(ta: float, tm: float, th0: float, cfg: Config) -> cq.Shape:
+    """45 deg bevel under the lower face of a slat (the face at ``ta``, the
+    side a segment is printed from).
+
+    Each slat is turned 3 deg against the one below it and separated from
+    it by the seam groove, so its lower face would start in mid-air by up
+    to 1.8 mm at the band's edges.  This frustum is that face shrunk at
+    45 deg going down: fused into the segment it leaves the groove and the
+    step visible but gives every layer something to rest on.  Planar faces
+    only; trimmed to the slat's own (extended) prism and to the segment."""
+    b = cfg.band
+    a = F.alpha(tm, 0.0, cfg)
+    u = np.array([math.cos(a), math.sin(a)])
+    n = np.array([-math.sin(a), math.cos(a)])
+    c0 = np.array([b.r, 0.0])
+
+    def rect(grow: float, z: float) -> cq.Wire:
+        hs, ht = b.half_w + grow, 0.5 * b.t + grow
+        pts = [c0 + s_ * u + t_ * n for s_, t_ in ((-hs, -ht), (hs, -ht), (hs, ht), (-hs, ht))]
+        vs = [V(float(q[0]), float(q[1]), z) for q in pts]
+        return cq.Wire.makePolygon(vs + [vs[0]])
+
+    over = 0.3                                    # overlap into the slat for a clean fuse
+    frustum = cq.Solid.makeLoft([rect(over, -over), rect(-STEP_BEVEL, STEP_BEVEL)], ruled=True)
+    frustum = frustum.moved(F.to_location(_radial_plane_frame(ta)))
+    return (frustum.intersect(_section_prism(tm, 12.0, cfg))
+            .intersect(_wedge(th0, ta + (over + 0.2) / b.r, cfg)))
+
+
 def _radial_plane_frame(th: float) -> np.ndarray:
     """Frame whose XY plane is the radial plane at ``th``: X = e_r,
     Y = e_z, Z = -e_t (so +local Z points to DEcreasing theta)."""
@@ -150,13 +182,16 @@ def key_hole(cfg: Config = CFG) -> tuple[float, float, float, float]:
 @lru_cache(maxsize=None)
 def segment(k: int, cfg: Config = CFG) -> cq.Shape:
     """Band segment k (rotor frame): ``slats_per_seg`` flat slats joined by
-    recessed bridges (the seam grooves), plus web, tusk tenon and an
-    engraved index on its bed face.  Planar faces throughout."""
+    recessed bridges (the seam grooves), a 45 deg bevel under every step so
+    it prints without support, plus web, tusk tenon and an engraved index
+    on its bed face.  Planar faces and corner cylinders throughout."""
     b, st = cfg.band, cfg.strut
     th0, th1 = seg_range(k, cfg)
     pieces = [slat(ta, tb, cfg) for ta, tb in slat_angles(k, cfg)]
     for tg in groove_angles(k, cfg):                  # seam bridges (groove floors)
         pieces.append(_section_prism(tg, 0.5 * b.groove_w + 0.6, cfg, offset=-b.groove_d))
+    for ta, tb in slat_angles(k, cfg)[1:]:            # printable underside of every step
+        pieces.append(_step_support(ta, 0.5 * (ta + tb), th0, cfg))
     # web + tenon: a plate in the radial plane theta0, growing towards +theta
     m0 = _radial_plane_frame(th0)
     plate = (cq.Workplane("XY").polyline(web_polygon(k, cfg)).close().extrude(-st.plate_t)

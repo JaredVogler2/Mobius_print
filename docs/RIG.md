@@ -11,13 +11,13 @@ A full-scale slice of the real machine. Print it after the coupons and before th
 - `rig_stand` — the production stand cropped at x = −24 mm: bottom shoe, right shoe, the
   complete crank tower.
 - Production parts, unchanged: band segments 11, 12 and 01, three tusk keys, pinion, sleeve,
-  crankshaft, knob, shaft pin, rear plug, cap pin.
+  crankshaft, knob, shaft pin, crank hood, cap pin.
 
 15 parts. Files and hashes: `output/rig/manifest.json`; assembly:
 `output/rig/step/OUROBOROS_rig_assembly.step`.
 
 It exercises every interface of the design: bevel mesh at the real cone geometry, ring rim in
-two shoes, crank journal and rear plug, tenon / slot / tusk key, segment joints and numbering,
+two shoes, crank journal in the tower's V-mouth and hood, tenon / slot / tusk key, segment joints and numbering,
 and the tightest clearances in the assembly (band and ring past the tower).
 
 ## Key dimensions (mm)
@@ -47,7 +47,7 @@ the one compromise of a sector.
    crank in both directions without slipping: positive coupling.
 2. Hold the ring and rock the crank: note the free play in degrees (design 0.95°).
 3. 50 slow cycles each way. Stop at any binding, clicking or crack.
-4. Pull the rear plug and withdraw the crank; reinsert. Push out one key, remove and refit a
+4. Pull the cap pin, slide the hood out and withdraw the crank; reinsert. Push out one key, remove and refit a
    segment. Both must be possible without forcing.
 5. Fill in `calibration/measurements.yaml`.
 

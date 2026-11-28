@@ -123,7 +123,7 @@ def cmd_validate(args) -> int:
     for name, kw in cases.items():
         fcx = FC.FastChecker(CFG, builder=lambda phi, lag=None, kw=kw: A.build(
             phi, CFG, lag=kw.get("lag"), rotor_shift=kw.get("shift")))
-        fcx.models, fcx.corners = fc.models, fc.corners          # share tessellations
+        fcx.share(fc)                                            # share tessellations
         r = fcx.sweep(coarse)
         rep["tolerance_cases"][name] = dict(
             n_poses=r["n_poses"], global_min=r["global_min"], pair=r["global_min_pair"],
@@ -139,6 +139,8 @@ def cmd_validate(args) -> int:
     rep["rig_sweep"] = dict(n_poses=r["n_poses"], global_min=r["global_min"],
                             pair=r["global_min_pair"], collisions=len(r["collisions"]),
                             mating_hits=len(r["mating_hits"]))
+    _log("[validate] printability of the exported STLs (support-free, layer on layer)")
+    rep["printability"] = printability_report(0.2 if quick else 0.12)
     _log("[validate] envelope / mass / stability / torque / fidelity")
     rep["envelope"] = M.envelope(CFG, step_deg=12.0 if quick else 4.0)
     rep["mass"] = M.mass_properties(CFG)
@@ -155,6 +157,34 @@ def cmd_validate(args) -> int:
     for k, v in rep["verdict"]["checks"].items():
         _log(f"    {'PASS' if v else 'FAIL'}  {k}")
     return 0 if rep["verdict"]["ok"] else 1
+
+
+def printability_report(pixel: float) -> dict:
+    """Layer-on-layer support analysis of every STL that `ouroboros build`
+    exported (production parts, rig-only parts, coupons), tied to the
+    manifests by SHA-256."""
+    from . import exporters as EX, printability as PR
+    out: dict = {"parts": {}, "missing": [], "limit_mm": PR.REACH_LIMIT, "ok_mm": PR.REACH_OK}
+    sets = [(OUT / "release", lambda m: m["parts"]), (OUT / "rig", lambda m: m["rig_only_parts"]),
+            (ROOT / "calibration", lambda m: m["parts"])]
+    for folder, pick in sets:
+        mf = folder / "manifest.json"
+        if not mf.exists():
+            out["missing"].append(str(mf.relative_to(ROOT)))
+            continue
+        for name, e in pick(json.loads(mf.read_text())).items():
+            stl = folder / e["stl"]
+            if not stl.exists() or EX.sha256(stl) != e["stl_sha256"]:
+                out["missing"].append(str(stl.relative_to(ROOT)))
+                continue
+            r = PR.analyse_stl(stl, layer=e.get("layer_mm", 0.2) or 0.2, pixel=pixel)
+            r["file"] = str(stl.relative_to(ROOT))
+            out["parts"][name] = r
+            _log(f"    {name:28s} max reach {r['max_reach_mm']:.2f} mm")
+    out["max_reach_mm"] = max((r["max_reach_mm"] for r in out["parts"].values()), default=None)
+    out["support_free"] = (not out["missing"] and bool(out["parts"])
+                           and out["max_reach_mm"] <= PR.REACH_LIMIT)
+    return out
 
 
 def verdict(rep: dict) -> dict:
@@ -177,8 +207,16 @@ def verdict(rep: dict) -> dict:
                                                         for c in rep["tolerance_cases"].values()),
         "assembly path clear: rotor into shoes": rep["assembly_paths"]["rotor_lowering"]["clear"],
         "assembly path clear: crank into mesh": rep["assembly_paths"]["crank_insertion"]["clear"],
+        "assembly path clear: crank approach from the rear":
+            rep["assembly_paths"]["crank_approach"]["clear"]
+            and rep["assembly_paths"]["crank_approach"]["lowest_point_above_desk_mm"] > 0.0,
+        "assembly path clear: hood from the rear":
+            rep["assembly_paths"]["hood_insertion"]["clear"]
+            and rep["assembly_paths"]["hood_insertion"]["lowest_point_above_desk_mm"] > 0.0,
+        "assembly path clear: cap pin from above": rep["assembly_paths"]["pin_insertion"]["clear"],
         "rig sweep: no collisions": rep["rig_sweep"]["collisions"] == 0
         and rep["rig_sweep"]["mating_hits"] == 0,
+        "printable without support (every STL, reach <= 3 mm)": rep["printability"]["support_free"],
         "envelope within 195 mm target": rep["envelope"]["within_target"],
         "centre of mass inside footprint": rep["stability"]["com_inside_footprint"],
         "orientation error <= 5 deg": rep["fidelity"]["max_abs_error_deg"] <= 5.0,
@@ -220,13 +258,42 @@ def results_markdown(rep: dict) -> str:
     L += [f"| {k} | {c['n_poses']} | {c['global_min']:.3f} | {c['pair']} | {c['collisions']} |"
           for k, c in rep["tolerance_cases"].items()]
     ap = rep["assembly_paths"]
-    L += ["", "## Assembly access", "",
-          f"- rotor lowered in its plane into the shoes over {ap['rotor_lowering']['travel_mm']:.0f} mm: "
-          f"{'clear' if ap['rotor_lowering']['clear'] else 'BLOCKED'}, "
-          f"min clearance {ap['rotor_lowering']['min_clearance_mm']} mm",
-          f"- crank pushed along the rotor axis into mesh over {ap['crank_insertion']['travel_mm']:.0f} mm: "
-          f"{'clear' if ap['crank_insertion']['clear'] else 'BLOCKED'}, "
-          f"min clearance {ap['crank_insertion']['min_clearance_mm']} mm"]
+
+    def _path(key, text):
+        e = ap[key]
+        extra = (f", lowest point {e['lowest_point_above_desk_mm']:.1f} mm above the desk"
+                 if "lowest_point_above_desk_mm" in e else "")
+        return (f"- {text}: {'clear' if e['clear'] else 'BLOCKED'}, "
+                f"min clearance {e['min_clearance_mm']:.2f} mm{extra}")
+
+    L += ["", "## Assembly access (in assembly order)", "",
+          _path("rotor_lowering", f"rotor lowered in its plane into the shoes, "
+                                  f"{ap['rotor_lowering']['travel_mm']:.0f} mm"),
+          _path("crank_approach", f"crank brought in level from behind, "
+                                  f"{ap['crank_approach']['straight_back_mm']:.0f} mm"),
+          _path("crank_insertion", f"crank pushed up the ramp along the rotor axis into mesh, "
+                                   f"{ap['crank_insertion']['travel_mm']:.0f} mm"),
+          _path("hood_insertion", f"hood slid in level from behind, "
+                                  f"{ap['hood_insertion']['travel_mm']:.0f} mm"),
+          _path("pin_insertion", f"cap pin dropped in from above, "
+                                 f"{ap['pin_insertion']['travel_mm']:.0f} mm"),
+          "", "Minimum clearances along the hood and pin paths are their sliding fits."]
+    pr = rep["printability"]
+    L += ["", "## Printability without support (measured on the exported STLs)", "",
+          "Every layer of every STL is compared with the layer below it; the *reach* is the "
+          "largest horizontal distance from newly printed material to material in the layer "
+          f"below (a bridge of span L has reach L/2). Up to {pr['ok_mm']:.0f} mm is covered by "
+          f"ordinary perimeters; up to {pr['limit_mm']:.0f} mm is a short bridge or ledge; "
+          "more would need support.", "",
+          f"- parts analysed: {len(pr['parts'])}; missing or stale files: {len(pr['missing'])}",
+          f"- largest reach anywhere: {pr['max_reach_mm']:.2f} mm", "",
+          "| STL | layers | max reach mm | area with reach > 1 mm, mm^2 | worst place (z, x, y) mm |",
+          "|---|---|---|---|---|"]
+    for name, r in sorted(pr["parts"].items(), key=lambda kv: -kv[1]["max_reach_mm"]):
+        w = r["worst"][0] if r["worst"] else None
+        L.append(f"| {name} | {r['layers']} | {r['max_reach_mm']:.2f} | "
+                 f"{r['area_reach_over_1mm_mm2']:.1f} | "
+                 + (f"{w['z']:.1f}, {w['x']:.1f}, {w['y']:.1f}" if w else "-") + " |")
     st, tq, fd, mp = rep["stability"], rep["torque"], rep["fidelity"], rep["mass"]
     L += ["", "## Envelope, mass, stability", "",
           f"- envelope incl. crank sweep: {e['size'][0]:.1f} x {e['size'][1]:.1f} x "
@@ -265,10 +332,11 @@ def cmd_render(args) -> int:
     _log("[render] stills")
     for view in ("hero", "front", "three_q", "rear", "side", "mech", "top"):
         R.render_view(rd / f"view_{view}.png", 0.0, view, size, CFG)
-    R.render_view(rd / "exploded.png", 0.0, ((470, -560, 430), (10, 10, 75), (0, 0, 1), 26),
+    R.render_view(rd / "exploded.png", 0.0, ((560, -640, 520), (30, 30, 112), (0, 0, 1), 26),
                   size, CFG, explode=1.0)
-    R.render_view(rd / "section_mechanism.png", 0.0, ((70, 330, 150), (62, 30, 55), (0, 0, 1), 24),
-                  size, CFG, section=((0, 0, 0), (0, -1, 0)), hide=("crank_cap",))
+    R.render_view(rd / "exploded_rear.png", 0.0, ((470, 600, 380), (40, 40, 95), (0, 0, 1), 26),
+                  size, CFG, explode=1.0)
+    R.render_section(rd / "section_mechanism.png", 0.0, size, CFG)
     sc = R.Scene(size=(1000, 750), cfg=CFG)
     sc.set_parts(RG.build(0.0, CFG))
     sc.camera(((330, -330, 260), (30, 10, 55), (0, 0, 1), 24))

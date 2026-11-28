@@ -107,12 +107,16 @@ def knob(cfg: Config = CFG, arm_x: float | None = None) -> cq.Shape:
     c, f = cfg.crank, cfg.fits
     st = stations(cfg)
     a1 = (st["arm0"] if arm_x is None else arm_x) + c.arm_t
-    x0, x1 = a1 + 0.4, a1 + c.knob_len + 1.6
+    xb = a1 + c.knob_len + 0.3                     # end of the hex bore
+    roof = 2.5                                     # 45 deg roof over the bore (prints open end down)
+    x0, x1 = a1 + 0.4, xb + roof + 1.3
     body = (cq.Workplane("YZ", origin=(x0, 0, 0)).circle(0.5 * c.knob_d)
             .extrude(x1 - x0).faces(">X").edges().fillet(2.0)
             .faces("<X").edges().chamfer(0.5))
-    bore = _hex_prism(c.shaft_af, x0 - 1, a1 + c.knob_len + 0.3, f.press)
-    return body.cut(bore).val().translate(V(0, 0, c.crank_r))
+    bore = _hex_prism(c.shaft_af, x0 - 1, xb, f.press).val()
+    r0 = 0.5 * c.shaft_af / math.cos(math.radians(30.0)) + f.press
+    cone = cq.Solid.makeCone(r0, r0 - roof, roof, V(xb, 0, 0), V(1, 0, 0))
+    return body.cut(bore).cut(cone).val().translate(V(0, 0, c.crank_r))
 
 
 def pin(d: float, length: float, flat: float = 0.25) -> cq.Shape:

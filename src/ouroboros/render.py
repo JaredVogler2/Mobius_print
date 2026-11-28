@@ -20,9 +20,10 @@ from .config import CFG, Config
 _MESH_CACHE: dict = {}
 
 
-def part_polydata(name: str, cfg: Config = CFG, tol: float = 0.04,
-                  ang: float = 0.18) -> vtk.vtkPolyData:
-    key = (name, id(cfg), tol)
+def raw_polydata(name: str, cfg: Config = CFG, tol: float = 0.04,
+                 ang: float = 0.18) -> vtk.vtkPolyData:
+    """Tessellated CAD solid of one part, in its design frame."""
+    key = ("raw", name, id(cfg), tol)
     if key in _MESH_CACHE:
         return _MESH_CACHE[key]
     verts, tris = A.part_shape(name, cfg).tessellate(tol, ang)
@@ -35,6 +36,16 @@ def part_polydata(name: str, cfg: Config = CFG, tol: float = 0.04,
     pd = vtk.vtkPolyData()
     pd.SetPoints(pts)
     pd.SetPolys(cells)
+    _MESH_CACHE[key] = pd
+    return pd
+
+
+def part_polydata(name: str, cfg: Config = CFG, tol: float = 0.04,
+                  ang: float = 0.18) -> vtk.vtkPolyData:
+    key = (name, id(cfg), tol)
+    if key in _MESH_CACHE:
+        return _MESH_CACHE[key]
+    pd = raw_polydata(name, cfg, tol, ang)
     nrm = vtk.vtkPolyDataNormals()
     nrm.SetInputData(pd)
     nrm.SetFeatureAngle(32.0)
@@ -154,13 +165,67 @@ class Scene:
         self.ren.ResetCameraClippingRange()
 
     def clip(self, origin, normal):
-        """Section view: clip every part actor with a plane."""
+        """Open section view: clip every part actor with a plane (no caps)."""
         plane = vtk.vtkPlane()
         plane.SetOrigin(*origin)
         plane.SetNormal(*normal)
         for act in self.actors.values():
             act.GetMapper().RemoveAllClippingPlanes()
             act.GetMapper().AddClippingPlane(plane)
+
+    def set_section(self, parts: list, origin, normal, hide: tuple = ()):
+        """Capped section: every part is cut by the plane and the cut is
+        closed with a lighter face, so solid material reads as solid.
+        Keeps the side the normal points to."""
+        for act in self.actors.values():
+            self.ren.RemoveActor(act)
+        self.actors = {}
+        plane = vtk.vtkPlane()
+        plane.SetOrigin(*origin)
+        plane.SetNormal(*normal)
+        planes = vtk.vtkPlaneCollection()
+        planes.AddItem(plane)
+        for p in parts:
+            if p.pid in hide or p.part in hide or p.group in hide:
+                continue
+            tf = vtk.vtkTransform()
+            tf.SetMatrix(_matrix(p.pose))
+            tr = vtk.vtkTransformPolyDataFilter()
+            tr.SetTransform(tf)
+            tr.SetInputData(raw_polydata(p.part, self.cfg))
+            cl = vtk.vtkCleanPolyData()                 # weld the per-face vertices
+            cl.SetInputConnection(tr.GetOutputPort())
+            cl.ToleranceIsAbsoluteOn()
+            cl.SetAbsoluteTolerance(1e-4)
+            cut = vtk.vtkClipClosedSurface()
+            cut.SetInputConnection(cl.GetOutputPort())
+            cut.SetClippingPlanes(planes)
+            cut.SetScalarModeToColors()
+            rgb = np.array(getattr(self.cfg.colors, p.color), dtype=float)
+            cut.SetBaseColor(*rgb)
+            cut.SetClipColor(*(0.45 * rgb + 0.55))      # cut faces: same hue, lighter
+            nrm = vtk.vtkPolyDataNormals()
+            nrm.SetInputConnection(cut.GetOutputPort())
+            nrm.SetFeatureAngle(32.0)
+            nrm.SplittingOn()
+            nrm.ConsistencyOff()
+            nrm.Update()
+            if nrm.GetOutput().GetNumberOfCells() == 0:
+                continue
+            mp = vtk.vtkPolyDataMapper()
+            mp.SetInputData(nrm.GetOutput())
+            mp.SetScalarModeToUseCellData()
+            mp.ScalarVisibilityOn()
+            act = vtk.vtkActor()
+            act.SetMapper(mp)
+            pr = act.GetProperty()
+            pr.SetInterpolationToPhong()
+            pr.SetAmbient(0.30)
+            pr.SetDiffuse(0.72)
+            pr.SetSpecular(0.10)
+            pr.SetSpecularPower(18.0)
+            self.ren.AddActor(act)
+            self.actors[p.pid] = act
 
     def image(self) -> np.ndarray:
         self.win.Render()
@@ -189,4 +254,31 @@ def render_view(path, phi: float = 0.0, view="three_q", size=(1280, 960),
     sc.camera(view)
     if section:
         sc.clip(*section)
+    return sc.save(path)
+
+
+def section_plane(cfg: Config = CFG):
+    """Plane through the crank axis and the rotor axis (both pass through
+    the common cone apex): the classic bevel-pair section.  Returns
+    (point on the crank axis at the mesh, in-plane rotor 'up' direction,
+    rotor axis direction)."""
+    from . import frames as F
+    RW = F.rotor_to_world(cfg)
+    ax = np.array(F.crank_axis_world(cfg), dtype=float)
+    return ax + np.array([cfg.gear.r_ring, 0.0, 0.0]), RW[:3, 1], RW[:3, 2]
+
+
+def render_section(path, phi: float = 0.0, size=(1280, 960), cfg: Config = CFG,
+                   dist: float = 300.0, angle: float = 24.0) -> Path:
+    """Capped section through the crank and rotor axes, seen square-on from
+    above and behind: the material behind/above the plane is removed."""
+    mesh_pt, up_rt, n_rt = section_plane(cfg)
+    sc = Scene(size=size, cfg=cfg)
+    hl = vtk.vtkLight()                              # the cut faces look at the camera
+    hl.SetLightTypeToHeadlight()
+    hl.SetIntensity(0.35)
+    sc.ren.AddLight(hl)
+    sc.set_section(A.build(phi, cfg), origin=mesh_pt, normal=-up_rt)
+    tgt = mesh_pt + np.array([-14.0, 0.0, 0.0]) + 8.0 * n_rt
+    sc.camera((tuple(tgt + dist * up_rt), tuple(tgt), tuple(n_rt), angle))
     return sc.save(path)

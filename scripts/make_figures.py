@@ -111,4 +111,60 @@ for r_, v in zip(bars, cov):
 ax.set_ylabel("band coverage along the centreline (%)"); ax.set_ylim(0, 112)
 ax.set_title("How much of the loop each architecture can cover with band (same ring size)", fontsize=10)
 fig.tight_layout(); fig.savefig(OUT / "fig_architecture_coverage.png", dpi=120); plt.close(fig)
+# ---- 4. crank tower: sections of the real solids at the journal and the pinion --
+import trimesh
+from matplotlib.collections import LineCollection
+from ouroboros import assembly as A, stand as S
+
+tb = S.tower_box(c)
+parts = {p_.pid: p_ for p_ in A.build(0.0, c)}
+
+
+def cut(pid, x):
+    """Outline of a part instance in the plane x = const (world y, z)."""
+    p_ = parts[pid]
+    v, f = A.part_shape(p_.part, c).moved(F.to_location(p_.pose)).tessellate(0.03, 0.12)
+    m = trimesh.Trimesh(np.array([q.toTuple() for q in v]), np.array(f), process=False)
+    seg = trimesh.intersections.mesh_plane(m, plane_normal=[1, 0, 0], plane_origin=[x, 0, 0])
+    return seg[:, :, 1:] if len(seg) else np.zeros((0, 2, 2))
+
+
+style = {"STD-01": ("#22252a", 1.6, "stand (tower, ramp, upper jaw)"),
+         "CAP-01": ("#c9742f", 1.6, "crank hood"),
+         "PIN-C1": ("#c9a53f", 1.2, "cap pin"),
+         "SLV-01": ("#6f7782", 1.2, "journal sleeve"),
+         "CRK-01": ("#9aa0a8", 1.0, "hex crank shaft"),
+         "PNN-01": ("#6f7782", 1.0, "pinion"),
+         "RNG-01": ("#3b62e0", 1.0, "track ring (teeth, rim)")}
+fig, axes = plt.subplots(1, 2, figsize=(12.5, 6.4))
+panels = [(tb["pin_x"], "journal wall, through the cap pin  (x = %.0f mm)" % tb["pin_x"],
+           ("STD-01", "CAP-01", "PIN-C1", "SLV-01", "CRK-01")),
+          (0.5 * (tb["x0"] + tb["cheek"] + tb["xt"]), "pinion tray  (x = %.0f mm)"
+           % (0.5 * (tb["x0"] + tb["cheek"] + tb["xt"])), ("STD-01", "CAP-01", "PNN-01", "RNG-01"))]
+d = S.load_dir(c)
+for ax, (x, title, pids) in zip(axes, panels):
+    for pid in pids:
+        col, lw, lab = style[pid]
+        ax.add_collection(LineCollection(cut(pid, x), colors=col, linewidths=lw, label=lab))
+    a0 = np.array([tb["yc"], tb["zc"]])
+    ax.plot(*a0, "k+", ms=9)
+    e = a0 + 15.0 * d[1:] + np.array([0, 0])
+    ax.annotate("", xy=a0 + 3.0 * d[1:], xytext=a0 + 3.0 * d[1:] + 22.0 * d[1:],
+                arrowprops=dict(arrowstyle="->", color="#0a7d3b", lw=1.6))
+    ax.text(*(a0 + 27.0 * d[1:] + np.array([1.5, -1.0])), "crank: up the ramp,\nalong the rotor axis",
+            color="#0a7d3b", fontsize=8, va="top")
+    ax.annotate("", xy=(tb["y1"] + 2.0, tb["zc"] + 12.0), xytext=(tb["y1"] + 26.0, tb["zc"] + 12.0),
+                arrowprops=dict(arrowstyle="->", color="#c9742f", lw=1.6))
+    ax.text(tb["y1"] + 27.0, tb["zc"] + 12.0, "hood: level,\nfrom behind", color="#c9742f",
+            fontsize=8, va="center")
+    ax.set_aspect("equal"); ax.set_xlim(tb["y0"] - 16, tb["y1"] + 46); ax.set_ylim(-2, tb["z_top"] + 16)
+    ax.axhline(0, color="k", lw=0.6); ax.grid(alpha=0.25)
+    ax.set_xlabel("y (mm)  →  rear"); ax.set_ylabel("height above the desk z (mm)")
+    ax.set_title(title, fontsize=10); ax.legend(fontsize=7.5, loc="upper left")
+axes[0].annotate("", xy=(tb["pin_y"], tb["z_top"] + 1.5), xytext=(tb["pin_y"], tb["z_top"] + 13.0),
+                 arrowprops=dict(arrowstyle="->", color="#8a6d1a", lw=1.6))
+axes[0].text(tb["pin_y"] + 1.5, tb["z_top"] + 11.0, "cap pin: from above", color="#8a6d1a", fontsize=8)
+fig.suptitle("Crank tower, seen from the crank side: sections of the CAD solids. "
+             "The V-mouth opens to the rear; the hood is pinched between the two jaws.", fontsize=10)
+fig.tight_layout(); fig.savefig(OUT / "fig_tower_section.png", dpi=120); plt.close(fig)
 print("figures written to", OUT)
