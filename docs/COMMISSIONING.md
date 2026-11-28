@@ -19,16 +19,16 @@ Record both in `calibration/measurements.yaml`.
 
 ## Staged prints
 
-With the current release (DIGITAL PROTOTYPE, v0.4.0), do step 1 now. Steps 2 onwards wait for
-v0.4.1, whose fixes change the rig's ring and stand (`FINAL_REPORT.md`, "Independent review").
+Release v0.4.1: the label and what may be printed now are in `STATUS.md`. Print step 1 first
+in any case: every later step needs its measurements.
 
 | Step | Print | Purpose | Go / no-go |
 |---|---|---|---|
-| 1 | `calibration/stl/*` (9 coupons, small) | choose real clearances | fill `measurements.yaml`; I update `config.Fits` and regenerate |
+| 1 | `calibration/stl/*` (9 coupons, small) | choose real clearances | fill `measurements.yaml`; I update `config.Fits` and regenerate. If you printed the v0.4.0 coupons, their results still count, except the fork and rim coupons (the roller is larger, the rim V narrower, the pin enters from the front): reprint those two |
 | 2 | `output/rig/stl/*` + the production parts listed in `output/rig/manifest.json` | sector proof of mechanism: mesh, bearer, roller, notch, crank stops, tenons | 50 slow crank cycles each way without binding, skipping or cracks (`RIG.md`) |
 | 3 | track ring, two rollers and pins, stand, crank train, hood, cap pin | the drive alone | with a hand resting lightly on the ring, the crank drives it a full turn both ways; no tight spot; the bearer carries the ring off the notch (see below) |
-| 4 | one band segment + key | segment fit | tenon seats, key locks, foot flat on the ring, no wobble |
-| 5 | remaining segments | the knot | even 0.4 mm joints, free full turn by hand |
+| 4 | one band segment + key | segment fit | tenon seats, the rib drops into its groove, key locks, no wobble once the key is in |
+| 5 | remaining segments | the knot | even 0.5 mm joints, free full turn by hand |
 | 6 | whole sculpture | commissioning and seating | crank both ways with no hand on the rotor: it stays on its rollers; 100 slow crank turns (20 band turns), then inspect |
 
 **Why step 3 needs a hand on the ring.** Without the band, the ring's centre of mass sits
@@ -41,13 +41,19 @@ rollers, and step 6 checks seating.
 
 - **Rotor on the bearer, not the notch** (steps 3, 6). Crank slowly and watch the rim where
   it passes through the tower's notch.
-  - The model predicts about 0.7 mm or more at the front flank, but only 0.15–0.2 mm at the
-    rear flank once the hood has settled (an open margin, v0.4.1).
+  - Drawn, the notch stands 0.75 mm off the rim's front flank and 1.4 mm off its rear flank;
+    once the hood has settled the rim moves towards the rear flank. The model keeps at least
+    0.35 mm on either side in every crank position.
   - If the rim touches, the pinion sits lower than modelled, or the bearer or lip carries
     flash.
-- **Hood settle** (step 3). With the crank fitted, push the hood gently towards the rear: it
-  should move a few tenths of a millimetre and stop on its pin. The model assumes 0.43 mm
-  along the ramp.
+- **Hood give** (step 3). With the crank fitted, push the hood gently towards the rear at
+  each end: it should move a few tenths of a millimetre and stop. The model allows about
+  0.35 mm down the ramp at the pin and a turn of up to 0.8° about the pin (the inner end
+  moving more). Record what you see: much more give than that means the cap pin or its holes
+  are loose.
+- **Segments** (steps 4, 5). With the key out, a segment can rock a little about its tenon;
+  with the key in, it must not move at all. If it still moves, its rib is not down in its
+  groove: clean the groove's mouth (first-layer squash) and the rib.
 - **Seams** (steps 5, 6, and again after a week). Each key must be tight; a loose key lets
   its segment turn about its tenon and close a seam.
 
@@ -82,9 +88,10 @@ rollers, and step 6 checks seating.
 | rim touches the notch in service | hood or crank sits lower than modelled | check hood settle; `Track.notch_clear`; or a tighter cap pin (`Fits.snug`) | stand (and hood) |
 | hood loose or tight in the tower | clearance | `stand.HOOD_FIT` | hood only |
 | tenon tight or loose | clearance | `Fits.snug`; `Strut.key_w1` | ring or keys only |
-| gear noisy, tight | tooth geometry or bearer | `Gear.backlash`; `Gear.toe_relief`; clean the bearer | ring + pinion |
+| gear noisy, tight | tooth geometry or bearer | `Gear.backlash`; `Gear.toe_relief` / `heel_relief`; clean the bearer | ring + pinion |
+| crank rattles, lost motion | hex fit loose | `Fits.hex` | pinion, sleeve |
 | tight once per turn | eccentricity or warp | reprint the ring cooler and slower; check bed flatness | ring |
-| seams uneven | key loose, or first-layer flash | press the key; clean; `Band.joint_gap` | segments |
+| seams uneven | rib not seated (flash), or key loose | clean the groove and rib; press the key; `Band.joint_gap` | segments |
 | tooth or tenon breaks along layers | layer anisotropy | more walls, hotter, slower; never reorient the pinion flat | that part |
 | legs or forks sag | support deformation | `Layout.leg_w`; fork size in `stand._fork` | stand |
 | cannot insert a part | assembly access | report with a photo: this is a design fault | affected parts |

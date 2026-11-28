@@ -23,7 +23,7 @@ coupons:
     tusk_key_locks: null                  # true / false
     key_seats_how_far_mm: null            # how much of the 11 mm key goes through
   hex_bore:
-    tightest_hand_fit_label: null
+    tightest_hand_fit_label: null         # sets Fits.hex (pinion and sleeve): take the tightest
   hex_stub_across_flats_mm: null          # nominal 6.00
   roller_pin_in_fork: null                # snug / loose / will not enter
   roller_turns_on_pin: null               # freely / drags / jams
@@ -31,10 +31,14 @@ coupons:
 rig:
   hood_slides_in_by_hand: null            # true / false (never force it against the pinion)
   hood_play_between_jaws: null            # none / slight / rattles
+  hood_give_rear_at_pin_mm: null          # push the hood rearwards at its outer end (model: about 0.35)
+  hood_give_rear_at_inner_end_mm: null    # ... and at its inner (cheek) end (model: more, it turns on its pin)
   cap_pin_drops_in_and_pulls_out: null    # true / false
   crank_shaft_rattle_in_tower: null       # none / slight / clear
   crank_end_float_changes_mesh: null      # no / describe (push and pull the knob along the shaft)
-  rim_clear_of_notch_while_cranking: null # true / touches (which side)
+  rim_clear_of_notch_while_cranking: null # true / touches (which side; model: >= 0.35 mm both sides)
+  segment_moves_with_key_in: null         # no / yes (it must not: its rib is clamped in its groove)
+  roller_pin_stays_home: null             # true / walks out
   band_steps_underside_clean: null        # true / describe (segments 11, 12, 01)
   turns_freely_both_ways: null
   crank_free_play_deg: null

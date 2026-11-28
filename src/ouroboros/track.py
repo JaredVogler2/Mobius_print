@@ -92,7 +92,7 @@ def _chamfer_frustum(w: float, h: float, c: float) -> cq.Shape:
 SLOT_T_EXTRA = 0.15       # extra tangential clearance of a tenon slot: the segment's V-seat, not
                           # the slot, locates it along the ring (no double fit)
 LIP_ROOT = 0.8            # radial width of the lip's root on the ring's back face (two perimeters)
-LIP_RELIEF = 2.0          # slope of the lip's inner relief (axial per radial): it recedes from
+LIP_RELIEF = 1.8          # slope of the lip's inner relief (axial per radial): it recedes from
                           # the pinion's tooth heels faster than 45 deg, and still only narrows
                           # upwards in print (no overhang)
 
@@ -112,6 +112,8 @@ def lip_profile(cfg: Config = CFG):
     za, zb = cfg.apex_z + br.ring_a0 * math.cos(g.gamma), cfg.apex_z + br.ring_a1 * math.cos(g.gamma)
     ri = t.r_out - LIP_ROOT                      # inner face of the lip
     ov = 0.4                                     # overlap into the ring body (clean fuse)
+    if za + LIP_RELIEF * (ra - ri) > zl - 0.02:
+        raise ValueError("lip relief reaches the ring's land: lower LIP_RELIEF or ring_a0")
     return [(ri, zl + ov), (ri, za + LIP_RELIEF * (ra - ri)), (ra, za), (rb, zb), (rb, zl - (rb - t.r_out)),
             (t.r_out, zl), (t.r_out - 0.01, zl + ov)]
 

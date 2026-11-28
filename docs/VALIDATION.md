@@ -8,7 +8,7 @@ those numbers mean and what they do not prove.
 
     uv sync --extra dev                          # locked environment (see uv.lock, Python 3.12)
     uv run ouroboros build                       # exports + manifest + BOM + rig + coupons
-    uv run ouroboros validate                    # about an hour; --quick for a coarse pass
+    uv run ouroboros validate                    # about an hour (three worker processes); --quick for a coarse pass
     xvfb-run -a uv run ouroboros render          # stills, contact sheet, looped MP4/GIF
     uv run pytest                                # fast suite
     uv run pytest --runslow                      # adds exact gear-mesh, surface and joint checks
@@ -21,15 +21,16 @@ those numbers mean and what they do not prove.
 | Closure / periodicity / DOF | closed-form tests on the reference field and drive graph | half twist, 1 DOF, 5 crank turns per repeat |
 | Gear mesh | exact boolean intersection of the pinion and ring tooth solids at the kinematic pose, at phases across one tooth pitch; then bisection on extra pinion rotation until interference starts, both senses | 0 mm³ at nominal; free play ≈ design backlash, symmetric and constant |
 | Bearer | exact distance and boolean between the pinion's bearer cone and the ring's lip | in contact (< 0.02 mm), no interference |
-| Mesh at the crank's tolerance extremes | each extreme solved (below) with every clearance 0.05 mm larger than drawn; rotor at rest on rollers and bearer; teeth centred in their backlash; then exact interference, free play both ways, and lip-to-pinion overlap | 0 mm³; play > 0.05° each side; no lip overlap; rotor never on the notch |
-| Rotor seating | quasi-static linear programme: unilateral roller-flank and bearer contacts, Coulomb drag on the rollers (pin friction scaled to the rim, plus slip), tooth force along the tooth normal with tooth friction either way, centre of mass ± 2.5 mm, all rotor angles | steady turning exists in both crank directions up to μ 0.5 |
-| Surface clearances | contact parts split into zones (roller groove / rest; rim, teeth, lip, rest of the ring; teeth, bearer, rest of the pinion); every zone may touch only its partner; FCL on 0.01 mm tessellations of the exact zone solids, nominal and at the crank extremes | ≥ 0.2 mm |
+| Mesh at the crank's tolerance extremes | each of 18 extremes solved (below) with every clearance 0.05 mm larger than drawn; rotor at rest on rollers and bearer; teeth centred in their backlash; then exact interference (tooth solids plus both gears' root lands), free play both ways at three phases, lip-to-pinion overlap, tip clearance (FCL, 0.005 mm meshes) and the rim's gap to the notch | 0 mm³; play > 0.05° each side; no lip overlap; tip clearance ≥ 0.1 mm; rotor never on the notch, ≥ 0.3 mm from it |
+| Rotor seating | quasi-static linear programme: unilateral roller-flank and bearer contacts; **one friction coefficient μ** for the roller drag (pin and thrust friction scaled to the rim, plus slip) and the tooth flanks (friction +μ, 0 or −μ along the separating direction); the tooth force on the drive flank, or on the coast flank when gravity overruns the crank; the bearer's static friction not relied on; centre of mass ± 2.5 mm; rotor angle every 30°. Also: the largest load the lightest seat can carry at zero friction | steady turning exists in both crank directions for every μ from 0.02 up to 0.5; every seat ≥ 0.05 N at zero friction |
+| Surface clearances | contact parts split into zones (roller groove / rest; rim, teeth with their root cone, lip, rest of the ring; teeth with their root cone, bearer, rest of the pinion); every zone may touch only its partner; FCL on 0.01 mm tessellations of the exact zone solids, nominal and at the crank extremes | ≥ 0.2 mm |
+| Pinion against its housing | the pinion minus its spigot and end face (which are running fits) against the tower part of the stand and the hood; FCL on 0.01 mm tessellations, nominal and at the crank extremes | ≥ 0.2 mm |
 | Joints | exact boolean intersection of every pair inside one rigid group (tenon in slot, key in window, hex in bore, pins in holes, hood and stand) | 0 mm³ |
 | Collision sweep | every part of the full assembly at 2° of crank over the whole repeat (900 poses); bounding-box broad phase, then FCL triangle-mesh distance for every close pair, filed by class (below) | no collision; no penetration of a contact; fits ≥ 0.10, guards ≥ 0.15, free ≥ 1.0 mm |
-| Tolerance cases | the sweep again (10° steps) at: rotor ± half backlash; every crank extreme 0.06 mm short of contact with the rotor at rest; every band segment turned about its tenon by its fit's full play, both ways | no collision, no penetration, free ≥ 0.5 mm |
-| Segment play | one band segment turned about its tenon, neighbours fixed, bisection on the meshes | reported (the key's clamp is what holds the seams) |
+| Tolerance cases | the sweep again (10° steps) at: the rotor turned through its backlash either way, stopping 0.04 mm short of tooth contact; every crank extreme 0.06 mm short of contact with the rotor at rest; every band segment turned about its tenon by its V-seat's print tolerance, neighbours in opposite senses, with the band joints measured | no collision, no penetration, free ≥ 0.5 mm, joints open |
+| Segment location | one band segment turned about its tenon, neighbours fixed, bisection on the meshes; against the yaw a rib printed 0.05 mm off at one end would leave once the key clamps it into its V groove | a joint closes only beyond twice that yaw |
 | Assembly access | every step walked on the meshes in 0.5–1 mm steps, in order: rollers into forks, roller pins, rotor lowered in its plane, crank in level from behind, crank up the ramp into mesh (rotor resting on the notch, then lifted by the bearer), hood, cap pin | no collision along any path; nothing dips below the desk |
-| Printability | every exported STL (production, rig, coupons) in its print pose: layer on layer (*reach*), down-facing facets (cantilevers), and wall thickness (below) | reach ≤ 3 mm; no cantilever region > 3 mm²; no wall < 0.6 mm over > 1 mm² on a functional part |
+| Printability | every exported STL (production, rig, coupons) in its print pose: layer on layer (*reach*), down-facing facets steeper than 60° (+0.5° tolerance; cantilevers), and wall thickness (below) | on every production part: reach ≤ 3 mm; no cantilever region > 3 mm²; no wall < 0.6 mm over > 1 mm² on a functional part. Rig parts and coupons are measured and listed |
 | Orientation | exact radial-plane sections of the band solids, principal axis vs reference α, 3 per slat | ≤ 5° |
 | Envelope | world bounding box of all meshes over the cycle, crank sweep included | ≤ 195 mm |
 | Exports | STL re-imported: watertight, consistent winding, no non-manifold edge, one body, volume within 1 % of CAD, bounding box within 0.25 mm | all parts |
@@ -50,8 +51,9 @@ Pairs are classified once, by name and surface (`analysis.classify`):
 - **guard:** ring ↔ the stand's notch and catcher (the stand is checked as two bodies,
   `stand@guards` and `stand@main`): ≥ 0.15 mm.
 - **rigid:** parts of the same rigid group (rotor, crank or base) are checked once by the
-  joint test. The sleeve really slides on its shaft, so the tolerance poses move it on its
-  own.
+  joint test. In the tolerance poses the pinion, the shaft, the sleeve and the hood move on
+  their own inside their fits; in the segment-yaw cases the band segments are measured
+  against each other too.
 - **free:** everything else, which must keep clearance at every pose.
 
 On an assembly path the part being moved is checked against *everything*, including the
@@ -59,16 +61,26 @@ parts it will later be fixed to.
 
 ## The tolerance model
 
-**Crank extremes** (`tolerance.crank_cases`). The crank train is the shaft with pinion (five
-small motions: three translations, two tilts), the sleeve sliding along its hex, and the
-hood, anywhere between drawn and settled (`tolerance.hood_settle`).
+**Crank extremes** (`tolerance.crank_cases`). Five bodies move on their own:
 
-- From the meshes, every vertex of a moving part within 1.2 mm of the stand or hood, and
-  every stand or hood vertex within 1.2 mm of a moving part, gives a linearised gap
-  constraint. Only gaps that meet the inside of a face, square to it, are kept; a corner
-  facing an edge would linearise into a false wall.
-- Each case extremises one motion with every gap ≥ margin, then takes the smallest motion
-  that reaches it.
+- the hex shaft: three translations, tilt and yaw (its turn is the drive);
+- the pinion on it: a shift and a rock inside its hex bore's play (a 12-sided bound round the
+  hexagon's corner circle, valid at any shaft angle);
+- the sleeve on it: the same, plus its slide between the pinion hub and the crank arm;
+- the hood: all six motions, as far as the tower's jaws, its ramp, the notch block and the cap
+  pin's play let it.
+
+How the constraints are made:
+
+- From the meshes, every surface point of a moving part (faces sampled every 1.5 mm, since a
+  flat face has few vertices) within 1.2 mm of what holds it, and every such point of the
+  holder within 1.2 mm of the moving part, gives a linearised gap constraint. Only gaps that
+  meet the inside of a face, square to it, are kept; a corner facing an edge would linearise
+  into a false wall.
+- Each case extremises one motion of the pinion (its pitch point, a tilt, a yaw, the end float,
+  a tilt and then the float, the full float and then a tilt) with every gap ≥ margin, then
+  takes the smallest motion that reaches it. Positive margins (poses kept short of contact
+  for the meshes) leave the internal fits alone; the envelope widens every clearance.
 - The second-order error of the linearisation is under 0.01 mm. The exact mesh check uses
   clearances 0.05 mm larger than drawn to cover it and print scatter.
 
@@ -92,7 +104,7 @@ The checks centre the teeth in their backlash for each pose (`tolerance.ring_lag
 - the hood pulled out with the cap pin in;
 - a mushroom-shaped solid that needs support;
 - an inverted 79° cone (a drooping cantilever);
-- three sliding V shoes instead of rollers, which lose their seat at μ 0.25.
+- three sliding V shoes (v0.3.0's) instead of rollers, which lose their seat at μ 0.25.
 
 ## Limits — read before trusting a number
 

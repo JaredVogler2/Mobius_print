@@ -65,8 +65,9 @@ ax.add_patch(Polygon(T.ring_profile(c), fc="#555b63", ec="k", lw=0.8, label="tra
 ax.add_patch(Polygon(T.lip_profile(c), fc="#7d848c", ec="k", lw=0.8, label="ring lip (on the ring pitch cone)"))
 gr, gp = G.ring_geom(c), G.pinion_geom(c)
 def pol(a, t): return (a * math.sin(t), c.apex_z + a * math.cos(t))
-ax.add_patch(Polygon([pol(gr.a_inner, gr.gamma_f), pol(gr.a_outer, gr.gamma_f),
-                      pol(gr.a_outer, gr.gamma_a), pol(gr.a_inner, gr.gamma_a)],
+ra_in, ra_out = c.gear.ring_a_in, c.gear.ring_a_out          # trimmed short of the pinion's ends
+ax.add_patch(Polygon([pol(ra_in, gr.gamma_f), pol(ra_out, gr.gamma_f),
+                      pol(ra_out, gr.gamma_a), pol(ra_in, gr.gamma_a)],
                      fc="#9aa0a8", ec="k", lw=0.8, label="ring gear teeth (80)"))
 # pinion: axis is the horizontal line z = apex_z in this view (radius along +r)
 st = D.stations(c)

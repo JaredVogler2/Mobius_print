@@ -55,11 +55,11 @@ unit), **ELEGOO PLA+ white** (1 kg) and **ELEGOO Rapid PETG black** (1 kg).
 
 | Part | Qty (+spares) | Colour group | Layer | Walls | Infill | Brim | Orientation / notes |
 |---|---|---|---|---|---|---|---|
-| band_01 … band_12 | 1 each | blue 01–06, purple 07–12 | 0.20 | 3 | 15 % | yes | Stands on its numbered joint face; web and tenon are the first 3 mm. Tallest 43 mm. |
-| track_ring | 1 | gray | 0.16 | 4 | 40 % | yes | Teeth up, plain front face on the bed. Outer walls 25–30 mm/s. |
+| band_01 … band_12 | 1 each | blue 01–06, purple 07–12 | 0.20 | 3 | 15 % | yes | Stands on its numbered joint face; web and tenon are the first 3 mm. The small V rib under the foot prints sideways (45° underside). Tallest 43 mm. |
+| track_ring | 1 | gray | 0.16 | 4 | 40 % | yes | Teeth up, plain front face on the bed. The twelve small V grooves beside the slots are on the bed face: clean the first-layer squash from their mouths. Outer walls 25–30 mm/s. |
 | stand | 1 | charcoal | 0.20 | 4 | 15–40 % | no | As modelled. More infill = more stabilising weight. |
 | crank_cap (crank hood) | 1 | charcoal | 0.20 | 4 | 25 % | yes | Flat rear face on the bed, cavities open upwards. |
-| roller | 2 (+1) | gray | 0.16 | 4 | 100 % | no | Flat face down; the groove's upper flank overhangs 41°. |
+| roller | 2 (+1) | gray | 0.16 | 4 | 100 % | no | Flat face down; the groove's upper flank overhangs 46° (an 88° V). |
 | pinion | 1 (+2) | gray | 0.16 | 4 | 100 % | yes | Collar on the bed, spigot up. Replaceable weak link. |
 | crank_sleeve | 1 | gray | 0.16 | 4 | 100 % | no | Flat flange down, conical flange up. |
 | crankshaft | 1 | gray | 0.20 | 4 | 100 % | yes | Lying on a hex flat. |
@@ -82,9 +82,9 @@ was available, so take it from your slicer.
 - Outer walls first on the pinion, ring teeth, rollers and sleeve.
 - Seams: "aligned/rear". On band segments put the seam on the web side.
 - Elephant-foot compensation 0.1–0.2 mm. The precision faces that lie on the bed already
-  carry a modelled chamfer:
+  carry a modelled chamfer or relief:
   - tenons, the crankshaft's hex flat, the hex bores;
-  - the ring's slots, the coupons.
+  - the ring's slots and the mouths of its V grooves, the coupons.
 
   The first layer of each band segment is its joint face: keep it clean.
 - Brim 5 mm where marked. Let parts cool on the bed before removal; the ring and the stand

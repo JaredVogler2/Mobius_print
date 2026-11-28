@@ -36,7 +36,8 @@ write "not measured" rather than guessing. Note the uncertainty of each measurem
 | crank shaft rattle in the tower with the hood pinned | | |
 | push / pull the knob along the shaft: does the mesh feel change? | | |
 | rim clear of the tower notch while cranking (gap each side, mm or "by eye") | | |
-| hood: how far it moves when pushed to the rear with the crank in (mm) | | |
+| hood: how far it moves when pushed to the rear with the crank in, at its outer end and at its inner (cheek) end (mm) | | |
+| a rig segment with its key in: does it move at all? (it must not: rib clamped in its groove) | | |
 | underside of the slat steps on segments 11, 12, 01 (clean / drooped) | | |
 | ring sector turns freely over its travel, both ways | | |
 | crank free play with the ring held (deg) | | |

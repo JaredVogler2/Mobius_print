@@ -83,6 +83,11 @@ def pinion_max_radius(cfg: Config = CFG) -> float:
     return min(x * math.tan(g.gamma_a), pinion_tip_radius(cfg))
 
 
+BEARER_STEP = 0.5         # the pinion drops this far radially behind the bearer's end, so the
+                          # ring lip's outer edge never meets the cone behind it (a 0.5 mm ledge
+                          # in print: well inside what a perimeter bridges)
+
+
 def pinion_profile(cfg: Config = CFG) -> list[tuple[float, float]]:
     """(r, x) outline of the pinion body (teeth excluded), apex at x = 0."""
     c, br = cfg.crank, cfg.bearer
@@ -96,7 +101,8 @@ def pinion_profile(cfg: Config = CFG) -> list[tuple[float, float]]:
             (a0 * math.sin(g.gamma_f), a0 * math.cos(g.gamma_f)),                 # root cone
             (a0 * math.sin(g.gamma), st["bearer0"]),                              # bearer start
             (br.pinion_a1 * math.sin(g.gamma), st["bearer1"]),                    # bearer cone
-            (br.collar_r, st["collar0"]),                                         # 45 deg cone
+            (br.pinion_a1 * math.sin(g.gamma) - BEARER_STEP, st["bearer1"]),      # step behind it
+            (br.collar_r, st["collar0"]),                                         # cone to the collar
             (br.collar_r, st["hub1"] - 0.5), (br.collar_r - 0.5, st["hub1"]),     # bed chamfer
             (0.0, st["hub1"])]
 

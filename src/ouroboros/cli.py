@@ -204,6 +204,7 @@ def _tolerance_sweep(job) -> dict:
     """One tolerance case of ``validate`` (spawned worker; tessellations are
     kept for the worker's later cases)."""
     from . import assembly as A, fastcheck as FC
+    from .config import CFG
     name, kw, phis = job
     base = _FCX.setdefault("fc", FC.FastChecker(CFG))
     fcx = FC.FastChecker(CFG, builder=lambda phi, lag=None: A.build(phi, CFG, **kw)).share(base)

@@ -109,7 +109,7 @@ class Gear:
                                   # the middle of the ring's face: the teeth tolerate the crank's yaw
     toe_tip_relief: float = 0.15  # both gears' tips lowered at the toe (mm), nothing at mid-face:
                                   # a crank tilted towards the toe keeps its tip clearance
-    ring_trim_heel: float = 0.25  # ring teeth end this far (cone distance) inside the face at the
+    ring_trim_heel: float = 0.35  # ring teeth end this far (cone distance) inside the face at the
     ring_trim_toe: float = 0.25   # heel and at the toe: the pinion's teeth run on past both ends,
                                   # so the crank's float and tilt never bring a ring tooth end onto
                                   # the pinion's bearer step or root cone
@@ -170,11 +170,11 @@ class Bearer:
     without slip, so the ring can rest on the pinion: the mesh depth is set
     by the two gears themselves, not by the stack of bearing clearances.
     Cone distances (mm from the common apex)."""
-    pinion_a0: float = 61.45      # pinion teeth run to here, bearer starts (0.51 past the ring's
+    pinion_a0: float = 61.45      # pinion teeth run to here, bearer starts (0.61 past the ring's
                                   # trimmed heel)
     pinion_a1: float = 63.6
-    ring_a0: float = 62.15        # ring lip contact starts 0.7 past the pinion tooth ends: the
-                                  # crank's end float and tilt slide the bearer up to 0.5 under it
+    ring_a0: float = 62.35        # ring lip contact starts 0.9 past the pinion tooth ends: the
+                                  # crank's end float and tilt slide the bearer up to 0.7 under it
     ring_a1: float = 63.2
     collar_r: float = 11.0        # pinion collar radius below the 45 deg cone
     collar_len: float = 1.0
