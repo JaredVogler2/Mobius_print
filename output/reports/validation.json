@@ -1,0 +1,3915 @@
+{
+ "version": "0.3.0",
+ "quick": false,
+ "config": {
+  "band": {
+   "r": 52.0,
+   "half_w": 34.0,
+   "t": 7.0,
+   "corner_r": 2.2,
+   "alpha0_deg": 90.0,
+   "n_seg": 12,
+   "n_slats": 60,
+   "groove_w": 1.0,
+   "groove_d": 0.8,
+   "joint_gap": 0.3
+  },
+  "strut": {
+   "plate_t": 3.0,
+   "web_span": 24.0,
+   "shoulder_w": 15.0,
+   "tenon_w": 7.0,
+   "tenon_r": 48.2,
+   "tenon_out": 5.4,
+   "key_h": 3.0,
+   "key_w0": 2.6,
+   "key_w1": 3.4,
+   "key_len": 11.0
+  },
+  "gear": {
+   "z_ring": 80,
+   "z_pinion": 16,
+   "m_outer": 1.5,
+   "face": 6.0,
+   "pressure_deg": 20.0,
+   "ha_ring": 0.9,
+   "ha_pinion": 1.0,
+   "clearance": 0.25,
+   "backlash": 0.2
+  },
+  "track": {
+   "gap_to_band": 4.0,
+   "thickness": 8.0,
+   "r_in": 43.0,
+   "r_out": 61.0,
+   "rim_h": 2.2,
+   "rim_w": 5.0,
+   "shoe_angles_deg": [
+    -50.0,
+    0.0,
+    50.0
+   ],
+   "shoe_arc_deg": 14.0,
+   "shoe_wall": 3.2
+  },
+  "crank": {
+   "shaft_af": 6.0,
+   "journal_d": 10.0,
+   "tower_x0": 65.0,
+   "tower_t": 11.0,
+   "flange_d": 15.0,
+   "flange_t": 1.4,
+   "arm_gap": 1.2,
+   "arm_t": 5.0,
+   "crank_r": 18.0,
+   "knob_d": 10.0,
+   "knob_len": 15.0,
+   "xpin_d": 2.2,
+   "cap_pin_d": 3.0
+  },
+  "layout": {
+   "tilt_deg": 45.0,
+   "plinth_d": 172.0,
+   "plinth_h": 12.0,
+   "plinth_y": 8.0,
+   "ground_clear": 13.0,
+   "leg_w": 9.0
+  },
+  "fits": {
+   "rotating": 0.2,
+   "sliding": 0.25,
+   "snug": 0.1,
+   "press": 0.05,
+   "axial_play": 0.15,
+   "elephant_foot": 0.4,
+   "source": "ASSUMED baseline (no coupon measurements yet)"
+  },
+  "prn": {
+   "material": "PLA+",
+   "density_g_cm3": 1.24,
+   "nozzle": 0.4,
+   "layer": 0.2,
+   "layer_fine": 0.16,
+   "bed_x": 195.0,
+   "bed_y": 195.0,
+   "bed_z": 195.0,
+   "bed_hard_limit": 203.2,
+   "brim": 5.0,
+   "min_wall": 2.0,
+   "stl_linear_tol": 0.03,
+   "stl_angular_tol": 0.12
+  },
+  "colors": {
+   "blue": [
+    0.1,
+    0.3,
+    0.86
+   ],
+   "purple": [
+    0.5,
+    0.18,
+    0.8
+   ],
+   "charcoal": [
+    0.13,
+    0.14,
+    0.16
+   ],
+   "gray": [
+    0.62,
+    0.64,
+    0.67
+   ],
+   "accent": [
+    0.8,
+    0.66,
+    0.25
+   ],
+   "band_groups": [
+    "blue",
+    "blue",
+    "blue",
+    "blue",
+    "blue",
+    "blue",
+    "purple",
+    "purple",
+    "purple",
+    "purple",
+    "purple",
+    "purple"
+   ]
+  },
+  "envelope_target": 195.0,
+  "envelope_limit": 203.2,
+  "version": "0.3.0"
+ },
+ "kinematics": {
+  "closure": {
+   "twist_per_turn": 3.141592653589793,
+   "half_twist": true,
+   "direction_reverses": true,
+   "slat_step_deg": 3.0
+  },
+  "mobility": {
+   "bodies": 15,
+   "constraints": 14,
+   "redundant": 0,
+   "dof": 1
+  },
+  "backlash": {
+   "mesh_rotor_deg": 0.19098593171027442,
+   "mesh_crank_deg": 0.954929658551372,
+   "orientation_error_deg": 0.09549296585513721
+  },
+  "ratio": 5.0,
+  "repeat_period_crank_turns": 5.0,
+  "drive_graph": [
+   {
+    "parent": "CRANK",
+    "child": "PINION",
+    "ratio": 1.0,
+    "kind": "hex"
+   },
+   {
+    "parent": "PINION",
+    "child": "RING",
+    "ratio": -0.2,
+    "kind": "bevel"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-01",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-02",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-03",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-04",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-05",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-06",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-07",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-08",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-09",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-10",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-11",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   },
+   {
+    "parent": "RING",
+    "child": "BAND-12",
+    "ratio": 1.0,
+    "kind": "tusk tenon"
+   }
+  ]
+ },
+ "solids": {
+  "stand": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 317493.2341324486
+  },
+  "crank_cap": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 13827.462644829608
+  },
+  "pin_cap": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 357.4048714793512
+  },
+  "track_ring": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 52482.15394566656
+  },
+  "tusk_key": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 91.89666381412638
+  },
+  "pinion": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 3274.6486474103535
+  },
+  "crank_sleeve": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 1025.8336101401717
+  },
+  "crankshaft": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 2173.024937754531
+  },
+  "knob": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 915.8393466635985
+  },
+  "pin_shaft": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 67.09217553809196
+  },
+  "band_01": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 13224.781557161978
+  },
+  "band_02": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 13946.509141633785
+  },
+  "band_03": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 14463.275492003202
+  },
+  "band_04": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 14732.721746613774
+  },
+  "band_05": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 14853.246814672137
+  },
+  "band_06": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 14849.604009072491
+  },
+  "band_07": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 14753.225528625213
+  },
+  "band_08": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 14592.245715425417
+  },
+  "band_09": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 14293.00938750114
+  },
+  "band_10": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 13979.949600944452
+  },
+  "band_11": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 13625.217877515806
+  },
+  "band_12": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 13244.593201894564
+  }
+ },
+ "mesh": {
+  "rows": [
+   {
+    "phi_deg": 0.0,
+    "interference_mm3": 0.0,
+    "play_plus_deg": 0.46874999999999994,
+    "play_minus_deg": 0.46874999999999994
+   },
+   {
+    "phi_deg": 3.7499999999999996,
+    "interference_mm3": 0.0,
+    "play_plus_deg": 0.44677734375,
+    "play_minus_deg": 0.48095703125
+   },
+   {
+    "phi_deg": 7.499999999999999,
+    "interference_mm3": 0.0,
+    "play_plus_deg": 0.44677734375,
+    "play_minus_deg": 0.4858398437500001
+   },
+   {
+    "phi_deg": 11.25,
+    "interference_mm3": 0.0,
+    "play_plus_deg": 0.47119140625,
+    "play_minus_deg": 0.47119140625
+   },
+   {
+    "phi_deg": 14.999999999999998,
+    "interference_mm3": 0.0,
+    "play_plus_deg": 0.4858398437500001,
+    "play_minus_deg": 0.44677734375
+   },
+   {
+    "phi_deg": 18.75,
+    "interference_mm3": 0.0,
+    "play_plus_deg": 0.48095703125,
+    "play_minus_deg": 0.44677734375
+   }
+  ],
+  "design_backlash_crank_deg": 0.954929658551372,
+  "play_mean_deg": 0.9334309895833334,
+  "play_ripple_deg": 0.0146484375,
+  "transmission_error_deg": 0.03906250000000011,
+  "max_interference_mm3": 0.0
+ },
+ "joints": [
+  {
+   "a": "STD-01",
+   "b": "CAP-01",
+   "group": "base",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "STD-01",
+   "b": "PIN-C1",
+   "group": "base",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "CAP-01",
+   "b": "PIN-C1",
+   "group": "base",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-01",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-01",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-02",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-02",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-03",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-03",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-04",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-04",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-05",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-05",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-06",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-06",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-07",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-07",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-08",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-08",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-09",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-09",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-10",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-10",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-11",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-11",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "BND-12",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "RNG-01",
+   "b": "KEY-12",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-01",
+   "b": "KEY-01",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-01",
+   "b": "BND-02",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-01",
+   "b": "BND-03",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-01",
+   "b": "BND-10",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-01",
+   "b": "BND-11",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-01",
+   "b": "BND-12",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-02",
+   "b": "KEY-02",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-02",
+   "b": "BND-03",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-02",
+   "b": "KEY-03",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-02",
+   "b": "BND-10",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-02",
+   "b": "BND-11",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-02",
+   "b": "BND-12",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "KEY-02",
+   "b": "BND-03",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-03",
+   "b": "KEY-03",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-03",
+   "b": "BND-04",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-03",
+   "b": "KEY-04",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-03",
+   "b": "BND-11",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-03",
+   "b": "BND-12",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-04",
+   "b": "KEY-04",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-04",
+   "b": "BND-05",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-04",
+   "b": "KEY-05",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-04",
+   "b": "BND-06",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-04",
+   "b": "BND-07",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-05",
+   "b": "KEY-05",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-05",
+   "b": "BND-06",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-05",
+   "b": "BND-07",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-06",
+   "b": "KEY-06",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-06",
+   "b": "BND-07",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-06",
+   "b": "BND-08",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-06",
+   "b": "BND-09",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-07",
+   "b": "KEY-07",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-07",
+   "b": "BND-08",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-07",
+   "b": "BND-09",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-08",
+   "b": "KEY-08",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-08",
+   "b": "BND-09",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "KEY-08",
+   "b": "BND-09",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-09",
+   "b": "KEY-09",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-09",
+   "b": "BND-10",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-09",
+   "b": "KEY-10",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-10",
+   "b": "KEY-10",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-10",
+   "b": "BND-11",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-10",
+   "b": "KEY-11",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-10",
+   "b": "BND-12",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-11",
+   "b": "KEY-11",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-11",
+   "b": "BND-12",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "BND-12",
+   "b": "KEY-12",
+   "group": "rotor",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "CRK-01",
+   "b": "PNN-01",
+   "group": "crank",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "CRK-01",
+   "b": "SLV-01",
+   "group": "crank",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "CRK-01",
+   "b": "KNB-01",
+   "group": "crank",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "CRK-01",
+   "b": "PIN-S1",
+   "group": "crank",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "PNN-01",
+   "b": "SLV-01",
+   "group": "crank",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "PNN-01",
+   "b": "PIN-S1",
+   "group": "crank",
+   "interference_mm3": 0.0
+  },
+  {
+   "a": "SLV-01",
+   "b": "PIN-S1",
+   "group": "crank",
+   "interference_mm3": 0.0
+  }
+ ],
+ "sweep": {
+  "method": "FCL mesh distance",
+  "tessellation_tol": 0.02,
+  "triangles": 86732,
+  "n_poses": 900,
+  "seconds": 37.823482513427734,
+  "global_min": 1.3999999999999986,
+  "global_min_pair": "STD-01|CRK-01",
+  "by_part_pair": [
+   {
+    "parts": "crankshaft|stand",
+    "min_distance": 1.3999999999999986,
+    "phi_deg": 112.0,
+    "instances": "STD-01|CRK-01"
+   },
+   {
+    "parts": "pinion|stand",
+    "min_distance": 1.3999999999999986,
+    "phi_deg": 112.0,
+    "instances": "STD-01|PNN-01"
+   },
+   {
+    "parts": "crank_cap|crankshaft",
+    "min_distance": 1.3999999999999986,
+    "phi_deg": 112.0,
+    "instances": "CAP-01|CRK-01"
+   },
+   {
+    "parts": "crank_cap|pinion",
+    "min_distance": 1.3999999999999986,
+    "phi_deg": 112.0,
+    "instances": "CAP-01|PNN-01"
+   },
+   {
+    "parts": "crank_cap|track_ring",
+    "min_distance": 1.5837509181149458,
+    "phi_deg": 1558.0,
+    "instances": "CAP-01|RNG-01"
+   },
+   {
+    "parts": "band_12|crank_cap",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 1608.0000000000002,
+    "instances": "CAP-01|BND-12"
+   },
+   {
+    "parts": "band_03|crank_cap",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 260.0,
+    "instances": "CAP-01|BND-03"
+   },
+   {
+    "parts": "band_04|crank_cap",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 418.0,
+    "instances": "CAP-01|BND-04"
+   },
+   {
+    "parts": "band_05|crank_cap",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 560.0,
+    "instances": "CAP-01|BND-05"
+   },
+   {
+    "parts": "band_07|crank_cap",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 856.0,
+    "instances": "CAP-01|BND-07"
+   },
+   {
+    "parts": "band_10|crank_cap",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 1304.0,
+    "instances": "CAP-01|BND-10"
+   },
+   {
+    "parts": "band_11|crank_cap",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 1454.0,
+    "instances": "CAP-01|BND-11"
+   },
+   {
+    "parts": "band_01|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 2.0,
+    "instances": "STD-01|BND-01"
+   },
+   {
+    "parts": "band_02|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 152.0,
+    "instances": "STD-01|BND-02"
+   },
+   {
+    "parts": "band_04|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 452.0,
+    "instances": "STD-01|BND-04"
+   },
+   {
+    "parts": "band_05|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 608.0,
+    "instances": "STD-01|BND-05"
+   },
+   {
+    "parts": "band_06|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 758.0,
+    "instances": "STD-01|BND-06"
+   },
+   {
+    "parts": "band_07|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 904.0,
+    "instances": "STD-01|BND-07"
+   },
+   {
+    "parts": "band_08|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1056.0,
+    "instances": "STD-01|BND-08"
+   },
+   {
+    "parts": "band_09|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1204.0,
+    "instances": "STD-01|BND-09"
+   },
+   {
+    "parts": "band_10|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1352.0,
+    "instances": "STD-01|BND-10"
+   },
+   {
+    "parts": "band_11|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1502.0,
+    "instances": "STD-01|BND-11"
+   },
+   {
+    "parts": "band_12|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1654.0000000000002,
+    "instances": "STD-01|BND-12"
+   },
+   {
+    "parts": "band_01|crank_cap",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1756.0,
+    "instances": "CAP-01|BND-01"
+   },
+   {
+    "parts": "band_02|crank_cap",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 112.0,
+    "instances": "CAP-01|BND-02"
+   },
+   {
+    "parts": "band_03|stand",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 302.0,
+    "instances": "STD-01|BND-03"
+   },
+   {
+    "parts": "band_06|crank_cap",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 720.0,
+    "instances": "CAP-01|BND-06"
+   },
+   {
+    "parts": "band_08|crank_cap",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1024.0,
+    "instances": "CAP-01|BND-08"
+   },
+   {
+    "parts": "band_09|crank_cap",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1154.0,
+    "instances": "CAP-01|BND-09"
+   },
+   {
+    "parts": "band_03|pinion",
+    "min_distance": 1.6520346357679045,
+    "phi_deg": 318.0,
+    "instances": "BND-03|PNN-01"
+   },
+   {
+    "parts": "band_11|pinion",
+    "min_distance": 1.6520346357679097,
+    "phi_deg": 1518.0,
+    "instances": "BND-11|PNN-01"
+   },
+   {
+    "parts": "band_07|pinion",
+    "min_distance": 1.6520346357679112,
+    "phi_deg": 918.0000000000001,
+    "instances": "BND-07|PNN-01"
+   },
+   {
+    "parts": "band_10|pinion",
+    "min_distance": 1.6522953890535552,
+    "phi_deg": 1368.0,
+    "instances": "BND-10|PNN-01"
+   },
+   {
+    "parts": "band_06|pinion",
+    "min_distance": 1.6522953890535563,
+    "phi_deg": 768.0000000000001,
+    "instances": "BND-06|PNN-01"
+   },
+   {
+    "parts": "band_02|pinion",
+    "min_distance": 1.6522953890535674,
+    "phi_deg": 168.0,
+    "instances": "BND-02|PNN-01"
+   },
+   {
+    "parts": "band_04|pinion",
+    "min_distance": 1.652447369638075,
+    "phi_deg": 468.0,
+    "instances": "BND-04|PNN-01"
+   },
+   {
+    "parts": "band_08|pinion",
+    "min_distance": 1.6524473696380784,
+    "phi_deg": 1068.0,
+    "instances": "BND-08|PNN-01"
+   },
+   {
+    "parts": "band_12|pinion",
+    "min_distance": 1.6524473696380881,
+    "phi_deg": 1668.0,
+    "instances": "BND-12|PNN-01"
+   },
+   {
+    "parts": "band_09|pinion",
+    "min_distance": 1.6525349898785675,
+    "phi_deg": 1218.0,
+    "instances": "BND-09|PNN-01"
+   },
+   {
+    "parts": "band_05|pinion",
+    "min_distance": 1.652534989878572,
+    "phi_deg": 618.0,
+    "instances": "BND-05|PNN-01"
+   },
+   {
+    "parts": "band_01|pinion",
+    "min_distance": 1.6525349898785726,
+    "phi_deg": 18.0,
+    "instances": "BND-01|PNN-01"
+   },
+   {
+    "parts": "pin_shaft|track_ring",
+    "min_distance": 1.7140805092682563,
+    "phi_deg": 224.0,
+    "instances": "RNG-01|PIN-S1"
+   },
+   {
+    "parts": "pin_shaft|stand",
+    "min_distance": 2.450000000000003,
+    "phi_deg": 0.0,
+    "instances": "STD-01|PIN-S1"
+   },
+   {
+    "parts": "crank_cap|pin_shaft",
+    "min_distance": 2.450000000000003,
+    "phi_deg": 0.0,
+    "instances": "CAP-01|PIN-S1"
+   },
+   {
+    "parts": "pinion|tusk_key",
+    "min_distance": 3.345466999335968,
+    "phi_deg": 1700.0,
+    "instances": "KEY-12|PNN-01"
+   },
+   {
+    "parts": "stand|tusk_key",
+    "min_distance": 3.6217607087336314,
+    "phi_deg": 652.0,
+    "instances": "STD-01|KEY-05"
+   },
+   {
+    "parts": "crank_cap|tusk_key",
+    "min_distance": 3.6217607087336314,
+    "phi_deg": 1098.0,
+    "instances": "CAP-01|KEY-08"
+   },
+   {
+    "parts": "crank_sleeve|track_ring",
+    "min_distance": 4.885481012775175,
+    "phi_deg": 584.0,
+    "instances": "RNG-01|SLV-01"
+   },
+   {
+    "parts": "band_04|crankshaft",
+    "min_distance": 5.669725949270606,
+    "phi_deg": 468.0,
+    "instances": "BND-04|CRK-01"
+   },
+   {
+    "parts": "band_10|crankshaft",
+    "min_distance": 5.669725949270609,
+    "phi_deg": 1368.0,
+    "instances": "BND-10|CRK-01"
+   },
+   {
+    "parts": "band_12|crankshaft",
+    "min_distance": 5.669725949270614,
+    "phi_deg": 1668.0,
+    "instances": "BND-12|CRK-01"
+   },
+   {
+    "parts": "band_08|crankshaft",
+    "min_distance": 5.669725949270614,
+    "phi_deg": 1068.0,
+    "instances": "BND-08|CRK-01"
+   },
+   {
+    "parts": "band_06|crankshaft",
+    "min_distance": 5.669725949270616,
+    "phi_deg": 768.0000000000001,
+    "instances": "BND-06|CRK-01"
+   },
+   {
+    "parts": "band_02|crankshaft",
+    "min_distance": 5.6697259492706165,
+    "phi_deg": 168.0,
+    "instances": "BND-02|CRK-01"
+   },
+   {
+    "parts": "band_07|crankshaft",
+    "min_distance": 5.893977518453476,
+    "phi_deg": 902.0,
+    "instances": "BND-07|CRK-01"
+   },
+   {
+    "parts": "band_09|crankshaft",
+    "min_distance": 5.893977518453488,
+    "phi_deg": 1202.0,
+    "instances": "BND-09|CRK-01"
+   },
+   {
+    "parts": "band_11|crankshaft",
+    "min_distance": 5.893977518453489,
+    "phi_deg": 1502.0,
+    "instances": "BND-11|CRK-01"
+   },
+   {
+    "parts": "band_03|crankshaft",
+    "min_distance": 5.893977518453492,
+    "phi_deg": 302.0,
+    "instances": "BND-03|CRK-01"
+   },
+   {
+    "parts": "band_01|crankshaft",
+    "min_distance": 5.893977518453495,
+    "phi_deg": 2.0,
+    "instances": "BND-01|CRK-01"
+   },
+   {
+    "parts": "band_05|crankshaft",
+    "min_distance": 5.893977518453501,
+    "phi_deg": 602.0,
+    "instances": "BND-05|CRK-01"
+   },
+   {
+    "parts": "crankshaft|track_ring",
+    "min_distance": 6.142682686536276,
+    "phi_deg": 584.0,
+    "instances": "RNG-01|CRK-01"
+   },
+   {
+    "parts": "crank_sleeve|pin_cap",
+    "min_distance": 7.122175004128525,
+    "phi_deg": 1488.0,
+    "instances": "PIN-C1|SLV-01"
+   },
+   {
+    "parts": "crankshaft|tusk_key",
+    "min_distance": 7.795006347029593,
+    "phi_deg": 650.0,
+    "instances": "KEY-05|CRK-01"
+   },
+   {
+    "parts": "crankshaft|pin_cap",
+    "min_distance": 8.449999999999989,
+    "phi_deg": 216.0,
+    "instances": "PIN-C1|CRK-01"
+   },
+   {
+    "parts": "band_06|pin_shaft",
+    "min_distance": 9.338247578749705,
+    "phi_deg": 768.0000000000001,
+    "instances": "BND-06|PIN-S1"
+   },
+   {
+    "parts": "band_12|pin_shaft",
+    "min_distance": 9.338291416739128,
+    "phi_deg": 1668.0,
+    "instances": "BND-12|PIN-S1"
+   },
+   {
+    "parts": "band_11|pin_shaft",
+    "min_distance": 9.713652351427386,
+    "phi_deg": 1506.0,
+    "instances": "BND-11|PIN-S1"
+   },
+   {
+    "parts": "band_05|pin_shaft",
+    "min_distance": 9.713791273862093,
+    "phi_deg": 606.0,
+    "instances": "BND-05|PIN-S1"
+   },
+   {
+    "parts": "knob|stand",
+    "min_distance": 9.849999999999994,
+    "phi_deg": 112.0,
+    "instances": "STD-01|KNB-01"
+   },
+   {
+    "parts": "band_07|pin_shaft",
+    "min_distance": 10.182218391420758,
+    "phi_deg": 912.0000000000001,
+    "instances": "BND-07|PIN-S1"
+   },
+   {
+    "parts": "band_01|pin_shaft",
+    "min_distance": 10.182246326767963,
+    "phi_deg": 12.000000000000002,
+    "instances": "BND-01|PIN-S1"
+   },
+   {
+    "parts": "band_04|pin_shaft",
+    "min_distance": 11.372136322416974,
+    "phi_deg": 454.0,
+    "instances": "BND-04|PIN-S1"
+   },
+   {
+    "parts": "band_10|pin_shaft",
+    "min_distance": 11.372165454497539,
+    "phi_deg": 1354.0,
+    "instances": "BND-10|PIN-S1"
+   },
+   {
+    "parts": "band_02|pin_shaft",
+    "min_distance": 11.987149788117494,
+    "phi_deg": 166.0,
+    "instances": "BND-02|PIN-S1"
+   },
+   {
+    "parts": "band_08|pin_shaft",
+    "min_distance": 11.98725758164818,
+    "phi_deg": 1066.0,
+    "instances": "BND-08|PIN-S1"
+   },
+   {
+    "parts": "band_04|crank_sleeve",
+    "min_distance": 12.321858015713383,
+    "phi_deg": 468.0,
+    "instances": "BND-04|SLV-01"
+   },
+   {
+    "parts": "band_12|crank_sleeve",
+    "min_distance": 12.321858015713392,
+    "phi_deg": 1668.0,
+    "instances": "BND-12|SLV-01"
+   },
+   {
+    "parts": "band_08|crank_sleeve",
+    "min_distance": 12.321858015713394,
+    "phi_deg": 1068.0,
+    "instances": "BND-08|SLV-01"
+   },
+   {
+    "parts": "band_03|crank_sleeve",
+    "min_distance": 12.322092493868414,
+    "phi_deg": 318.0,
+    "instances": "BND-03|SLV-01"
+   },
+   {
+    "parts": "band_07|crank_sleeve",
+    "min_distance": 12.322092493868418,
+    "phi_deg": 918.0000000000001,
+    "instances": "BND-07|SLV-01"
+   },
+   {
+    "parts": "band_11|crank_sleeve",
+    "min_distance": 12.322092493868428,
+    "phi_deg": 1518.0,
+    "instances": "BND-11|SLV-01"
+   },
+   {
+    "parts": "band_09|crank_sleeve",
+    "min_distance": 12.322241712685214,
+    "phi_deg": 1218.0,
+    "instances": "BND-09|SLV-01"
+   },
+   {
+    "parts": "band_01|crank_sleeve",
+    "min_distance": 12.322241712685221,
+    "phi_deg": 18.0,
+    "instances": "BND-01|SLV-01"
+   },
+   {
+    "parts": "band_05|crank_sleeve",
+    "min_distance": 12.322241712685225,
+    "phi_deg": 618.0,
+    "instances": "BND-05|SLV-01"
+   },
+   {
+    "parts": "band_10|crank_sleeve",
+    "min_distance": 12.322327524652534,
+    "phi_deg": 1368.0,
+    "instances": "BND-10|SLV-01"
+   },
+   {
+    "parts": "band_06|crank_sleeve",
+    "min_distance": 12.322327524652536,
+    "phi_deg": 768.0000000000001,
+    "instances": "BND-06|SLV-01"
+   },
+   {
+    "parts": "band_02|crank_sleeve",
+    "min_distance": 12.322327524652541,
+    "phi_deg": 168.0,
+    "instances": "BND-02|SLV-01"
+   },
+   {
+    "parts": "band_03|pin_shaft",
+    "min_distance": 12.80085982222015,
+    "phi_deg": 302.0,
+    "instances": "BND-03|PIN-S1"
+   },
+   {
+    "parts": "band_09|pin_shaft",
+    "min_distance": 12.800980794356505,
+    "phi_deg": 1202.0,
+    "instances": "BND-09|PIN-S1"
+   },
+   {
+    "parts": "pin_cap|track_ring",
+    "min_distance": 14.616705238321217,
+    "phi_deg": 136.0,
+    "instances": "PIN-C1|RNG-01"
+   },
+   {
+    "parts": "band_03|knob",
+    "min_distance": 17.120793120980156,
+    "phi_deg": 396.0,
+    "instances": "BND-03|KNB-01"
+   },
+   {
+    "parts": "band_03|pin_cap",
+    "min_distance": 22.173838337074013,
+    "phi_deg": 230.0,
+    "instances": "PIN-C1|BND-03"
+   },
+   {
+    "parts": "band_09|pin_cap",
+    "min_distance": 22.173838337074013,
+    "phi_deg": 1130.0,
+    "instances": "PIN-C1|BND-09"
+   },
+   {
+    "parts": "band_11|pin_cap",
+    "min_distance": 22.173838337074013,
+    "phi_deg": 1430.0,
+    "instances": "PIN-C1|BND-11"
+   },
+   {
+    "parts": "band_02|pin_cap",
+    "min_distance": 22.173838337074017,
+    "phi_deg": 80.0,
+    "instances": "PIN-C1|BND-02"
+   },
+   {
+    "parts": "band_05|pin_cap",
+    "min_distance": 22.173838337074017,
+    "phi_deg": 530.0,
+    "instances": "PIN-C1|BND-05"
+   },
+   {
+    "parts": "band_10|pin_cap",
+    "min_distance": 22.173838337074017,
+    "phi_deg": 1280.0,
+    "instances": "PIN-C1|BND-10"
+   },
+   {
+    "parts": "band_04|pin_cap",
+    "min_distance": 22.17383833707402,
+    "phi_deg": 380.0,
+    "instances": "PIN-C1|BND-04"
+   },
+   {
+    "parts": "band_06|pin_cap",
+    "min_distance": 22.17383833707402,
+    "phi_deg": 680.0,
+    "instances": "PIN-C1|BND-06"
+   },
+   {
+    "parts": "band_07|pin_cap",
+    "min_distance": 22.17383833707402,
+    "phi_deg": 830.0,
+    "instances": "PIN-C1|BND-07"
+   },
+   {
+    "parts": "band_08|pin_cap",
+    "min_distance": 22.173838337074024,
+    "phi_deg": 980.0000000000001,
+    "instances": "PIN-C1|BND-08"
+   },
+   {
+    "parts": "knob|track_ring",
+    "min_distance": 23.16436846293099,
+    "phi_deg": 1474.0000000000002,
+    "instances": "RNG-01|KNB-01"
+   },
+   {
+    "parts": "band_12|pin_cap",
+    "min_distance": 23.216201471881103,
+    "phi_deg": 1620.0,
+    "instances": "PIN-C1|BND-12"
+   },
+   {
+    "parts": "band_05|knob",
+    "min_distance": 25.49647449690899,
+    "phi_deg": 766.0,
+    "instances": "BND-05|KNB-01"
+   },
+   {
+    "parts": "band_06|knob",
+    "min_distance": 26.54119037806189,
+    "phi_deg": 766.0,
+    "instances": "BND-06|KNB-01"
+   },
+   {
+    "parts": "band_04|knob",
+    "min_distance": 31.603514615343176,
+    "phi_deg": 488.0,
+    "instances": "BND-04|KNB-01"
+   },
+   {
+    "parts": "band_11|knob",
+    "min_distance": 32.33988602245016,
+    "phi_deg": 1538.0,
+    "instances": "BND-11|KNB-01"
+   },
+   {
+    "parts": "band_08|knob",
+    "min_distance": 32.590336734101335,
+    "phi_deg": 1118.0,
+    "instances": "BND-08|KNB-01"
+   },
+   {
+    "parts": "band_09|knob",
+    "min_distance": 34.24789408033115,
+    "phi_deg": 1132.0,
+    "instances": "BND-09|KNB-01"
+   },
+   {
+    "parts": "band_10|knob",
+    "min_distance": 39.754407086460404,
+    "phi_deg": 1480.0,
+    "instances": "BND-10|KNB-01"
+   },
+   {
+    "parts": "band_07|knob",
+    "min_distance": 41.73001393360591,
+    "phi_deg": 942.0,
+    "instances": "BND-07|KNB-01"
+   },
+   {
+    "parts": "band_02|knob",
+    "min_distance": 42.097221589084356,
+    "phi_deg": 214.0,
+    "instances": "BND-02|KNB-01"
+   }
+  ],
+  "closest_instances": [
+   {
+    "pair": "STD-01|CRK-01",
+    "min_distance": 1.3999999999999986,
+    "phi_deg": 112.0
+   },
+   {
+    "pair": "STD-01|PNN-01",
+    "min_distance": 1.3999999999999986,
+    "phi_deg": 112.0
+   },
+   {
+    "pair": "CAP-01|CRK-01",
+    "min_distance": 1.3999999999999986,
+    "phi_deg": 112.0
+   },
+   {
+    "pair": "CAP-01|PNN-01",
+    "min_distance": 1.3999999999999986,
+    "phi_deg": 112.0
+   },
+   {
+    "pair": "CAP-01|RNG-01",
+    "min_distance": 1.5837509181149458,
+    "phi_deg": 1558.0
+   },
+   {
+    "pair": "CAP-01|BND-12",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 1608.0000000000002
+   },
+   {
+    "pair": "CAP-01|BND-03",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 260.0
+   },
+   {
+    "pair": "CAP-01|BND-04",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 418.0
+   },
+   {
+    "pair": "CAP-01|BND-05",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 560.0
+   },
+   {
+    "pair": "CAP-01|BND-07",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 856.0
+   },
+   {
+    "pair": "CAP-01|BND-10",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 1304.0
+   },
+   {
+    "pair": "CAP-01|BND-11",
+    "min_distance": 1.5999999999999819,
+    "phi_deg": 1454.0
+   },
+   {
+    "pair": "STD-01|BND-01",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 2.0
+   },
+   {
+    "pair": "STD-01|BND-02",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 152.0
+   },
+   {
+    "pair": "STD-01|BND-04",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 452.0
+   },
+   {
+    "pair": "STD-01|BND-05",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 608.0
+   },
+   {
+    "pair": "STD-01|BND-06",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 758.0
+   },
+   {
+    "pair": "STD-01|BND-07",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 904.0
+   },
+   {
+    "pair": "STD-01|BND-08",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1056.0
+   },
+   {
+    "pair": "STD-01|BND-09",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1204.0
+   },
+   {
+    "pair": "STD-01|BND-10",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1352.0
+   },
+   {
+    "pair": "STD-01|BND-11",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1502.0
+   },
+   {
+    "pair": "STD-01|BND-12",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1654.0000000000002
+   },
+   {
+    "pair": "CAP-01|BND-01",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1756.0
+   },
+   {
+    "pair": "CAP-01|BND-02",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 112.0
+   },
+   {
+    "pair": "STD-01|BND-03",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 302.0
+   },
+   {
+    "pair": "CAP-01|BND-06",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 720.0
+   },
+   {
+    "pair": "CAP-01|BND-08",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1024.0
+   },
+   {
+    "pair": "CAP-01|BND-09",
+    "min_distance": 1.5999999999999868,
+    "phi_deg": 1154.0
+   },
+   {
+    "pair": "BND-03|PNN-01",
+    "min_distance": 1.6520346357679045,
+    "phi_deg": 318.0
+   },
+   {
+    "pair": "BND-11|PNN-01",
+    "min_distance": 1.6520346357679097,
+    "phi_deg": 1518.0
+   },
+   {
+    "pair": "BND-07|PNN-01",
+    "min_distance": 1.6520346357679112,
+    "phi_deg": 918.0000000000001
+   },
+   {
+    "pair": "BND-10|PNN-01",
+    "min_distance": 1.6522953890535552,
+    "phi_deg": 1368.0
+   },
+   {
+    "pair": "BND-06|PNN-01",
+    "min_distance": 1.6522953890535563,
+    "phi_deg": 768.0000000000001
+   },
+   {
+    "pair": "BND-02|PNN-01",
+    "min_distance": 1.6522953890535674,
+    "phi_deg": 168.0
+   },
+   {
+    "pair": "BND-04|PNN-01",
+    "min_distance": 1.652447369638075,
+    "phi_deg": 468.0
+   },
+   {
+    "pair": "BND-08|PNN-01",
+    "min_distance": 1.6524473696380784,
+    "phi_deg": 1068.0
+   },
+   {
+    "pair": "BND-12|PNN-01",
+    "min_distance": 1.6524473696380881,
+    "phi_deg": 1668.0
+   },
+   {
+    "pair": "BND-09|PNN-01",
+    "min_distance": 1.6525349898785675,
+    "phi_deg": 1218.0
+   },
+   {
+    "pair": "BND-05|PNN-01",
+    "min_distance": 1.652534989878572,
+    "phi_deg": 618.0
+   }
+  ],
+  "collisions": [],
+  "mating_hits": [],
+  "step_deg_crank": 2.0
+ },
+ "tolerance_cases": {
+  "lag_plus_backlash": {
+   "n_poses": 180,
+   "global_min": 1.3999999999999986,
+   "pair": "STD-01|CRK-01",
+   "collisions": 0,
+   "mating_hits": [
+    [
+     "RNG-01",
+     "PNN-01",
+     "mesh"
+    ]
+   ]
+  },
+  "lag_minus_backlash": {
+   "n_poses": 180,
+   "global_min": 1.3999999999999986,
+   "pair": "STD-01|CRK-01",
+   "collisions": 0,
+   "mating_hits": [
+    [
+     "RNG-01",
+     "PNN-01",
+     "mesh"
+    ]
+   ]
+  },
+  "rotor_axial_plus": {
+   "n_poses": 180,
+   "global_min": 1.3999999999999986,
+   "pair": "STD-01|CRK-01",
+   "collisions": 0,
+   "mating_hits": [
+    [
+     "STD-01",
+     "RNG-01",
+     "bearing"
+    ]
+   ]
+  },
+  "rotor_axial_minus": {
+   "n_poses": 180,
+   "global_min": 1.24999999999998,
+   "pair": "CAP-01|BND-12",
+   "collisions": 0,
+   "mating_hits": [
+    [
+     "RNG-01",
+     "PNN-01",
+     "mesh"
+    ],
+    [
+     "STD-01",
+     "RNG-01",
+     "bearing"
+    ]
+   ]
+  },
+  "rotor_radial_down": {
+   "n_poses": 180,
+   "global_min": 1.3999999999999986,
+   "pair": "STD-01|CRK-01",
+   "collisions": 0,
+   "mating_hits": [
+    [
+     "RNG-01",
+     "PNN-01",
+     "mesh"
+    ],
+    [
+     "STD-01",
+     "RNG-01",
+     "bearing"
+    ]
+   ]
+  },
+  "rotor_radial_up": {
+   "n_poses": 180,
+   "global_min": 1.3999999999999986,
+   "pair": "STD-01|CRK-01",
+   "collisions": 0,
+   "mating_hits": [
+    [
+     "RNG-01",
+     "PNN-01",
+     "mesh"
+    ]
+   ]
+  },
+  "rotor_side": {
+   "n_poses": 180,
+   "global_min": 1.2422395932172856,
+   "pair": "CAP-01|RNG-01",
+   "collisions": 0,
+   "mating_hits": [
+    [
+     "STD-01",
+     "RNG-01",
+     "bearing"
+    ]
+   ]
+  }
+ },
+ "assembly_paths": {
+  "rotor_lowering": {
+   "clear": true,
+   "min_clearance_mm": 1.7014028834869506,
+   "travel_mm": 40.0
+  },
+  "crank_insertion": {
+   "clear": true,
+   "min_clearance_mm": 1.4000000000000057,
+   "travel_mm": 12.0
+  },
+  "crank_approach": {
+   "clear": true,
+   "min_clearance_mm": 1.7000000000000028,
+   "slot_travel_mm": 12.0,
+   "straight_back_mm": 80.0,
+   "lowest_point_above_desk_mm": 31.636806607174705
+  },
+  "hood_insertion": {
+   "clear": true,
+   "min_clearance_mm": 0.15000000000000568,
+   "travel_mm": 40.0,
+   "lowest_point_above_desk_mm": 14.247511228311645
+  },
+  "pin_insertion": {
+   "clear": true,
+   "min_clearance_mm": 0.09900535185608056,
+   "travel_mm": 57.93365019867967
+  }
+ },
+ "rig_sweep": {
+  "n_poses": 63,
+  "global_min": 1.3999999999999986,
+  "pair": "STD-01|CRK-01",
+  "collisions": 0,
+  "mating_hits": 0
+ },
+ "printability": {
+  "parts": {
+   "stand": {
+    "layers": 357,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.48,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/stand.stl"
+   },
+   "crank_cap": {
+    "layers": 143,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.48,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/crank_cap.stl"
+   },
+   "pin_cap": {
+    "layers": 17,
+    "layer_mm": 0.16,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.24,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/pin_cap.stl"
+   },
+   "track_ring": {
+    "layers": 77,
+    "layer_mm": 0.16,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.24,
+    "max_reach_mm": 0.49477267507411926,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/track_ring.stl"
+   },
+   "tusk_key": {
+    "layers": 17,
+    "layer_mm": 0.16,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.24,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/tusk_key.stl"
+   },
+   "pinion": {
+    "layers": 65,
+    "layer_mm": 0.16,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.24,
+    "max_reach_mm": 0.8736131867136622,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/pinion.stl"
+   },
+   "crank_sleeve": {
+    "layers": 99,
+    "layer_mm": 0.16,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.24,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/crank_sleeve.stl"
+   },
+   "crankshaft": {
+    "layers": 30,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.48,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/crankshaft.stl"
+   },
+   "knob": {
+    "layers": 94,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 1.0322790320451152,
+    "area_reach_over_1mm_mm2": 2.2464,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [
+     {
+      "z": 17.500100000000003,
+      "reach_mm": 1.0322790320451152,
+      "area_mm2": 2.2464,
+      "x": 0.0005593299865722656,
+      "y": 0.0022377967834472656
+     }
+    ],
+    "n_regions_over_1mm": 1,
+    "file": "output/release/stl/knob.stl"
+   },
+   "pin_shaft": {
+    "layers": 12,
+    "layer_mm": 0.16,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.24,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/pin_shaft.stl"
+   },
+   "band_01": {
+    "layers": 156,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.6462197768561404,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_01.stl"
+   },
+   "band_02": {
+    "layers": 175,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_02.stl"
+   },
+   "band_03": {
+    "layers": 191,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_03.stl"
+   },
+   "band_04": {
+    "layers": 203,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_04.stl"
+   },
+   "band_05": {
+    "layers": 211,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_05.stl"
+   },
+   "band_06": {
+    "layers": 213,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_06.stl"
+   },
+   "band_07": {
+    "layers": 212,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_07.stl"
+   },
+   "band_08": {
+    "layers": 205,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_08.stl"
+   },
+   "band_09": {
+    "layers": 194,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_09.stl"
+   },
+   "band_10": {
+    "layers": 178,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_10.stl"
+   },
+   "band_11": {
+    "layers": 160,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.5366563145999496,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_11.stl"
+   },
+   "band_12": {
+    "layers": 139,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.6118823416311341,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/release/stl/band_12.stl"
+   },
+   "rig_stand": {
+    "layers": 357,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.48,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/rig/stl/rig_stand.stl"
+   },
+   "rig_ring": {
+    "layers": 77,
+    "layer_mm": 0.16,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.24,
+    "max_reach_mm": 0.49477267507411926,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "output/rig/stl/rig_ring.stl"
+   },
+   "coupon_hole_ladder": {
+    "layers": 25,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "calibration/stl/coupon_hole_ladder.stl"
+   },
+   "coupon_hole_ladder_horizontal": {
+    "layers": 95,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 1.44,
+    "area_reach_over_1mm_mm2": 51.134399999999985,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [
+     {
+      "z": 12.700100000000003,
+      "reach_mm": 1.44,
+      "area_mm2": 19.295999999999996,
+      "x": -9.0,
+      "y": -0.020000000000000462
+     },
+     {
+      "z": 12.900100000000002,
+      "reach_mm": 1.44,
+      "area_mm2": 19.295999999999996,
+      "x": 27.0,
+      "y": -0.020000000000000462
+     },
+     {
+      "z": 12.900100000000002,
+      "reach_mm": 1.08,
+      "area_mm2": 12.542399999999999,
+      "x": 9.059999999999995,
+      "y": -0.020000000000000462
+     }
+    ],
+    "n_regions_over_1mm": 3,
+    "file": "calibration/stl/coupon_hole_ladder_horizontal.stl"
+   },
+   "coupon_gauge_pin": {
+    "layers": 80,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "calibration/stl/coupon_gauge_pin.stl"
+   },
+   "coupon_tenon_ladder": {
+    "layers": 40,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "calibration/stl/coupon_tenon_ladder.stl"
+   },
+   "coupon_tenon_stub": {
+    "layers": 15,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "calibration/stl/coupon_tenon_stub.stl"
+   },
+   "coupon_rim": {
+    "layers": 36,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "calibration/stl/coupon_rim.stl"
+   },
+   "coupon_shoe": {
+    "layers": 49,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "calibration/stl/coupon_shoe.stl"
+   },
+   "coupon_hex_ladder": {
+    "layers": 30,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "calibration/stl/coupon_hex_ladder.stl"
+   },
+   "coupon_hex_stub": {
+    "layers": 35,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.36,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "file": "calibration/stl/coupon_hex_stub.stl"
+   }
+  },
+  "missing": [],
+  "limit_mm": 3.0,
+  "ok_mm": 1.0,
+  "max_reach_mm": 1.44,
+  "support_free": true
+ },
+ "envelope": {
+  "min": [
+   -86.11352722331246,
+   -77.99038801026646,
+   0.0
+  ],
+  "max": [
+   105.06433703138923,
+   93.99037675568351,
+   166.79805735921042
+  ],
+  "size": [
+   191.1778642547017,
+   171.98076476594997,
+   166.79805735921042
+  ],
+  "within_target": true,
+  "within_limit": true,
+  "target": 195.0,
+  "limit": 203.2
+ },
+ "mass": {
+  "total_g": 342.7040913143019,
+  "com": [
+   4.56300163832331,
+   12.14837407791132,
+   58.088334417157434
+  ],
+  "by_group_g": {
+   "base": 127.98099466167906,
+   "rotor": 205.704240800887,
+   "crank": 9.018855851735793
+  },
+  "parts": [
+   {
+    "pid": "STD-01",
+    "part": "stand",
+    "mass_g": 118.10748309727087,
+    "com": [
+     5.928137442002513,
+     10.426539564772595,
+     8.965357080251906
+    ]
+   },
+   {
+    "pid": "CAP-01",
+    "part": "crank_cap",
+    "mass_g": 9.430329523773795,
+    "com": [
+     62.55347078372798,
+     53.52935794111116,
+     46.599293140748514
+    ]
+   },
+   {
+    "pid": "PIN-C1",
+    "part": "pin_cap",
+    "mass_g": 0.4431820406343955,
+    "com": [
+     71.01433703138139,
+     56.6076525298054,
+     47.00991269068527
+    ]
+   },
+   {
+    "pid": "RNG-01",
+    "part": "track_ring",
+    "mass_g": 52.062296714101244,
+    "com": [
+     0.0026748109528004905,
+     30.239663767052903,
+     65.70560486847393
+    ]
+   },
+   {
+    "pid": "BND-01",
+    "part": "band_01",
+    "mass_g": 11.807084974234213,
+    "com": [
+     49.76429673974403,
+     10.979727073312292,
+     103.00271205832529
+    ]
+   },
+   {
+    "pid": "KEY-01",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     48.18957125698043,
+     36.32649849195175,
+     64.83383024693659
+    ]
+   },
+   {
+    "pid": "BND-02",
+    "part": "band_02",
+    "mass_g": 12.451443361650643,
+    "com": [
+     37.54051335498133,
+     28.99846454150215,
+     117.87335837243498
+    ]
+   },
+   {
+    "pid": "KEY-02",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     39.890989490300086,
+     53.01500703765601,
+     81.52233879264085
+    ]
+   },
+   {
+    "pid": "BND-03",
+    "part": "band_03",
+    "mass_g": 12.912812359260458,
+    "com": [
+     15.106117355392405,
+     40.251346834534885,
+     127.74491044227473
+    ]
+   },
+   {
+    "pid": "KEY-03",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     20.90364930441544,
+     64.53368766878424,
+     93.04101942376907
+    ]
+   },
+   {
+    "pid": "BND-04",
+    "part": "band_04",
+    "mass_g": 13.153373975376777,
+    "com": [
+     -12.584491836925165,
+     41.72457231710625,
+     129.114896394661
+    ]
+   },
+   {
+    "pid": "KEY-04",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     -3.6848068314507327,
+     67.79611921235362,
+     96.30345096733845
+    ]
+   },
+   {
+    "pid": "BND-05",
+    "part": "band_05",
+    "mass_g": 13.260978756139284,
+    "com": [
+     -38.13512886986441,
+     32.386333665046976,
+     120.7273342102526
+    ]
+   },
+   {
+    "pid": "KEY-05",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     -27.285921952564994,
+     61.92813577090291,
+     90.43546752588774
+    ]
+   },
+   {
+    "pid": "BND-06",
+    "part": "band_06",
+    "mass_g": 13.25772645929992,
+    "com": [
+     -53.915793011905826,
+     14.34292258301446,
+     104.42648571025431
+    ]
+   },
+   {
+    "pid": "KEY-06",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     -43.575796321750815,
+     48.50205876876804,
+     77.00939052375287
+    ]
+   },
+   {
+    "pid": "BND-07",
+    "part": "band_07",
+    "mass_g": 13.171679751956589,
+    "com": [
+     -54.8437707886289,
+     -7.3339087961769955,
+     84.86247126415898
+    ]
+   },
+   {
+    "pid": "KEY-07",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     -48.18957125698043,
+     31.115394696189085,
+     59.62272645117392
+    ]
+   },
+   {
+    "pid": "BND-08",
+    "part": "band_08",
+    "mass_g": 13.027956974731811,
+    "com": [
+     -40.190846234547294,
+     -25.992319342532074,
+     68.02079838513993
+    ]
+   },
+   {
+    "pid": "KEY-08",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     -39.890989490300086,
+     14.426886150484833,
+     42.934217905469666
+    ]
+   },
+   {
+    "pid": "BND-09",
+    "part": "band_09",
+    "mass_g": 12.76079878116102,
+    "com": [
+     -15.260979324758072,
+     -36.44800839207793,
+     58.8280998842595
+    ]
+   },
+   {
+    "pid": "KEY-09",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     -20.903649304415463,
+     2.9082055193566143,
+     31.415537274341446
+    ]
+   },
+   {
+    "pid": "BND-10",
+    "part": "band_10",
+    "mass_g": 12.481299003723208,
+    "com": [
+     12.632432869673341,
+     -36.38268730278535,
+     59.4132808813398
+    ]
+   },
+   {
+    "pid": "KEY-10",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     3.684806831450716,
+     -0.3542260242127724,
+     28.15310573077205
+    ]
+   },
+   {
+    "pid": "BND-11",
+    "part": "band_11",
+    "mass_g": 12.164594521046112,
+    "com": [
+     36.15154600071434,
+     -26.247343781279326,
+     69.19854088479843
+    ]
+   },
+   {
+    "pid": "KEY-11",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     27.285921952564955,
+     5.513757417237921,
+     34.02108917222275
+    ]
+   },
+   {
+    "pid": "BND-12",
+    "part": "band_12",
+    "mass_g": 11.824772810651467,
+    "com": [
+     49.55124825024756,
+     -9.078251288657004,
+     85.30637990643307
+    ]
+   },
+   {
+    "pid": "KEY-12",
+    "part": "tusk_key",
+    "mass_g": 0.11395186312951672,
+    "com": [
+     43.57579632175081,
+     18.93983441937279,
+     47.44716617435762
+    ]
+   },
+   {
+    "pid": "CRK-01",
+    "part": "crankshaft",
+    "mass_g": 2.6945509228156186,
+    "com": [
+     79.4659972131147,
+     42.53931225244042,
+     60.90879936200844
+    ]
+   },
+   {
+    "pid": "PNN-01",
+    "part": "pinion",
+    "mass_g": 4.060564322788839,
+    "com": [
+     58.38166647775687,
+     42.53930380172319,
+     53.409917941894776
+    ]
+   },
+   {
+    "pid": "SLV-01",
+    "part": "crank_sleeve",
+    "mass_g": 1.272033676573813,
+    "com": [
+     72.06140428748986,
+     42.53931225244042,
+     53.40991269068526
+    ]
+   },
+   {
+    "pid": "KNB-01",
+    "part": "knob",
+    "mass_g": 0.9085126318902896,
+    "com": [
+     96.20118200592682,
+     42.53931225244042,
+     71.40991269068526
+    ]
+   },
+   {
+    "pid": "PIN-S1",
+    "part": "pin_shaft",
+    "mass_g": 0.08319429766723403,
+    "com": [
+     62.1520353369406,
+     42.53931225244469,
+     53.40991269068527
+    ]
+   }
+  ],
+  "method": "solid volume x density x per-part solidity (estimate, not sliced)"
+ },
+ "stability": {
+  "weight_N": 3.361927135793301,
+  "com": [
+   4.56300163832331,
+   12.14837407791132,
+   58.088334417157434
+  ],
+  "com_offset_from_plinth_centre_mm": [
+   4.56300163832331,
+   4.1483740779113205
+  ],
+  "com_inside_footprint": true,
+  "min_edge_margin_mm": 77.83315384968719,
+  "tip_push_at_top_N": 1.5688812718680059,
+  "tip_push_direction_deg": 40.0,
+  "knob_overhang_mm": 22.70876928846822,
+  "tip_force_down_on_knob_N": 11.597855813613915
+ },
+ "torque": {
+  "rotor_weight_N": 2.017958602256701,
+  "cases": [
+   {
+    "mu": 0.2,
+    "rotor_friction_Nmm": 63.55266700686714,
+    "crank_torque_Nmm": 15.417406255369622,
+    "handle_force_N": 0.8565225697427568
+   },
+   {
+    "mu": 0.3,
+    "rotor_friction_Nmm": 95.32900051030072,
+    "crank_torque_Nmm": 24.09705290677046,
+    "handle_force_N": 1.3387251614872477
+   },
+   {
+    "mu": 0.45,
+    "rotor_friction_Nmm": 142.99350076545107,
+    "crank_torque_Nmm": 38.330202288516745,
+    "handle_force_N": 2.1294556826953746
+   }
+  ],
+  "note": "estimate from assumed friction coefficients; measure on the rig"
+ },
+ "tooth_strength": {
+  "m_mean": 1.425,
+  "tooth_force_limit_N": 51.3,
+  "crank_torque_limit_Nmm": 585.4177268022335,
+  "assumed_allowable_MPa": 20.0,
+  "note": "the 16T pinion is the designated replaceable weak link"
+ },
+ "fidelity": {
+  "samples": 156,
+  "max_abs_error_deg": 0.9395726473411744,
+  "rms_error_deg": 0.6111031546237387,
+  "facet_limit_deg": 1.5,
+  "backlash_error_deg": 0.09549296585513721,
+  "rows": [
+   {
+    "segment": 1,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 4.656508629730468,
+    "error_deg": -0.7670408836366666
+   },
+   {
+    "segment": 1,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 7.285644669799593,
+    "error_deg": 0.8591845032048712
+   },
+   {
+    "segment": 1,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 9.0,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 1,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 10.714355330200407,
+    "error_deg": -0.6495011382397525
+   },
+   {
+    "segment": 1,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 13.285644669799591,
+    "error_deg": 0.8604979397630241
+   },
+   {
+    "segment": 1,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 14.999999999999998,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 1,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 16.71435533020041,
+    "error_deg": -0.5962089042243238
+   },
+   {
+    "segment": 1,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 19.28564466979959,
+    "error_deg": 0.8617749751780538
+   },
+   {
+    "segment": 1,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 20.999999999999996,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 1,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 22.714355330200405,
+    "error_deg": -0.49316254113909436
+   },
+   {
+    "segment": 1,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 25.343491370269533,
+    "error_deg": 0.9314877079989223
+   },
+   {
+    "segment": 1,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 27.192822334899795,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 1,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 29.042153299530064,
+    "error_deg": -0.9178432566313381
+   },
+   {
+    "segment": 2,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 34.65650862973047,
+    "error_deg": -0.49537647191462836
+   },
+   {
+    "segment": 2,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 37.285644669799595,
+    "error_deg": 0.8491075427119164
+   },
+   {
+    "segment": 2,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 39.0,
+    "error_deg": 1.2722218725854067e-14
+   },
+   {
+    "segment": 2,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 40.714355330200405,
+    "error_deg": -0.39130971910533424
+   },
+   {
+    "segment": 2,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 43.28564466979959,
+    "error_deg": 0.8481099028113128
+   },
+   {
+    "segment": 2,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 45.0,
+    "error_deg": 1.2722218725854067e-14
+   },
+   {
+    "segment": 2,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 46.714355330200405,
+    "error_deg": -0.34298900878516664
+   },
+   {
+    "segment": 2,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 49.28564466979959,
+    "error_deg": 0.8472115642129843
+   },
+   {
+    "segment": 2,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 50.99999999999999,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 2,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 52.714355330200405,
+    "error_deg": -0.24572606728331678
+   },
+   {
+    "segment": 2,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 55.343491370269525,
+    "error_deg": 0.9121225858635545
+   },
+   {
+    "segment": 2,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 57.192822334899795,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 2,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 59.04215329953006,
+    "error_deg": -0.9121190447619577
+   },
+   {
+    "segment": 3,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 64.65650862973045,
+    "error_deg": -0.25372385273233095
+   },
+   {
+    "segment": 3,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 67.2856446697996,
+    "error_deg": 0.8456935899217413
+   },
+   {
+    "segment": 3,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 69.0,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 3,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 70.7143553302004,
+    "error_deg": -0.1659920045407062
+   },
+   {
+    "segment": 3,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 73.28564466979958,
+    "error_deg": 0.8457046693675624
+   },
+   {
+    "segment": 3,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 74.99999999999999,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 3,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 76.7143553302004,
+    "error_deg": -0.12651469207134472
+   },
+   {
+    "segment": 3,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 79.28564466979958,
+    "error_deg": 0.8455889357914319
+   },
+   {
+    "segment": 3,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 81.0,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 3,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 82.7143553302004,
+    "error_deg": -0.03890735492756357
+   },
+   {
+    "segment": 3,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 85.34349137026952,
+    "error_deg": 0.9097583172891114
+   },
+   {
+    "segment": 3,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 87.1928223348998,
+    "error_deg": 2.5444437451708134e-14
+   },
+   {
+    "segment": 3,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 89.04215329953006,
+    "error_deg": -0.9097579369215136
+   },
+   {
+    "segment": 4,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 94.65650862973047,
+    "error_deg": -0.9097583172891114
+   },
+   {
+    "segment": 4,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 97.28564466979958,
+    "error_deg": 0.8445093459945962
+   },
+   {
+    "segment": 4,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 99.0,
+    "error_deg": 0.0964393652468944
+   },
+   {
+    "segment": 4,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 100.71435533020042,
+    "error_deg": 0.008695952288813135
+   },
+   {
+    "segment": 4,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 103.2856446697996,
+    "error_deg": 0.8447881930635873
+   },
+   {
+    "segment": 4,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 105.00000000000001,
+    "error_deg": 0.1575796308757787
+   },
+   {
+    "segment": 4,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 106.71435533020042,
+    "error_deg": 0.036333632975114445
+   },
+   {
+    "segment": 4,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 109.28564466979958,
+    "error_deg": 0.8452028052737324
+   },
+   {
+    "segment": 4,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 110.99999999999999,
+    "error_deg": 0.26385420280685473
+   },
+   {
+    "segment": 4,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 112.7143553302004,
+    "error_deg": 0.11137434849361175
+   },
+   {
+    "segment": 4,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 115.34349137026953,
+    "error_deg": 0.9113882717422529
+   },
+   {
+    "segment": 4,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 117.19282233489979,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 4,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 119.04215329953004,
+    "error_deg": -0.9113914324761756
+   },
+   {
+    "segment": 5,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 124.65650862973048,
+    "error_deg": -0.33496468025671944
+   },
+   {
+    "segment": 5,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 127.2856446697996,
+    "error_deg": 0.8472087558742407
+   },
+   {
+    "segment": 5,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 129.0,
+    "error_deg": 0.34853227116223556
+   },
+   {
+    "segment": 5,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 130.7143553302004,
+    "error_deg": 0.11661866801546585
+   },
+   {
+    "segment": 5,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 133.28564466979958,
+    "error_deg": 0.8481070317323878
+   },
+   {
+    "segment": 5,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 135.0,
+    "error_deg": 0.3823477258526476
+   },
+   {
+    "segment": 5,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 136.7143553302004,
+    "error_deg": 0.12887222168253398
+   },
+   {
+    "segment": 5,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 139.28564466979958,
+    "error_deg": 0.8491047343731728
+   },
+   {
+    "segment": 5,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 140.99999999999997,
+    "error_deg": 0.460097520725729
+   },
+   {
+    "segment": 5,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 142.7143553302004,
+    "error_deg": 0.18778496670400277
+   },
+   {
+    "segment": 5,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 145.34349137026953,
+    "error_deg": 0.9165770008692793
+   },
+   {
+    "segment": 5,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 147.19282233489977,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 5,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 149.04215329953004,
+    "error_deg": -0.9165805419710288
+   },
+   {
+    "segment": 6,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 154.65650862973047,
+    "error_deg": -0.5411753029555245
+   },
+   {
+    "segment": 6,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 157.28564466979958,
+    "error_deg": 0.8525803550224661
+   },
+   {
+    "segment": 6,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 158.99999999999997,
+    "error_deg": 0.460591265069201
+   },
+   {
+    "segment": 6,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 160.71435533020036,
+    "error_deg": 0.15267136995565003
+   },
+   {
+    "segment": 6,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 163.28564466979958,
+    "error_deg": 0.8538573904370378
+   },
+   {
+    "segment": 6,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 164.99999999999997,
+    "error_deg": 0.46595893055899773
+   },
+   {
+    "segment": 6,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 166.7143553302004,
+    "error_deg": 0.15238018774728992
+   },
+   {
+    "segment": 6,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 169.28564466979958,
+    "error_deg": 0.8551708269956233
+   },
+   {
+    "segment": 6,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 171.0,
+    "error_deg": 0.5145048921033673
+   },
+   {
+    "segment": 6,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 172.7143553302004,
+    "error_deg": 0.19849640457736412
+   },
+   {
+    "segment": 6,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 175.3434913702695,
+    "error_deg": 0.9239343287796901
+   },
+   {
+    "segment": 6,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 177.19282233489977,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 6,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 179.04215329953007,
+    "error_deg": -0.9239347091471097
+   },
+   {
+    "segment": 7,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 184.6565086297305,
+    "error_deg": -0.3843367191583964
+   },
+   {
+    "segment": 7,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 187.2856446697996,
+    "error_deg": 0.8551717142076877
+   },
+   {
+    "segment": 7,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 189.0,
+    "error_deg": 0.43252456185483584
+   },
+   {
+    "segment": 7,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 190.7143553302004,
+    "error_deg": 0.12702176275336577
+   },
+   {
+    "segment": 7,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 193.28564466979958,
+    "error_deg": 0.8538588259767801
+   },
+   {
+    "segment": 7,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 194.99999999999997,
+    "error_deg": 0.41096913975931243
+   },
+   {
+    "segment": 7,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 196.7143553302004,
+    "error_deg": 0.11481760607098615
+   },
+   {
+    "segment": 7,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 199.2856446697996,
+    "error_deg": 0.852582276149018
+   },
+   {
+    "segment": 7,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 201.00000000000003,
+    "error_deg": 0.4322408891403212
+   },
+   {
+    "segment": 7,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 202.71435533020042,
+    "error_deg": 0.14894379753249265
+   },
+   {
+    "segment": 7,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 205.34349137026953,
+    "error_deg": 0.9178464173655153
+   },
+   {
+    "segment": 7,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 207.1928223348998,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 7,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 209.04215329953004,
+    "error_deg": -0.9314845472647452
+   },
+   {
+    "segment": 8,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 214.65650862973047,
+    "error_deg": -0.9327504226592571
+   },
+   {
+    "segment": 8,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 217.2856446697996,
+    "error_deg": 0.8491075427119418
+   },
+   {
+    "segment": 8,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 219.0,
+    "error_deg": 0.2761791845159752
+   },
+   {
+    "segment": 8,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 220.7143553302004,
+    "error_deg": 0.037731473008868546
+   },
+   {
+    "segment": 8,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 223.28564466979958,
+    "error_deg": 0.8481099028113128
+   },
+   {
+    "segment": 8,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 225.0,
+    "error_deg": 0.23118108202340004
+   },
+   {
+    "segment": 8,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 226.7143553302004,
+    "error_deg": 0.011773835503178768
+   },
+   {
+    "segment": 8,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 229.28564466979958,
+    "error_deg": 0.847211564213086
+   },
+   {
+    "segment": 8,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 230.99999999999997,
+    "error_deg": 0.22897581960820815
+   },
+   {
+    "segment": 8,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 232.71435533020036,
+    "error_deg": 0.03195222389614582
+   },
+   {
+    "segment": 8,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 235.34349137026953,
+    "error_deg": 0.9121225858635545
+   },
+   {
+    "segment": 8,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 237.1928223348998,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 8,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 239.04215329953007,
+    "error_deg": -0.9372083787667314
+   },
+   {
+    "segment": 9,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 244.6565086297304,
+    "error_deg": -0.9113882717422529
+   },
+   {
+    "segment": 9,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 247.28564466979958,
+    "error_deg": 0.8452047264001825
+   },
+   {
+    "segment": 9,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 248.99999999999997,
+    "error_deg": 0.011607241936161307
+   },
+   {
+    "segment": 9,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 250.71435533020036,
+    "error_deg": -0.11258826356991769
+   },
+   {
+    "segment": 9,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 253.2856446697996,
+    "error_deg": 0.8447896286028972
+   },
+   {
+    "segment": 9,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 255.00000000000003,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 9,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 256.71435533020036,
+    "error_deg": -0.1483033959693107
+   },
+   {
+    "segment": 9,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 259.2856446697996,
+    "error_deg": 0.844510233206686
+   },
+   {
+    "segment": 9,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 260.99999999999994,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 9,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 262.71435533020036,
+    "error_deg": -0.1378107015617222
+   },
+   {
+    "segment": 9,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 265.34349137026953,
+    "error_deg": 0.9097583172891369
+   },
+   {
+    "segment": 9,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 267.1928223348998,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 9,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 269.04215329953007,
+    "error_deg": -0.9395726473411744
+   },
+   {
+    "segment": 10,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 274.6565086297304,
+    "error_deg": 0.5017921498724501
+   },
+   {
+    "segment": 10,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 277.2856446697996,
+    "error_deg": 0.8445093459945962
+   },
+   {
+    "segment": 10,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 279.0,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 10,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 280.7143553302004,
+    "error_deg": -0.30641227116993647
+   },
+   {
+    "segment": 10,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 283.28564466979964,
+    "error_deg": 0.8447881930635365
+   },
+   {
+    "segment": 10,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 285.0,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 10,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 286.71435533020036,
+    "error_deg": -0.34918727107907765
+   },
+   {
+    "segment": 10,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 289.28564466979964,
+    "error_deg": 0.8452028052736306
+   },
+   {
+    "segment": 10,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 291.0,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 10,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 292.71435533020036,
+    "error_deg": -0.3455775631186776
+   },
+   {
+    "segment": 10,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 295.34349137026953,
+    "error_deg": 0.9113882717422275
+   },
+   {
+    "segment": 10,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 297.1928223348998,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 10,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 299.04215329953007,
+    "error_deg": -0.9379426928880584
+   },
+   {
+    "segment": 11,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 304.6565086297304,
+    "error_deg": -0.5421768938952705
+   },
+   {
+    "segment": 11,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 307.2856446697996,
+    "error_deg": 0.8472087558742916
+   },
+   {
+    "segment": 11,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 308.99999999999994,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 11,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 310.71435533020036,
+    "error_deg": -0.5298278018798133
+   },
+   {
+    "segment": 11,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 313.2856446697996,
+    "error_deg": 0.848107031732515
+   },
+   {
+    "segment": 11,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 314.99999999999994,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 11,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 316.71435533020036,
+    "error_deg": -0.5767948609635669
+   },
+   {
+    "segment": 11,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 319.2856446697996,
+    "error_deg": 0.8491047343731474
+   },
+   {
+    "segment": 11,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 321.0,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 11,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 322.7143553302003,
+    "error_deg": -0.5771165170323027
+   },
+   {
+    "segment": 11,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 325.3434913702695,
+    "error_deg": 0.9165770008692539
+   },
+   {
+    "segment": 11,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 327.19282233489974,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 11,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 329.04215329953007,
+    "error_deg": -0.9327539637610575
+   },
+   {
+    "segment": 12,
+    "slat": 1,
+    "frac": 0.85,
+    "theta_deg": 334.6565086297304,
+    "error_deg": -0.7861222103590734
+   },
+   {
+    "segment": 12,
+    "slat": 2,
+    "frac": 0.15,
+    "theta_deg": 337.2856446697996,
+    "error_deg": 0.8525803550223134
+   },
+   {
+    "segment": 12,
+    "slat": 2,
+    "frac": 0.5,
+    "theta_deg": 339.0,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 12,
+    "slat": 2,
+    "frac": 0.85,
+    "theta_deg": 340.71435533020036,
+    "error_deg": -0.7684492018209038
+   },
+   {
+    "segment": 12,
+    "slat": 3,
+    "frac": 0.15,
+    "theta_deg": 343.28564466979964,
+    "error_deg": 0.8538573904373431
+   },
+   {
+    "segment": 12,
+    "slat": 3,
+    "frac": 0.5,
+    "theta_deg": 345.0,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 12,
+    "slat": 3,
+    "frac": 0.85,
+    "theta_deg": 346.71435533020036,
+    "error_deg": -0.816744845928974
+   },
+   {
+    "segment": 12,
+    "slat": 4,
+    "frac": 0.15,
+    "theta_deg": 349.2856446697996,
+    "error_deg": 0.8551708269954706
+   },
+   {
+    "segment": 12,
+    "slat": 4,
+    "frac": 0.5,
+    "theta_deg": 350.99999999999994,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 12,
+    "slat": 4,
+    "frac": 0.85,
+    "theta_deg": 352.71435533020036,
+    "error_deg": -0.7613149123180993
+   },
+   {
+    "segment": 12,
+    "slat": 5,
+    "frac": 0.15,
+    "theta_deg": 355.34349137026953,
+    "error_deg": 0.9239343287794102
+   },
+   {
+    "segment": 12,
+    "slat": 5,
+    "frac": 0.5,
+    "theta_deg": 357.1928223348998,
+    "error_deg": 0.0
+   },
+   {
+    "segment": 12,
+    "slat": 5,
+    "frac": 0.85,
+    "theta_deg": 359.04215329953007,
+    "error_deg": -0.9253966358508503
+   }
+  ],
+  "method": "long side of the minimum-area rectangle around exact radial-plane sections of the solids, 3 per slat"
+ },
+ "min_features": {
+  "ring_top_land_mm": 1.2633466772474489,
+  "pinion_top_land_mm": 0.891041776670508,
+  "tooth_inner_module_mm": 1.35,
+  "band_thickness_mm": 7.0,
+  "groove_floor_thickness_mm": 5.4,
+  "web_plate_mm": 3.0,
+  "tenon_wall_beside_key_mm": 1.9,
+  "ring_wall_inside_slot_mm": 1.6000000000000014,
+  "shoe_wall_mm": 3.2,
+  "sleeve_wall_at_hex_corner_mm": 1.4204283310243202,
+  "nozzle_mm": 0.4
+ },
+ "seconds": 804.1155807971954,
+ "verdict": {
+  "ok": true,
+  "checks": {
+   "half-twist closure": true,
+   "single degree of freedom": true,
+   "all parts valid single solids": true,
+   "bevel mesh: no interference": true,
+   "bevel mesh: transmission error < 0.2 deg crank": true,
+   "joints: no interference": true,
+   "sweep: no collisions": true,
+   "sweep: no penetration at running fits": true,
+   "sweep: min clearance >= 1.0 mm": true,
+   "tolerance cases: no collisions": true,
+   "tolerance cases: min clearance >= 0.5 mm": true,
+   "assembly path clear: rotor into shoes": true,
+   "assembly path clear: crank into mesh": true,
+   "assembly path clear: crank approach from the rear": true,
+   "assembly path clear: hood from the rear": true,
+   "assembly path clear: cap pin from above": true,
+   "rig sweep: no collisions": true,
+   "printable without support (every STL, reach <= 3 mm)": true,
+   "envelope within 195 mm target": true,
+   "centre of mass inside footprint": true,
+   "orientation error <= 5 deg": true
+  },
+  "status": "DIGITAL CHECKS PASS (physical gates pending)"
+ }
+}

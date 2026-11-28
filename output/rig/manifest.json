@@ -1,0 +1,203 @@
+{
+ "status": "PROTOTYPE (stage-02 sector rig)",
+ "rig_only_parts": {
+  "rig_stand": {
+   "part": "rig_stand",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 222756.15,
+   "print_bbox_mm": [
+    110.08,
+    172.058,
+    71.553
+   ],
+   "orientation_matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -31.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     -8.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.003088
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/rig_stand.step",
+   "stl": "stl/rig_stand.stl",
+   "stl_sha256": "33e9a3ef2cf1eb4a7821d8ea15d0121c6dcc47fc5ee1b6e1ed4995d0dcaa4c87",
+   "step_sha256": "b0e6407819e74aed9aff27172ecf98a28f88724c12994937ed3ad025efac3c4f",
+   "mesh": {
+    "triangles": 3840,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 222670.0572569027,
+    "volume_rel_err": 0.0003864890409442958,
+    "bbox_mm": [
+     110.0,
+     171.978,
+     71.477
+    ],
+    "bbox_abs_err": 0.08015742311627605,
+    "z_min": 0.003088317345827818
+   },
+   "title": "Rig: stand (crop)",
+   "quantity": 1,
+   "spares": 0,
+   "color": "any",
+   "material": "PLA+",
+   "mass_est_g": 82.87,
+   "layer_mm": 0.2,
+   "walls": 3,
+   "infill_pct": 15,
+   "support": "none",
+   "brim": false,
+   "precision": false,
+   "notes": "As modelled."
+  },
+  "rig_ring": {
+   "part": "rig_ring",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 21882.99,
+   "print_bbox_mm": [
+    92.955,
+    96.762,
+    12.445
+   ],
+   "orientation_matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -16.764699
+    ],
+    [
+     0.0,
+     -1.0,
+     -0.0,
+     -14.854551
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     -38.179672
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/rig_ring.step",
+   "stl": "stl/rig_ring.stl",
+   "stl_sha256": "569580d418bde5c44c3d207a5530d159154b972cc8552f3aee1f0780c257d309",
+   "step_sha256": "a810c54837c95b15c2274466cfdaae6065dfe2468206f16df4b8b36c334512f3",
+   "mesh": {
+    "triangles": 2704,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 21870.37160349515,
+    "volume_rel_err": 0.0005766934817964762,
+    "bbox_mm": [
+     92.871,
+     96.681,
+     12.374
+    ],
+    "bbox_abs_err": 0.08434894760544864,
+    "z_min": 1.000000082740371e-07
+   },
+   "title": "Rig: track ring sector",
+   "quantity": 1,
+   "spares": 0,
+   "color": "any",
+   "material": "PLA+",
+   "mass_est_g": 21.71,
+   "layer_mm": 0.16,
+   "walls": 4,
+   "infill_pct": 40,
+   "support": "none",
+   "brim": true,
+   "precision": true,
+   "notes": "Teeth UP."
+  }
+ },
+ "production_parts_also_needed": {
+  "crank_cap": {
+   "quantity": 1,
+   "stl": "../release/stl/crank_cap.stl",
+   "stl_sha256": "bc9fa4a6241d4c45bd593f7caff318095ba2b4f9d5718c63cca02a13a9a33f2c"
+  },
+  "pin_cap": {
+   "quantity": 1,
+   "stl": "../release/stl/pin_cap.stl",
+   "stl_sha256": "070dda12a4ccb9d206f59ad6d33799e420e52e32a8952d0592fe38cd44bf57d7"
+  },
+  "band_01": {
+   "quantity": 1,
+   "stl": "../release/stl/band_01.stl",
+   "stl_sha256": "c54ee9df0e86edc641b7553e73f68282acccff41a54465cadf11b5b70fd0fc26"
+  },
+  "tusk_key": {
+   "quantity": 3,
+   "stl": "../release/stl/tusk_key.stl",
+   "stl_sha256": "101f649b373fe1f91c74112ce07a9eb9294cbe4dca75de9420a3cd49a050b38b"
+  },
+  "band_11": {
+   "quantity": 1,
+   "stl": "../release/stl/band_11.stl",
+   "stl_sha256": "a0684f08247f38f424f73c13845cb112504bf1a186d0d3d4b097c0bc4f1e11a8"
+  },
+  "band_12": {
+   "quantity": 1,
+   "stl": "../release/stl/band_12.stl",
+   "stl_sha256": "6e6ea3dccca872e487af11ff79e6686c90e847c049e5325f646d8b08192428d6"
+  },
+  "crankshaft": {
+   "quantity": 1,
+   "stl": "../release/stl/crankshaft.stl",
+   "stl_sha256": "30af75e6c296df3fa340f2d0d0090ab33eed42dcf6e863b34203e3d313aceb36"
+  },
+  "pinion": {
+   "quantity": 1,
+   "stl": "../release/stl/pinion.stl",
+   "stl_sha256": "d2bfb6d9e189ea5e2921678024f9e7f76b622aff543f6afc5b950f82bb825a9c"
+  },
+  "crank_sleeve": {
+   "quantity": 1,
+   "stl": "../release/stl/crank_sleeve.stl",
+   "stl_sha256": "4742e3ad81c953a0c11ad97b3a684faa50be3b6605f0b17c7721982d9d1971e9"
+  },
+  "knob": {
+   "quantity": 1,
+   "stl": "../release/stl/knob.stl",
+   "stl_sha256": "b429db34f294290097e8f18eb9f93662a5037b1a7c6fa6ab49511e020ac12027"
+  },
+  "pin_shaft": {
+   "quantity": 1,
+   "stl": "../release/stl/pin_shaft.stl",
+   "stl_sha256": "b8080426ba60a602514e511cbcd1526306067fa33ac05da1668667a38d9b124e"
+  }
+ },
+ "rotor_travel_each_way_deg": 25.0
+}
