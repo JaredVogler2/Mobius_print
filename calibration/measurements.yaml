@@ -27,6 +27,11 @@ coupons:
   hex_stub_across_flats_mm: null          # nominal 6.00
   rim_in_shoe: null                       # free / drags / jams
 rig:
+  hood_slides_in_by_hand: null            # true / false (never force it against the pinion)
+  hood_play_between_jaws: null            # none / slight / rattles
+  cap_pin_drops_in_and_pulls_out: null    # true / false
+  crank_shaft_rattle_in_tower: null       # none / slight / clear
+  band_steps_underside_clean: null        # true / describe (segments 11, 12, 01)
   turns_freely_both_ways: null
   crank_free_play_deg: null
   handle_force_n: null

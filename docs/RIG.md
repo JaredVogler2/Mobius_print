@@ -45,7 +45,9 @@ the one compromise of a sector.
 1. Crank slowly forwards until the end of the toothed sector approaches the pinion (about
    0.7 crank turn, 25° of ring), then backwards the same amount. The ring must follow the
    crank in both directions without slipping: positive coupling.
-2. Hold the ring and rock the crank: note the free play in degrees (design 0.95°).
+2. Hold the ring and rock the crank: note the free play in degrees (design 0.95°). Push
+   and pull the crank shaft sideways and up and down: note any rattle of the journal in the
+   tower (the hood sets the rear half of the bearing).
 3. 50 slow cycles each way. Stop at any binding, clicking or crack.
 4. Pull the cap pin, slide the hood out and withdraw the crank; reinsert. Push out one key, remove and refit a
    segment. Both must be possible without forcing.

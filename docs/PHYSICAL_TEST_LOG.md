@@ -30,6 +30,10 @@ write "not measured" rather than guessing. Note the uncertainty of each measurem
 
 | Item | Result | Uncertainty |
 |---|---|---|
+| hood slides in by hand and closes flush; play between the jaws (none / slight / rattles) | | |
+| cap pin drops in and can be pulled again | | |
+| crank shaft rattle in the tower with the hood pinned | | |
+| underside of the slat steps on segments 11, 12, 01 (clean / drooped) | | |
 | ring sector turns freely over its travel, both ways | | |
 | crank free play with the ring held (deg) | | |
 | handle force to keep it moving (N) | | |
