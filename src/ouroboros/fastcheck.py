@@ -180,14 +180,18 @@ def _walk(fc: "FastChecker", cfg: Config, who, offsets, absent=(), ring_follows:
     through ``offsets`` (world vectors, mm) and check every pose against
     everything else.  Stops at the first collision.  With ``ring_follows``
     the rotor rests where it really would at each step: on the bearer of
-    the moving pinion, or on the tower notch once the pinion has gone."""
+    the moving pinion, or on the tower notch once the pinion has gone; it
+    is free to turn, so its teeth stay centred in the backlash."""
     from . import frames as F
     from . import tolerance as TL
     who = (who,) if isinstance(who, str) else tuple(who)
     worst, lowest = None, None
     for off in offsets:
-        rd = TL.ring_follow(F.trans(off), cfg)[0] if ring_follows else None
-        parts = [p for p in A.build(0.0, cfg, ring_delta=rd)
+        rd = lag = None
+        if ring_follows:                          # the rotor rests where it would and, being
+            rd = TL.ring_follow(F.trans(off), cfg)[0]     # free to turn, keeps its teeth
+            lag = TL.ring_lag(F.trans(off), rd, cfg)      # centred between the pinion's
+        parts = [p for p in A.build(0.0, cfg, ring_delta=rd, lag=lag)
                  if p.pid not in absent and p.group not in absent]
         walked = [p for p in parts if p.pid in who or p.group in who]
         for p in walked:
