@@ -23,7 +23,7 @@ DEG = math.pi / 180.0
 class Fits:
     """Clearances PER SIDE (mm).  PROVISIONAL until coupon feedback (G2)."""
     rotating: float = 0.20        # journal in bearing bore, radial
-    sliding: float = 0.25         # ring rim in the guide shoes
+    sliding: float = 0.25         # (unused since the rollers replaced the sliding shoes)
     snug: float = 0.10            # locating fit, hand press (tenons, keys)
     press: float = 0.05           # light tap fit
     axial_play: float = 0.15      # per side axial float of a rotating part
@@ -61,7 +61,7 @@ class Band:
     n_slats: int = 60             # visual slats (must be a multiple of n_seg)
     groove_w: float = 1.0         # slat seam grooves
     groove_d: float = 0.8
-    joint_gap: float = 0.30       # hairline between neighbouring segments
+    joint_gap: float = 0.40       # constant gap between neighbouring segments (offset planes)
 
     @property
     def alpha0(self) -> float:
@@ -79,6 +79,8 @@ class Strut:
     plate_t: float = 3.0          # web thickness (first layers of the print)
     web_span: float = 24.0        # length of slat the web grows out of
     shoulder_w: float = 15.0      # shoulder bearing on the ring front face
+    foot_t: float = 9.0           # tangential width of the clamped foot on the ring face
+    foot_h: float = 2.0           # its height off the ring face (inside the 4 mm gap)
     tenon_w: float = 7.0          # radial width of the tenon
     tenon_r: float = 48.2         # tenon centre radius on the ring
     tenon_out: float = 5.4        # projection behind the ring rear land
@@ -100,6 +102,7 @@ class Gear:
     ha_pinion: float = 1.00       # involute interference at z_pinion = 16)
     clearance: float = 0.25       # tip clearance coefficient
     backlash: float = 0.20        # circular backlash at the outer pitch circle
+    toe_relief: float = 0.15      # pinion teeth thinned towards the toe (mm at the inner end)
 
     @property
     def pressure(self) -> float:
@@ -135,15 +138,54 @@ class Gear:
 
 
 @dataclass(frozen=True)
+class Bearer:
+    """Pitch-cone bearer.  A smooth cone on the pinion, beyond the heel of
+    its teeth, lies exactly on the pinion pitch cone; a lip on the back of
+    the ring lies on the ring pitch cone.  Pitch cones roll on each other
+    without slip, so the ring can rest on the pinion: the mesh depth is set
+    by the two gears themselves, not by the stack of bearing clearances.
+    Cone distances (mm from the common apex)."""
+    pinion_a0: float = 61.5       # pinion teeth run to here, bearer starts (0.31 past the ring heel)
+    pinion_a1: float = 63.6
+    ring_a0: float = 62.1         # ring lip contact starts 0.6 past the pinion tooth ends: the
+                                  # crank's end float and tilt slide the bearer up to 0.48 under it
+    ring_a1: float = 63.2
+    collar_r: float = 11.0        # pinion collar radius below the 45 deg cone
+    collar_len: float = 1.0
+
+
+@dataclass(frozen=True)
+class Roller:
+    """Two V rollers carry the rotor (rolling instead of sliding): with the
+    bearer they are an exact five-point constraint of the ring."""
+    angles_deg: tuple = (-45.0, 45.0)   # from the bottom
+    r_wheel: float = 12.0         # flange radius
+    flange_clear: float = 0.30    # flange edge to the ring's outer cylinder
+    tip_relief: float = 0.35      # groove bottom beyond the rim tip
+    width: float = 7.0
+    pin_d: float = 2.5
+    cheek_t: float = 3.0
+    side_play: float = 0.15       # axial play per side between the fork cheeks
+    boss_r: float = 2.3           # thrust bosses on the cheeks (small friction radius)
+    boss_h: float = 0.40
+
+
+@dataclass(frozen=True)
 class Track:
-    """Hidden rear ring: bevel ring gear + V rim running in three shoes."""
+    """Hidden rear ring: bevel ring gear + V rim on two V rollers, bearer
+    lip at the heel of the teeth."""
     gap_to_band: float = 4.0      # ring front face to the band sweep
     thickness: float = 8.0        # land to front face
     r_in: float = 43.0
     r_out: float = 61.0           # rim base radius
     rim_h: float = 2.2            # V rim height
     rim_w: float = 5.0            # V rim base width
-    shoe_angles_deg: tuple = (-50.0, 0.0, 50.0)   # from the bottom
+    catcher_deg: float = 0.0      # safety catcher on the bottom post (from the bottom)
+    catcher_clear: float = 0.50   # normal clearance: never touches in service
+    notch_clear: float = 0.75     # tower notch at the mesh: normal clearance per flank.  A
+                                  # safety stop only: in service the hood settles down its ramp
+                                  # and the pinion sits up to 0.68 mm low; the rotor must follow
+                                  # it on the bearer without touching the notch
     shoe_arc_deg: float = 14.0
     shoe_wall: float = 3.2
 
@@ -156,7 +198,10 @@ class Crank:
     tower_t: float = 11.0
     flange_d: float = 15.0
     flange_t: float = 1.4
-    arm_gap: float = 1.2          # tower sleeve to crank arm
+    arm_gap: float = 0.6          # tower sleeve to crank arm (no longer an axial stop)
+    cheek_t: float = 3.5          # inboard bearing wall (spigot of the pinion)
+    spigot_r: float = 4.8
+    spigot_ext: float = 4.6       # spigot beyond the cheek (carries the cross pin, 1.15 mm each side)
     arm_t: float = 5.0
     crank_r: float = 18.0
     knob_d: float = 10.0
@@ -198,6 +243,8 @@ class Config:
     strut: Strut = field(default_factory=Strut)
     gear: Gear = field(default_factory=Gear)
     track: Track = field(default_factory=Track)
+    bearer: Bearer = field(default_factory=Bearer)
+    roller: Roller = field(default_factory=Roller)
     crank: Crank = field(default_factory=Crank)
     layout: Layout = field(default_factory=Layout)
     fits: Fits = field(default_factory=Fits)
@@ -205,7 +252,7 @@ class Config:
     colors: Colors = field(default_factory=Colors)
     envelope_target: float = 195.0
     envelope_limit: float = 203.2
-    version: str = "0.3.0"
+    version: str = "0.4.0"
 
     # ---- band ---------------------------------------------------------
     @property

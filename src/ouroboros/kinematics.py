@@ -67,17 +67,25 @@ def closure(cfg: Config = CFG) -> dict:
 
 
 def drive_graph(cfg: Config = CFG) -> list[dict]:
+    """Every moving body and the one joint that drives it.  The two V
+    rollers are idlers turned by the ring rim (rolling contact, no slip)."""
     g = cfg.gear
     e = [dict(parent="CRANK", child="PINION", ratio=1.0, kind="hex"),
          dict(parent="PINION", child="RING", ratio=-g.z_pinion / g.z_ring, kind="bevel")]
     e += [dict(parent="RING", child=f"BAND-{k + 1:02d}", ratio=1.0, kind="tusk tenon")
           for k in range(cfg.band.n_seg)]
+    r_rim = cfg.track.r_out + 0.5 * cfg.track.rim_h
+    rho = cfg.roller.r_wheel - 0.5 * (cfg.track.rim_h - cfg.roller.flange_clear)
+    e += [dict(parent="RING", child=f"ROLLER-{k + 1}", ratio=r_rim / rho, kind="rolling")
+          for k in range(len(cfg.roller.angles_deg))]
     return e
 
 
 def mobility(cfg: Config = CFG) -> dict:
-    """Each rotating body has 1 DOF about a fixed axis; every gear mesh or
-    rigid joint removes 1.  There are no closed loops in the drive graph."""
+    """Each rotating body has 1 DOF about a fixed axis; every gear mesh,
+    rolling contact or rigid joint removes 1.  There are no closed loops in
+    the drive graph (the bearer cone rolls on the pitch cone at the same
+    ratio as the teeth, so it adds no constraint to the rotation)."""
     edges = drive_graph(cfg)
     bodies = len({e["parent"] for e in edges} | {e["child"] for e in edges})
     return dict(bodies=bodies, constraints=len(edges), redundant=0,

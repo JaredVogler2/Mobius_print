@@ -22,7 +22,8 @@ write "not measured" rather than guessing. Note the uncertainty of each measurem
 | tenon ladder — tightest slot the stub enters by hand (label) | | |
 | tusk key — seats and holds the stub? | | |
 | hex ladder — tightest bore the hex stub enters by hand (label) | | |
-| rim in shoe — slides freely / drags / jams | | |
+| roller pin in the fork coupon — snug / loose; roller turns freely on it? | | |
+| rim coupon rolled through the roller — smooth / tight / ticking | | |
 | gauge pin diameter measured (nominal 10.00) | | |
 | hex stub across flats measured (nominal 6.00) | | |
 
@@ -33,6 +34,9 @@ write "not measured" rather than guessing. Note the uncertainty of each measurem
 | hood slides in by hand and closes flush; play between the jaws (none / slight / rattles) | | |
 | cap pin drops in and can be pulled again | | |
 | crank shaft rattle in the tower with the hood pinned | | |
+| push / pull the knob along the shaft: does the mesh feel change? | | |
+| rim clear of the tower notch while cranking (gap each side, mm or "by eye") | | |
+| hood: how far it moves when pushed to the rear with the crank in (mm) | | |
 | underside of the slat steps on segments 11, 12, 01 (clean / drooped) | | |
 | ring sector turns freely over its travel, both ways | | |
 | crank free play with the ring held (deg) | | |
@@ -46,7 +50,9 @@ write "not measured" rather than guessing. Note the uncertainty of each measurem
 
 | Item | Result | Uncertainty |
 |---|---|---|
-| drive alone: full turn of the ring by crank, both ways | | |
+| drive alone (a hand resting on the ring): full turn by crank, both ways | | |
+| full sculpture, no hand on the rotor: stays on its rollers both ways | | |
+| rim clear of the notch in service (gap each side) | | |
 | segment joints even (max step between neighbours, mm) | | |
 | band rim wobble over one turn (mm) | | |
 | crank free play (deg) | | |

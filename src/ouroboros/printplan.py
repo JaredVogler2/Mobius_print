@@ -50,14 +50,21 @@ def plan(cfg: Config = CFG) -> dict[str, PlanEntry]:
           "Teeth UP, plain front face on the bed. Slow outer walls 25-30 mm/s."),
         E("tusk_key", "Tusk key (wedge)", np.eye(4), "accent", fine, 4, 100, "none", False, True,
           1.0, "Lying on its flat face. Print 3 spares."),
-        E("stand", "Stand (plinth, A-frames, shoes, tower)", np.eye(4), "charcoal", std, 4, 15,
-          "none", False, False, 0.30,
-          "As modelled. Shoe grooves and legs lean <= 45 deg (no support)."),
+        E("stand", "Stand (plinth, roller forks, catcher post, tower)", np.eye(4), "charcoal", std,
+          4, 15, "none", False, False, 0.30,
+          "As modelled. Fork cheeks, notch and catcher grooves and legs lean <= 45 deg "
+          "(no support)."),
+        E("roller", "V roller", np.eye(4), "gray", fine, 4, 100, "none", False, True, 1.0,
+          "Flat, chamfered face down. The groove's upper flank overhangs 41 deg (no support). "
+          "Print 1 spare."),
+        E("pin_roller", "Roller pin d2.5", np.eye(4), "accent", fine, 4, 100, "none", False, True,
+          1.0, "Lying on its flat. Print 2 spares."),
         E("crank_cap", "Crank hood (rear bearing half + pinion guard)",
           F.rot([1, 0, 0], -0.5 * math.pi), "charcoal", std, 4, 25, "none", True, False, 0.55,
           "Flat rear face on the bed, cavities open upwards (no support)."),
         E("pinion", "Bevel pinion 16T", X_DOWN, "gray", fine, 4, 100, "none", True, True, 1.0,
-          "Collar on the bed, small end up. Designated weak link; print 2 spares."),
+          "Collar on the bed, spigot up: collar, 45 deg cone and bearer carry the teeth "
+          "(tip relief at the heel). Designated weak link; print 2 spares."),
         E("crank_sleeve", "Crank journal sleeve", X_UP, "gray", fine, 4, 100, "none", False, True,
           1.0, "Flat flange on the bed, conical flange up."),
         E("crankshaft", "Crankshaft (hex bar + arm + post)", Y_UP, "gray", std, 4, 100, "none",
@@ -81,7 +88,7 @@ def print_pose(part: str, shape, cfg: Config = CFG) -> np.ndarray:
     """4x4 that puts the part in its print orientation, resting on Z = 0 and
     centred on the origin in XY."""
     m = plan(cfg)[part].orient
-    bb = shape.moved(F.to_location(m)).BoundingBox()
+    bb = F.exact_bbox(shape.moved(F.to_location(m)))
     shift = F.trans([-0.5 * (bb.xmin + bb.xmax), -0.5 * (bb.ymin + bb.ymax), -bb.zmin])
     return shift @ m
 
@@ -90,4 +97,4 @@ def mass_g(part: str, volume_mm3: float, cfg: Config = CFG) -> float:
     return volume_mm3 * 1e-3 * cfg.prn.density_g_cm3 * plan(cfg)[part].solidity
 
 
-SPARES = {"tusk_key": 3, "pinion": 2, "pin_cap": 1, "pin_shaft": 2}
+SPARES = {"tusk_key": 3, "pinion": 2, "pin_cap": 1, "pin_shaft": 2, "roller": 1, "pin_roller": 2}

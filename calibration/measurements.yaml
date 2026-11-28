@@ -1,13 +1,13 @@
 # Owner feedback for gate G2.  Replace every "null" with what you measured or observed.
 # Do not guess: leave null and say so in "notes".
 printer:
-  model: null
-  usable_bed_mm: {x: null, y: null, z: null}
-  nozzle_mm: null
+  model: "ELEGOO Centauri Carbon 2 Combo"        # as the owner reported
+  usable_bed_mm: {x: 256, y: 256, z: 256}       # maker's figure; confirm if you know otherwise
+  nozzle_mm: null                               # stock 0.4?  confirm
   slicer: null
 filament:
-  brand: null
-  colours: {blue: null, purple: null, charcoal: null, gray: null, accent: null}
+  brand: "ELEGOO PLA+"                          # white, 1 kg (PETG not used for this design)
+  colours: {blue: null, purple: null, charcoal: null, gray: null, accent: null}   # e.g. all "white"
   nozzle_temp_c: null
   bed_temp_c: null
 coupons:
@@ -25,12 +25,16 @@ coupons:
   hex_bore:
     tightest_hand_fit_label: null
   hex_stub_across_flats_mm: null          # nominal 6.00
-  rim_in_shoe: null                       # free / drags / jams
+  roller_pin_in_fork: null                # snug / loose / will not enter
+  roller_turns_on_pin: null               # freely / drags / jams
+  rim_rolls_in_roller: null               # smooth / tight / ticking
 rig:
   hood_slides_in_by_hand: null            # true / false (never force it against the pinion)
   hood_play_between_jaws: null            # none / slight / rattles
   cap_pin_drops_in_and_pulls_out: null    # true / false
   crank_shaft_rattle_in_tower: null       # none / slight / clear
+  crank_end_float_changes_mesh: null      # no / describe (push and pull the knob along the shaft)
+  rim_clear_of_notch_while_cranking: null # true / touches (which side)
   band_steps_underside_clean: null        # true / describe (segments 11, 12, 01)
   turns_freely_both_ways: null
   crank_free_play_deg: null

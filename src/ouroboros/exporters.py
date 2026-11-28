@@ -70,7 +70,7 @@ def export_shape(name: str, shape: cq.Shape, pose: np.ndarray, outdir: Path,
 def drop_pose(shape: cq.Shape, m: np.ndarray | None = None) -> np.ndarray:
     """Pose that rests the (optionally re-oriented) shape on Z = 0, centred."""
     m = np.eye(4) if m is None else m
-    bb = shape.moved(F.to_location(m)).BoundingBox()
+    bb = F.exact_bbox(shape.moved(F.to_location(m)))
     return F.trans([-0.5 * (bb.xmin + bb.xmax), -0.5 * (bb.ymin + bb.ymax), -bb.zmin]) @ m
 
 

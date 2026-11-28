@@ -3,7 +3,9 @@ crank angle.  The same list feeds CAD export, collision analysis and
 rendering, so what is rendered is exactly what is checked.
 
 Rigid groups (parts of one group never move relative to each other):
-  base   stand, cap, cap pin
+  base   stand, cap, cap pin, the two V rollers and their pins (a roller
+         spins about its pin, but it is a solid of revolution: its shape in
+         space never changes, so for every geometric check it is fixed)
   rotor  track ring, 12 band segments, 12 tusk keys
   crank  crankshaft, pinion, sleeve, knob, cross pin
 """
@@ -53,6 +55,8 @@ PART_BUILDERS: dict[str, Callable] = {
     "crankshaft": lambda c: D.crankshaft(c),
     "knob": lambda c: D.knob(c),
     "pin_shaft": lambda c: D.pin(c.crank.xpin_d, D.xpin_len(c)),
+    "roller": lambda c: S.roller(c),
+    "pin_roller": lambda c: D.pin(c.roller.pin_d, S.roller_pin_len(c)),
 }
 for _k in range(CFG.band.n_seg):
     PART_BUILDERS[band_name(_k)] = (lambda c, k=_k: B.segment(k, c))
@@ -91,19 +95,47 @@ def key_local(k: int, cfg: Config = CFG) -> np.ndarray:
     """Tusk key k in the rotor frame: length along the tangent, flat face
     on the ring land, taper pointing rearwards."""
     st = cfg.strut
-    th0, _ = B.seg_range(k, cfg)
+    th0, _ = B.seg_bounds(k, cfg)
     o = ((st.tenon_r + 0.5 * st.key_h - 0.1) * F.e_r(th0)
-         + (0.5 * st.plate_t - 0.5 * st.key_len + KEY_SEAT_SHIFT) * F.e_t(th0)
+         + (0.5 * cfg.band.joint_gap + 0.5 * st.plate_t - 0.5 * st.key_len + KEY_SEAT_SHIFT)
+         * F.e_t(th0)
          + cfg.ring_land_z * F.E_Z)
     return F.frame(o, F.e_t(th0), -F.E_Z)
 
 
+def tenon_centre(k: int, cfg: Config = CFG) -> np.ndarray:
+    """Centre of segment k's tenon in the ring slot (rotor frame, z = 0)."""
+    st = cfg.strut
+    th0, _ = B.seg_bounds(k, cfg)
+    return st.tenon_r * F.e_r(th0) + (0.5 * cfg.band.joint_gap + 0.5 * st.plate_t) * F.e_t(th0)
+
+
+def segment_yaw_matrix(k: int, yaw: float, cfg: Config = CFG) -> np.ndarray:
+    """Rotor-frame 4x4 turning segment k by ``yaw`` about its tenon,
+    parallel to the rotor axis."""
+    c = tenon_centre(k, cfg)
+    return F.trans(c) @ F.rot([0, 0, 1], yaw) @ F.trans(-c)
+
+
+def segment_fit_yaw(cfg: Config = CFG) -> float:
+    """Largest yaw (rad) the tenon's snug fit allows in its slot: the 7 mm
+    side turns until its corners meet the slot walls."""
+    return 2.0 * cfg.fits.snug / cfg.strut.tenon_w
+
+
 def build(phi: float = 0.0, cfg: Config = CFG, lag=None, explode: float = 0.0,
-          rotor_shift=None) -> list[PartInst]:
+          rotor_shift=None, crank_delta=None, ring_delta=None, hood_delta=None,
+          sleeve_delta=None, segment_yaw=None) -> list[PartInst]:
     """All part instances at crank angle ``phi`` (rad).  ``lag`` (rad) is an
     optional rotor angle error (backlash study); ``rotor_shift`` an optional
-    displacement of the rotor in its own frame (running-clearance study).
-    ``explode`` > 0 spreads the sub-assemblies (visualisation only)."""
+    displacement of the rotor in its own frame (negative controls);
+    ``crank_delta`` / ``ring_delta`` / ``hood_delta`` / ``sleeve_delta``
+    small world motions of the crank shaft, the rotor, the hood and the
+    sleeve (tolerance poses, see ``tolerance.py``; the sleeve follows the
+    crank unless given).  ``segment_yaw`` (rad, a number or one per segment)
+    turns each band segment and its key about its tenon, parallel to the
+    rotor axis (the play its tenon has in the slot).  ``explode`` > 0 spreads
+    the sub-assemblies along their real assembly paths (visualisation)."""
     ex = explode
     out: list[PartInst] = []
     add = out.append
@@ -112,32 +144,48 @@ def build(phi: float = 0.0, cfg: Config = CFG, lag=None, explode: float = 0.0,
         RP = RP @ F.rot([0, 0, 1], float(lag))
     if rotor_shift is not None:
         RP = F.rotor_to_world(cfg) @ F.trans(rotor_shift) @ np.linalg.inv(F.rotor_to_world(cfg)) @ RP
+    if ring_delta is not None:
+        RP = ring_delta @ RP
     n_axis = F.rotor_to_world(cfg)[:3, 2]
     # exploded view: every sub-assembly moves along its real assembly path
-    RP = F.trans(50.0 * ex * S.rotor_path_dir(cfg)) @ RP     # rotor out of the shoes
+    RP = F.trans(50.0 * ex * S.rotor_path_dir(cfg)) @ RP     # rotor lifted off the rollers
     lift = F.trans(50.0 * ex * n_axis)                       # band forward of the ring
     crank_out = ex * S.crank_explode_offset(cfg)             # crank down the slot and back
     add(PartInst("STD-01", "stand", np.eye(4), "charcoal", group="base"))
-    add(PartInst("CAP-01", "crank_cap", F.trans(ex * np.array([0.0, 105.0, 0.0])),
+    HD = np.eye(4) if hood_delta is None else hood_delta    # hood pushed back by the crank load
+    add(PartInst("CAP-01", "crank_cap", HD @ F.trans(ex * np.array([0.0, 105.0, 0.0])),
                  "charcoal", group="base"))                  # hood: straight back
     tb = S.tower_box(cfg)
     m = F.frame([tb["pin_x"], tb["pin_y"], tb["pin_z"] - S.PIN_BELOW + 0.5 + 60.0 * ex],
                 [0, 0, 1], [1, 0, 0])
     add(PartInst("PIN-C1", "pin_cap", m, "accent", group="base"))
+    for k in range(len(cfg.roller.angles_deg)):
+        th = S.roller_polar(k, cfg)
+        inward = F.rotor_to_world(cfg)[:3, :3] @ (-F.e_r(th))
+        out_pin = F.rotor_to_world(cfg)[:3, :3] @ (-F.E_Z)
+        add(PartInst(f"ROL-{k + 1:02d}", "roller", F.trans(16.0 * ex * inward) @ S.roller_pose(k, cfg),
+                     "gray", group="base"))
+        add(PartInst(f"PIN-R{k + 1}", "pin_roller",
+                     F.trans(22.0 * ex * out_pin) @ S.roller_pin_pose(k, cfg), "accent", group="base"))
     add(PartInst("RNG-01", "track_ring", RP, "gray", True, "rotor"))
+    yaws = (None if segment_yaw is None else
+            np.broadcast_to(np.asarray(segment_yaw, dtype=float), (cfg.band.n_seg,)))
     for k in range(cfg.band.n_seg):
         th = (k + 0.5) * cfg.seg_angle
         spread = F.trans(18.0 * ex * F.e_r(th))
-        add(PartInst(f"BND-{k + 1:02d}", band_name(k), lift @ RP @ spread,
+        Y = np.eye(4) if yaws is None else segment_yaw_matrix(k, float(yaws[k]), cfg)
+        add(PartInst(f"BND-{k + 1:02d}", band_name(k), lift @ RP @ Y @ spread,
                      band_color(k, cfg), True, "rotor"))
         back = F.trans(-22.0 * ex * F.E_Z)
-        add(PartInst(f"KEY-{k + 1:02d}", "tusk_key", RP @ back @ key_local(k, cfg),
+        add(PartInst(f"KEY-{k + 1:02d}", "tusk_key", RP @ Y @ back @ key_local(k, cfg),
                      "accent", True, "rotor"))
-    CK = F.trans(crank_out) @ crank_pose(phi, cfg)
+    CK0 = F.trans(crank_out) @ crank_pose(phi, cfg)
+    CK = CK0 if crank_delta is None else crank_delta @ CK0
+    SK = CK if sleeve_delta is None else sleeve_delta @ CK0
     st = D.stations(cfg)
     add(PartInst("CRK-01", "crankshaft", F.trans([58.0 * ex, 0, 0]) @ CK, "gray", True, "crank"))
     add(PartInst("PNN-01", "pinion", F.trans([8.0 * ex, 0, 0]) @ CK, "gray", True, "crank"))
-    add(PartInst("SLV-01", "crank_sleeve", F.trans([30.0 * ex, 0, 0]) @ CK, "gray", True, "crank"))
+    add(PartInst("SLV-01", "crank_sleeve", F.trans([30.0 * ex, 0, 0]) @ SK, "gray", True, "crank"))
     add(PartInst("KNB-01", "knob", F.trans([84.0 * ex, 0, 0]) @ CK, "accent", True, "crank"))
     pl = D.xpin_len(cfg)
     m = F.frame([st["xpin"], 0, -0.5 * pl + 26.0 * ex], [0, 0, 1], [0, 1, 0])

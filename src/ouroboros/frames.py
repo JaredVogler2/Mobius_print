@@ -47,6 +47,18 @@ def to_location(m: np.ndarray) -> cq.Location:
     return cq.Location(t)
 
 
+def exact_bbox(shape: cq.Shape):
+    """Axis-aligned box of a shape from its exact geometry.  CadQuery's
+    ``BoundingBox()`` uses a cached triangulation when the shape has one,
+    so its result depends on what was tessellated before; placement must
+    not."""
+    from OCP.Bnd import Bnd_Box
+    from OCP.BRepBndLib import BRepBndLib
+    b = Bnd_Box()
+    BRepBndLib.AddOptimal_s(shape.wrapped, b, False, False)
+    return cq.occ_impl.geom.BoundBox(b)
+
+
 def apply(m: np.ndarray, p) -> np.ndarray:
     p = np.asarray(p, float)
     return p @ m[:3, :3].T + m[:3, 3]

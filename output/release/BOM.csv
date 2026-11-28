@@ -1,24 +1,26 @@
 part_id,description,qty,spares,colour_group,material,mass_each_g_est,mass_total_g_est,file,source
-stand,"Stand (plinth, A-frames, shoes, tower)",1,0,charcoal,PLA+,118.11,118.1,stl/stand.stl,printed
-crank_cap,Crank hood (rear bearing half + pinion guard),1,0,charcoal,PLA+,9.43,9.4,stl/crank_cap.stl,printed
-pin_cap,Cap pin d3,1,1,accent,PLA+,0.44,0.4,stl/pin_cap.stl,printed
-track_ring,Track ring (bevel ring gear + V rim),1,0,gray,PLA+,52.06,52.1,stl/track_ring.stl,printed
+stand,"Stand (plinth, roller forks, catcher post, tower)",1,0,charcoal,PLA+,118.93,118.9,stl/stand.stl,printed
+crank_cap,Crank hood (rear bearing half + pinion guard),1,0,charcoal,PLA+,9.26,9.3,stl/crank_cap.stl,printed
+pin_cap,Cap pin d3,1,1,accent,PLA+,0.46,0.5,stl/pin_cap.stl,printed
+track_ring,Track ring (bevel ring gear + V rim),1,0,gray,PLA+,52.93,52.9,stl/track_ring.stl,printed
 tusk_key,Tusk key (wedge),12,3,accent,PLA+,0.11,1.3,stl/tusk_key.stl,printed
-pinion,Bevel pinion 16T,1,2,gray,PLA+,4.06,4.1,stl/pinion.stl,printed
+pinion,Bevel pinion 16T,1,2,gray,PLA+,5.59,5.6,stl/pinion.stl,printed
 crank_sleeve,Crank journal sleeve,1,0,gray,PLA+,1.27,1.3,stl/crank_sleeve.stl,printed
-crankshaft,Crankshaft (hex bar + arm + post),1,0,gray,PLA+,2.69,2.7,stl/crankshaft.stl,printed
+crankshaft,Crankshaft (hex bar + arm + post),1,0,gray,PLA+,3.03,3.0,stl/crankshaft.stl,printed
 knob,Crank knob,1,0,accent,PLA+,0.91,0.9,stl/knob.stl,printed
-pin_shaft,Shaft cross pin d2.2,1,2,accent,PLA+,0.08,0.1,stl/pin_shaft.stl,printed
-band_01,Band segment 01,1,0,blue,PLA+,11.81,11.8,stl/band_01.stl,printed
-band_02,Band segment 02,1,0,blue,PLA+,12.45,12.4,stl/band_02.stl,printed
-band_03,Band segment 03,1,0,blue,PLA+,12.91,12.9,stl/band_03.stl,printed
-band_04,Band segment 04,1,0,blue,PLA+,13.15,13.2,stl/band_04.stl,printed
-band_05,Band segment 05,1,0,blue,PLA+,13.26,13.3,stl/band_05.stl,printed
-band_06,Band segment 06,1,0,blue,PLA+,13.26,13.3,stl/band_06.stl,printed
-band_07,Band segment 07,1,0,purple,PLA+,13.17,13.2,stl/band_07.stl,printed
-band_08,Band segment 08,1,0,purple,PLA+,13.03,13.0,stl/band_08.stl,printed
-band_09,Band segment 09,1,0,purple,PLA+,12.76,12.8,stl/band_09.stl,printed
-band_10,Band segment 10,1,0,purple,PLA+,12.48,12.5,stl/band_10.stl,printed
-band_11,Band segment 11,1,0,purple,PLA+,12.16,12.2,stl/band_11.stl,printed
-band_12,Band segment 12,1,0,purple,PLA+,11.82,11.8,stl/band_12.stl,printed
+pin_shaft,Shaft cross pin d2.2,1,2,accent,PLA+,0.04,0.0,stl/pin_shaft.stl,printed
+roller,V roller,2,1,gray,PLA+,3.49,7.0,stl/roller.stl,printed
+pin_roller,Roller pin d2.5,2,2,accent,PLA+,0.07,0.1,stl/pin_roller.stl,printed
+band_01,Band segment 01,1,0,blue,PLA+,12.06,12.1,stl/band_01.stl,printed
+band_02,Band segment 02,1,0,blue,PLA+,12.69,12.7,stl/band_02.stl,printed
+band_03,Band segment 03,1,0,blue,PLA+,13.15,13.2,stl/band_03.stl,printed
+band_04,Band segment 04,1,0,blue,PLA+,13.38,13.4,stl/band_04.stl,printed
+band_05,Band segment 05,1,0,blue,PLA+,13.48,13.5,stl/band_05.stl,printed
+band_06,Band segment 06,1,0,blue,PLA+,13.48,13.5,stl/band_06.stl,printed
+band_07,Band segment 07,1,0,purple,PLA+,13.39,13.4,stl/band_07.stl,printed
+band_08,Band segment 08,1,0,purple,PLA+,13.25,13.2,stl/band_08.stl,printed
+band_09,Band segment 09,1,0,purple,PLA+,12.99,13.0,stl/band_09.stl,printed
+band_10,Band segment 10,1,0,purple,PLA+,12.72,12.7,stl/band_10.stl,printed
+band_11,Band segment 11,1,0,purple,PLA+,12.41,12.4,stl/band_11.stl,printed
+band_12,Band segment 12,1,0,purple,PLA+,12.08,12.1,stl/band_12.stl,printed
 bumper_pad,"Self-adhesive silicone bumper d12 (OPTIONAL, owner supplied)",4,0,-,silicone,-,-,-,optional purchase
