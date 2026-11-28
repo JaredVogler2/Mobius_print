@@ -1,8 +1,8 @@
 # Print guide
 
-**Release label: DIGITAL PROTOTYPE (v0.4.0).** Print the calibration coupons now
-(`calibration/`). Hold the sector rig and the full set for v0.4.1: the open design margins in
-`FINAL_REPORT.md` ("Independent review") change the ring's teeth and the tower notch.
+**Release label: DIGITAL PROTOTYPE (v0.4.1), third independent review pending.** Print the
+calibration coupons now (`calibration/`). The sector rig and the full set wait for the label
+decision after that review (`STATUS.md`).
 
 Nothing here has been printed or sliced. Settings are starting suggestions for PLA+ on a
 0.4 mm nozzle.

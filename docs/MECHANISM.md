@@ -259,7 +259,8 @@ roller radius, plus a little slip across the V: much less than sliding shoes. Th
 model in `statics.py` gives the tooth force and handle force for an assumed μ; numbers are in
 `VALIDATION_RESULTS.md`, "Hand torque estimate".
 
-Pinion tooth bending at an assumed 20 MPa allows ≈ 0.59 N·m at the crank. The pinion is the
+Pinion tooth bending at an assumed 20 MPa allows ≈ 0.53 N·m at the crank (on the ring's
+5.4 mm working face). The pinion is the
 deliberate first-to-fail, replaceable part. This is not a safety rating.
 
 ## Guarding

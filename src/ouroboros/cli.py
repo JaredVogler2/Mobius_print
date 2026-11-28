@@ -346,8 +346,8 @@ def results_markdown(rep: dict) -> str:
     L += ["", "## Gear mesh (exact tooth solids, nominal pose)", "",
           f"- interference at nominal pose: {m['max_interference_mm3']:.4f} mm^3 (max over phases)",
           f"- free play at the crank: {m['play_mean_deg']:.3f} deg mean "
-          f"(design {m['design_backlash_crank_deg']:.3f} deg at the heel; the pinion's toe relief "
-          f"adds play towards the toe), ripple {m['play_ripple_deg']:.3f} deg",
+          f"(design {m['design_backlash_crank_deg']:.3f} deg; the pinion's crowning adds play towards "
+          f"both ends of the face), ripple {m['play_ripple_deg']:.3f} deg",
           f"- transmission error: +/-{m['transmission_error_deg']:.3f} deg of crank", "",
           "| crank phase deg | interference mm^3 | play + deg | play - deg |", "|---|---|---|---|"]
     L += [f"| {r['phi_deg']:.2f} | {r['interference_mm3']:.4f} | {r['play_plus_deg']:.3f} | "

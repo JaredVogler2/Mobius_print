@@ -5,11 +5,11 @@
    "part": "rig_stand",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 225238.56,
+   "volume_mm3": 224202.17,
    "print_bbox_mm": [
     110.087,
     172.062,
-    71.452
+    71.46
    ],
    "orientation_matrix": [
     [
@@ -39,22 +39,22 @@
    ],
    "step": "step/rig_stand.step",
    "stl": "stl/rig_stand.stl",
-   "stl_sha256": "bdbf95feb500cc7946f12d6ac6139ab052eb426f6b61e635f729d3be1e95e943",
-   "step_sha256": "413889d0e6306a64cdfb20ab8d100260320d897df80d384061aaaa997d4e50a9",
+   "stl_sha256": "fc15c3ab02ce8d6cb143defbff23f56faaa041f120bbcc0241b117f92d46f69c",
+   "step_sha256": "c4f96d28ca677c6fc944811e891928e668bbd5df1d85d3fa2dcfadc03614fef4",
    "mesh": {
-    "triangles": 7362,
+    "triangles": 7322,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 225152.16581407117,
-    "volume_rel_err": 0.0003835657005810177,
+    "volume_mm3": 224115.8194311343,
+    "volume_rel_err": 0.00038515422421318683,
     "bbox_mm": [
      110.0,
      171.978,
-     71.332
+     71.321
     ],
-    "bbox_abs_err": 0.12070177760017486,
+    "bbox_abs_err": 0.1387814626552455,
     "z_min": 1.4210854715202004e-14
    },
    "title": "Rig: stand (crop)",
@@ -62,7 +62,7 @@
    "spares": 0,
    "color": "any",
    "material": "PLA+",
-   "mass_est_g": 83.79,
+   "mass_est_g": 83.4,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -75,11 +75,11 @@
    "part": "rig_ring",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 22247.55,
+   "volume_mm3": 21692.29,
    "print_bbox_mm": [
     92.657,
     96.452,
-    12.617
+    12.424
    ],
    "orientation_matrix": [
     [
@@ -109,22 +109,22 @@
    ],
    "step": "step/rig_ring.step",
    "stl": "stl/rig_ring.stl",
-   "stl_sha256": "acc9fa4a98caf9607601dc69eabf7cecba28e9a65479e69e68459aa37e06edba",
-   "step_sha256": "42dfaabe4f57084ded79eb35d64e729e645592cb5815f20e85901572289aa166",
+   "stl_sha256": "9d0e71e19bdffb16ef891bb8d8e77a8cdf04a27e92ed8bf5b564a006bf6dfb52",
+   "step_sha256": "ef7b6d9e34b38c531db6b7083431ab84a2562543241f3cb18e7bfa6cecee8612",
    "mesh": {
-    "triangles": 3268,
+    "triangles": 3860,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 22234.71025569092,
-    "volume_rel_err": 0.0005769417308440676,
+    "volume_mm3": 21673.121482735183,
+    "volume_rel_err": 0.0008836855829713212,
     "bbox_mm": [
      92.577,
      96.375,
-     12.374
+     12.182
     ],
-    "bbox_abs_err": 0.24329997554230864,
+    "bbox_abs_err": 0.24135015499460444,
     "z_min": 3.4599997889017686e-07
    },
    "title": "Rig: track ring sector",
@@ -132,7 +132,7 @@
    "spares": 0,
    "color": "any",
    "material": "PLA+",
-   "mass_est_g": 22.07,
+   "mass_est_g": 21.52,
    "layer_mm": 0.16,
    "walls": 4,
    "infill_pct": 40,
@@ -146,17 +146,17 @@
   "crank_cap": {
    "quantity": 1,
    "stl": "../release/stl/crank_cap.stl",
-   "stl_sha256": "ca118f02d5b2d9e969f3a4411c76c0fe257c32d9e8fe45241b9b264af97f8248"
+   "stl_sha256": "17ae4875e2f9b3abfbfe1fd2f79ac86887b67a9b0e01d468e3adcdd1e740ff63"
   },
   "pin_cap": {
    "quantity": 1,
    "stl": "../release/stl/pin_cap.stl",
-   "stl_sha256": "c51f92d96e5cc6345da1ddf43680ceaa2540ee2741ee5f27e7ae28ad067afa86"
+   "stl_sha256": "f57b237d848ef92e4a5c24756e3d142d38098dd42d194e28df721b35f9013c76"
   },
   "roller": {
    "quantity": 1,
    "stl": "../release/stl/roller.stl",
-   "stl_sha256": "6dda9d8df661665511e69045b6b7b255a72cb309e8f22edcc0e3ed719e3c0770"
+   "stl_sha256": "98997bc20b3dfb840162d6a2fa180eaa0398fd548df78fc3c0d971f11694c38b"
   },
   "pin_roller": {
    "quantity": 1,
@@ -166,7 +166,7 @@
   "band_01": {
    "quantity": 1,
    "stl": "../release/stl/band_01.stl",
-   "stl_sha256": "fa0097e036495106f842b2735e770f2070c77da88f6eaca96019179b09edea05"
+   "stl_sha256": "3786f2260f04ceee508634f03cc56b6785161bf71973f0dcbfef14fb71edd9b3"
   },
   "tusk_key": {
    "quantity": 3,
@@ -176,12 +176,12 @@
   "band_11": {
    "quantity": 1,
    "stl": "../release/stl/band_11.stl",
-   "stl_sha256": "cdff76b347b3ce05ec1638f8a3296ebff80a3a9f20b473cc56ecac35678fd0dd"
+   "stl_sha256": "424858829c2207c79fb7fc75c1f9b4ec36e91a48a618808ffeeefd05ee9bc1db"
   },
   "band_12": {
    "quantity": 1,
    "stl": "../release/stl/band_12.stl",
-   "stl_sha256": "59e10830763df6f9475e25724d61d27102b24969543202f093d55b3be1a191a7"
+   "stl_sha256": "09e7ce9b45d298aec0bf45b1461f759778175965be4523daed8657d0c26dce6b"
   },
   "crankshaft": {
    "quantity": 1,
@@ -191,12 +191,12 @@
   "pinion": {
    "quantity": 1,
    "stl": "../release/stl/pinion.stl",
-   "stl_sha256": "63718effcecae727c87491cbac1f9b0166c029a8b05bfd60f04ac91d4d44be0d"
+   "stl_sha256": "46add6eeac74a178142bef6e4d76983861744d8bea0b7964f2473f46dadb480d"
   },
   "crank_sleeve": {
    "quantity": 1,
    "stl": "../release/stl/crank_sleeve.stl",
-   "stl_sha256": "53e27bad1c183d1fab27e22540e36f2a8d7b8241b0ccdba207061a0c30eb163f"
+   "stl_sha256": "2db12f64da98d671d6832b66d574d437bb0ae6eb5b7ea76f509b1ce5dc2e2c7a"
   },
   "knob": {
    "quantity": 1,
