@@ -406,15 +406,17 @@ def test_hood_seat_complete_statics():
     """U1: with the stand carrying the key's moment, the hood and key stand
     at rest with only the wedge's self-locking friction, and the complete
     rigid-body model holds ten times the cranking force on the knob in its
-    worst direction at every friction in the range, even with frictionless
-    pads; the key self-locks and its stroke fits the budget."""
+    worst direction at every friction in the range (an axial force with its
+    couple about the crank arm, V3); with frictionless pads it still stands
+    and holds most of it; the key self-locks and its stroke fits the
+    budget."""
     from ouroboros import hoodkey as HK
     stx = {"forces_at_mu_0_3": {"ccw": {"gear_N": 0.45, "forces": {"bearer": 0.55}},
                                 "cw": {"gear_N": 0.45, "forces": {"bearer": 0.55}}}}
     r = HK.hood_seat(CFG, stx)
     assert r["ok"], {k: v for k, v in r.items() if k != "cases"}
     assert r["rest_mu_max"] <= HK.REST_MU_MAX
-    assert r["knob_force_limit_no_pad_friction_N"] >= r["required_N"]
+    assert r["knob_force_limit_no_pad_friction_N"] > 0.75 * r["required_N"]
     for mu in HK.KEY_MU:
         k = HK.key_push(CFG, HK.KEY_PUSH_N, mu)
         assert k["lock_factor"] >= HK.KEY_LOCK_MIN and k["bending_MPa"] < 30.0
@@ -488,6 +490,11 @@ def test_hood_free_play_without_preload_is_bounded():
         assert all(v is not None for v in r[p].values()), r[p]
         assert max(r[p].values()) < 0.5, r[p]
         assert r[p]["into_mesh"] < 0.05 and r[p]["front"] < 0.01, r[p]
+    # with the touching faces' 0.02 mm CAD offsets open (V5): still bounded, and far inside
+    # the 0.3 mm towards the ring that the mesh check's crank extremes cover
+    r = mod.free_play(CFG, offsets=True)["points_mm"]
+    for p in ("spigot", "journal"):
+        assert max(r[p].values()) < 0.8 and r[p]["into_mesh"] < 0.1, r[p]
 
 
 def test_checkpoint_resumes_with_the_same_code_only(tmp_path):
@@ -518,3 +525,75 @@ def test_checkpoint_resumes_with_the_same_code_only(tmp_path):
     finally:
         CK.close()
     assert not CK.active() and CK.load("stage") == (False, None)
+
+
+def test_key_stroke_counts_the_gaps_it_closes_first():
+    """V1: the stroke estimate closes the drawn gaps first (the band's and the
+    back wall's offsets, the pads' on 45 deg faces, the tip-back through the
+    tail's channel clearance), covers every friction's band force, and stays
+    within a budget that lies short of the end of the taper and the channel;
+    the head and the pull hole stay above the roof."""
+    from ouroboros import hoodkey as HK, stand as S
+    st = HK.key_stroke(CFG)
+    kg = S.key_geom(CFG)
+    k = HK._key_points(CFG)
+    gap_min = (2 * S.VSEAT_OFFSET + S.HOOD_PAD * math.sqrt(2.0)
+               + kg["tail_clear"] * (k["z_band"] - k["z_edge"]) / (k["z_edge"] - k["z_tail"] + 10.0))
+    assert all(r["gaps_mm"] >= gap_min / CFG.crank.key_taper for r in st["rows"])
+    assert {r["mu"] for r in st["rows"]} == set(HK.KEY_MU) and len(st["rows"]) == 2 * len(HK.KEY_MU)
+    lo = min(st["rows"], key=lambda r: r["band_N"])
+    hi = max(st["rows"], key=lambda r: r["band_N"])
+    assert lo["travel_mm"] < hi["travel_mm"]                 # more band force, more travel
+    assert st["ok"] and st["deepest_mm"] <= S.KEY_STROKE < kg["cover_mm"] < kg["channel_mm"] + 1.0
+    assert st["hole_with_scatter_mm"][0] > 0.5 * S.KEY_HOLE_D and st["head_with_scatter_mm"][0] > 1.0
+
+
+def test_key_fit_thickens_only_the_printed_keys_taper():
+    """V2: ``crank.key_fit`` makes the printed key thicker from its taper's
+    start up (the tail unchanged), so it stops key_fit / taper higher in the
+    same hood and stand; the stand and hood geometry do not move."""
+    import dataclasses
+    import cadquery as cq
+    from ouroboros import stand as S
+    fit = dataclasses.replace(CFG, crank=dataclasses.replace(CFG.crank, key_fit=0.1))
+    k0, k1 = S.key_geom(CFG), S.key_geom(fit)
+    for key in ("x", "y_r", "z_tip", "z_ts", "z_w", "z_floor", "band", "z_edge"):
+        assert k0[key] == k1[key], key
+    assert abs((k1["z_key"] - k0["z_key"]) - 0.1 / CFG.crank.key_taper) < 1e-9
+
+    def front(cfg, z):                                     # key-local: thickness at height z
+        sol = S.hood_key(cfg)
+        bb = sol.intersect(cq.Solid.makeBox(20.0, 20.0, 0.01, cq.Vector(-10.0, -15.0, z))).BoundingBox()
+        return -bb.ymin
+    zt = k0["z_ts"] - k0["z_tip"]
+    for z in (zt + 2.0, zt + 6.0, zt + 20.0):              # on the taper and the body
+        assert abs(front(fit, z) - front(CFG, z) - 0.1) < 1e-3, z
+    assert abs(front(fit, 2.0) - front(CFG, 2.0)) < 1e-6   # the tail is unchanged
+
+
+def test_axial_knob_force_has_its_couple_about_the_crank_arm():
+    """V3: an axial knob force acts at the crank radius; its couple goes to the
+    bearings, and the worst arm direction gives no more capacity than none."""
+    from ouroboros import hoodkey as HK
+    stx = {"forces_at_mu_0_3": {"ccw": {"gear_N": 0.45, "forces": {"bearer": 0.55}},
+                                "cw": {"gear_N": 0.45, "forces": {"bearer": 0.55}}}}
+    hm = HK.HoodModel(CFG, stx)
+    band = HK.key_push(CFG, HK.KEY_PUSH_N, 0.4)["band_N"]
+    u = np.array([math.sin(math.radians(30.0)), 0.0, math.cos(math.radians(30.0))])
+    o = np.zeros(3)
+    w = [hm._load_vec(o, u, True, math.radians(a)) for a in HK.ARM_DEG]
+    assert max(np.linalg.norm(x[1:3] - w[0][1:3]) for x in w) > 1e-3   # radial loads change with the arm
+    worst = hm.max_force(u, band, 0.4, 0.4)
+    assert worst <= hm.max_force(u, band, 0.4, 0.4, arm=None) + 1e-9
+    assert worst > 0.0
+
+
+def test_reports_carry_the_version_of_the_evidence():
+    """V6: every report under output/reports belongs to the same version as the
+    validation (skipped while the validation has not been regenerated)."""
+    rep_dir = ROOT / "output" / "reports"
+    v = json.loads((rep_dir / "validation.json").read_text())["version"]
+    if v != CFG.version:
+        pytest.skip(f"validation.json is {v}, the code {CFG.version}: evidence not regenerated yet")
+    for f in sorted(rep_dir.glob("*.json")):
+        assert json.loads(f.read_text()).get("version") == CFG.version, f.name

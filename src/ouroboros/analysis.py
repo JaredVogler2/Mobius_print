@@ -350,7 +350,8 @@ def _mesh_case_default(args):
     return _mesh_case(args[0], CFG, *args[1:])
 
 
-REFINE_DEG = (-25, -20, -15, -10, -5, 5, 10, 15, 20, 25)   # around each family's worst direction
+REFINE_DEG = (-15, -10, -5, 5, 10, 15)                   # around each family's least-play directions
+REFINE_CENTRES = 2                                         # ... the two with the least play
 REFINE_PHASES = 9                                          # mesh phases at the worst case
 
 
@@ -362,9 +363,11 @@ def mesh_tolerance_check(cfg: Config = CFG, n_phase: int = 3, play: bool = True,
     clearance ``envelope`` mm larger than drawn (print scatter, and the
     linearised contact model), so the check covers more than the drawing
     allows.  ``refine``: the tilt/yaw directions are sampled every 30 deg;
-    round the direction with the least play in each family (free float,
-    full outward float) the mixes are then taken every 5 deg over +-25 deg,
-    and the case with the least play of all is re-run at ``REFINE_PHASES``
+    round the two directions with the least play in each family (free
+    float, full outward float) the mixes are then taken every 5 deg over
+    +-15 deg (a vertex of the reachable tilt/yaw polygon lies within 15 deg
+    of a sampled direction), and the case with the least play of all is
+    re-run at ``REFINE_PHASES``
     mesh phases.  Cases run in ``workers`` spawned processes (default
     configuration only)."""
     from . import checkpoint as CK, tolerance as TL
@@ -404,12 +407,15 @@ def mesh_tolerance_check(cfg: Config = CFG, n_phase: int = 3, play: bool = True,
         for fam in ("free", "out"):
             own = {TL.direction_of(n)[1]: n for n in cases
                    if TL.direction_of(n) and TL.direction_of(n)[0] == fam}
-            a0 = TL.direction_of(min(own.values(), key=lambda n: cases[n]["min_play_deg"]))[1]
-            for d in REFINE_DEG:
-                a = (a0 + d) % 360
-                if a not in own:
-                    extra.append(f"dir_{a:03.0f}" + ("_out" if fam == "out" else ""))
-            refined[fam] = dict(sampled_worst_deg=a0, sampled=sorted(own))
+            centres = sorted(own, key=lambda a: cases[own[a]]["min_play_deg"])[:REFINE_CENTRES]
+            for a0 in centres:
+                for d in REFINE_DEG:
+                    a = (a0 + d) % 360
+                    name = f"dir_{a:03.0f}" + ("_out" if fam == "out" else "")
+                    if a not in own and name not in extra:
+                        extra.append(name)
+            refined[fam] = dict(sampled_worst_deg=centres[0], centres_deg=centres,
+                                sampled=sorted(own))
         cases.update(zip(extra, run([(n, n_phase, play, envelope) for n in extra])))
         worst = min(cases, key=lambda n: cases[n]["min_play_deg"])
         pitch = 2 * math.pi / cfg.gear.z_pinion

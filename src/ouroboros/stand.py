@@ -348,13 +348,16 @@ HOOD_RELIEF = 0.5         # hood to the jaws everywhere else: it never bears the
 KEY_SLACK = 0.6           # clearance round the key wherever it does not bear (front)
 KEY_ROOF_GAP = 1.5        # the key's back to the hood's slot: it never leans on the hood
 KEY_T_TAIL = 4.2          # tail thickness (front face vertical, below the taper)
-KEY_TAIL_CLEAR = 0.10     # tail to the channel's front wall
-KEY_STROKE = 7.5          # design stroke below the drawn position (compliance + print scatter)
+                          # (the tail's clearance to the channel's front wall is Fits.snug)
+KEY_STROKE = 9.5          # design stroke below the drawn position: the gaps the key closes
+                          # first, its compliance at every friction and print scatter, with
+                          # margin (v0.4.4; 7.5 in v0.4.3 left out the gaps)
 KEY_BAND = 4.0            # height of the hood's bearing band
 KEY_BAND_LIFT = 0.9       # the band starts this far above the hood's bottom face: its lowest
                           # edge has 0.64 mm of hood behind it, square to that face (no knife
                           # edge on a bearing face)
-KEY_TAPER_BELOW = 2.3     # the taper starts this far below the band (drawn position)
+KEY_TAPER_BELOW = 0.5     # the taper starts this far below the band (drawn position), so the
+                          # taper covers the band for 10.5 mm of travel (v0.4.3: 2.3, 8.7 mm)
 KEY_TAIL_IN = 8.0         # tail engaged in the narrow channel at the drawn position (the longer
                           # the tail's lever below the edge, the stiffer the seat)
 KEY_HEAD_H = 2.5          # T-head height
@@ -412,10 +415,16 @@ def key_geom(cfg: Config = CFG) -> dict:
     z_tip = z_w - KEY_TAIL_IN                         # never reaches it)
     z_floor = z_tip - KEY_STROKE - 1.0
     z_head = tb["z_top"] + KEY_STROKE + KEY_HEAD_GAP + KEY_HEAD_H
-    return dict(x=x, y_r=y_r, z0=z_tip, z_tip=z_tip, z_ts=z_ts, z_te=z_te, t_tail=KEY_T_TAIL,
-                t_tip=KEY_T_TAIL, t=t, band=(band0, band0 + KEY_BAND), z_edge=z_edge,
-                z_ramp_rear=z_edge, z_w=z_w, z_floor=z_floor, z_head=z_head,
-                length=z_head - z_tip, taper_len=taper_len, x_pad=tb["x1"] - HOOD_PAD_W)
+    # a key printed ``key_fit`` thicker from its taper's start up touches the band
+    # key_fit / key_taper higher: the printed key's tip at first touch (stand and hood
+    # geometry above do not depend on key_fit)
+    z_key = z_tip + c.key_fit / c.key_taper
+    return dict(x=x, y_r=y_r, z0=z_key, z_key=z_key, z_tip=z_tip, z_ts=z_ts, z_te=z_te,
+                t_tail=KEY_T_TAIL, t_tip=KEY_T_TAIL, t=t, band=(band0, band0 + KEY_BAND),
+                z_edge=z_edge, z_ramp_rear=z_edge, z_w=z_w, z_floor=z_floor, z_head=z_head,
+                length=z_head - z_tip, taper_len=taper_len, x_pad=tb["x1"] - HOOD_PAD_W,
+                tail_clear=f.snug, cover_mm=taper_len - KEY_TAPER_BELOW - KEY_BAND,
+                channel_mm=z_ts - z_w)
 
 
 @lru_cache(maxsize=None)
@@ -430,8 +439,10 @@ def hood_key(cfg: Config = CFG) -> cq.Shape:
     zs, ze = kg["z_ts"] - kg["z_tip"], kg["z_te"] - kg["z_tip"]
     zh = L - KEY_HEAD_H
     over = 0.5 * (KEY_HEAD_W - c.key_t)               # the head stands out this far each way
+    kf = c.key_fit                                    # taper and body thicker by key_fit
     prof = [(0.0, 0.0), (0.0, zh), (over, zh), (over, L), (-c.key_t - over, L),
-            (-c.key_t - over, zh), (-c.key_t, zh), (-c.key_t, ze), (-KEY_T_TAIL, zs),
+            (-c.key_t - over, zh), (-c.key_t - kf, zh), (-c.key_t - kf, ze),
+            (-KEY_T_TAIL - kf, zs)] + ([(-KEY_T_TAIL, zs)] if abs(kf) > 1e-9 else []) + [
             (-KEY_T_TAIL, 0.0)]
     body = (cq.Workplane("YZ").polyline(prof).close().extrude(c.key_w)
             .translate((-0.5 * c.key_w, 0.0, 0.0)).edges("|X").chamfer(0.3))
@@ -444,13 +455,13 @@ def hood_key(cfg: Config = CFG) -> cq.Shape:
 def _key_slot_stand(cfg: Config) -> cq.Shape:
     """The key's slot in the stand, under the ramp: its back wall carries the
     key (at the ramp's edge, chamfered); a narrow channel at the bottom holds
-    the tail ``KEY_TAIL_CLEAR`` off its front wall; above the channel the
+    the tail ``Fits.snug`` off its front wall; above the channel the
     front stands ``KEY_SLACK`` off the taper and body."""
     c, f = cfg.crank, cfg.fits
     kg = key_geom(cfg)
     xa, xb = kg["x"] - 0.5 * c.key_w - f.snug, kg["x"] + 0.5 * c.key_w + f.snug
     yb = kg["y_r"] + VSEAT_OFFSET                     # back wall (bears)
-    yn = kg["y_r"] - KEY_T_TAIL - KEY_TAIL_CLEAR      # channel front wall (bears on the tail)
+    yn = kg["y_r"] - KEY_T_TAIL - kg["tail_clear"]    # channel front wall (bears on the tail)
     yw = kg["y_r"] - c.key_t - KEY_SLACK              # front above the channel
     zf, zw = kg["z_floor"], kg["z_w"]
     zt = kg["z_edge"] + c.key_t + 2.0

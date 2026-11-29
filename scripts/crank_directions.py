@@ -50,7 +50,8 @@ def main(argv) -> None:
               f"interference {e['max_interference_mm3']:.4f}  play {e['min_play_deg']:.3f}  "
               f"tip {e['tip_clearance_mm']:.3f}  notch {e['notch_gap_mm']:.3f}  "
               f"catcher {e['catcher_gap_mm']:.3f}  ({time.time() - t0:.0f} s)", flush=True)
-    OUT.write_text(json.dumps(dict(envelope_mm=ENVELOPE, n_phase=N_PHASE, cases=out), indent=1))
+    OUT.write_text(json.dumps(dict(version=CFG.version, envelope_mm=ENVELOPE, n_phase=N_PHASE,
+                                   cases=out), indent=1))
     print("wrote", OUT)
 
 

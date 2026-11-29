@@ -1,4 +1,4 @@
-"""Hood key and hood seat (v0.4.3): the push, the stroke, and the complete
+"""Hood key and hood seat (v0.4.4): the push, the stroke, and the complete
 rigid-body statics of the hood and its key.
 
 The key (``stand.key_geom``) is a 1:12 wedge pushed down through the hood
@@ -45,6 +45,8 @@ COMPLIANCE = dict(band=1.0e-3, edge=1.0e-3, tail=1.0e-3)   # mm/N, assumed: the 
                                # tail's tip bear on narrow lines: all counted as yielding lines
 PRINT_SCATTER = 0.10           # mm, slot and key thickness error the stroke must absorb
 N_PYR = 8                      # friction pyramid sides
+ARM_DEG = tuple(range(0, 360, 30))   # crank arm directions searched for an axial knob force,
+                               # whose couple about the arm the shaft returns to its bearings
 
 
 # --------------------------------------------------------------------- key push
@@ -54,7 +56,7 @@ def _key_points(cfg: Config) -> dict:
     kg = S.key_geom(cfg)
     zb = 0.5 * (kg["band"][0] + kg["band"][1])
     return dict(kg=kg, alpha=math.atan(c.key_taper), z_band=zb, t_band=kg["t"](zb),
-                z_edge=kg["z_edge"] - S.KEY_EDGE_LAND, z_tail=kg["z_tip"],
+                z_edge=kg["z_edge"] - S.KEY_EDGE_LAND, z_tail=kg["z_key"],
                 z_head=kg["z_head"], y_r=kg["y_r"])
 
 
@@ -91,31 +93,64 @@ def key_push(cfg: Config = CFG, push: float = KEY_PUSH_N, mu: float = 0.3) -> di
                 band_above_edge_mm=hb, tail_below_edge_mm=ht)
 
 
-def key_stroke(cfg: Config = CFG, band_N: float = 60.0) -> dict:
+def key_stroke(cfg: Config = CFG, bands=None) -> dict:
     """Estimate of how far the key travels down from its drawn (first touch)
-    position to build ``band_N`` at the band: the key bends as a beam on
-    the edge and the tail with the band overhanging the edge, each bearing
-    line yields a little (``COMPLIANCE``), and the slots and key may
-    be printed ``PRINT_SCATTER`` thicker or thinner.  Closure at the band
-    times 12 (the taper) is the travel."""
+    position until the band carries its preload, for each friction's band
+    force (``bands``: {mu: N}; default from ``key_push``) and each stiffness
+    in ``E_PLA``.  Before the band builds force the drawn gaps close: the
+    band's and the back wall's CAD offsets, the seat pads' (normal to their
+    45 deg faces), and the key's tip-back about the land through its tail's
+    channel clearance (seen at the band).  Then the key bends as a beam on
+    the land and the tail with the band overhanging the land, and each
+    bearing line yields a little (``COMPLIANCE``); the tail goes down with
+    the key, so the lever is taken at the final depth.  Closure at the band
+    times 12 (the taper) is the travel; the slots and the key may also print
+    ``PRINT_SCATTER`` thicker or thinner.  The stroke must stay within the
+    budget, which lies short of the end of the taper over the band and of
+    the channel; the head and its pull hole must stay above the roof."""
     c = cfg.crank
     k = _key_points(cfg)
-    a_ = k["z_band"] - k["z_edge"]
-    L_ = k["z_edge"] - k["z_tail"]
+    kg = k["kg"]
+    if bands is None:
+        bands = {mu: key_push(cfg, KEY_PUSH_N, mu)["band_N"] for mu in KEY_MU}
+    elif not isinstance(bands, dict):
+        bands = {None: float(bands)}
+    a_ = k["z_band"] - k["z_edge"]                    # band above the land's edge (both fixed)
+    L0 = k["z_edge"] - k["z_tail"]                    # tail below it at first touch
     I_ = c.key_w * S.KEY_T_TAIL ** 3 / 12.0
-    out = {}
-    for E in E_PLA:
+    pads = S.HOOD_PAD * math.sqrt(2.0)                # the hood's travel into the 90 deg V
+
+    def closure(band_N, E, s):
+        L_ = L0 + s
+        gaps = S.VSEAT_OFFSET + S.VSEAT_OFFSET + pads + kg["tail_clear"] * a_ / L_
         bend = band_N * a_ ** 2 * (L_ + a_) / (3.0 * E * I_)
         local = band_N * (COMPLIANCE["band"] + COMPLIANCE["edge"] * ((L_ + a_) / L_) ** 2
                           + COMPLIANCE["tail"] * (a_ / L_) ** 2)
-        closure = bend + local + S.HOOD_PAD + S.VSEAT_OFFSET
-        out[E] = closure / c.key_taper
-    lo, hi = min(out.values()), max(out.values())
+        return gaps, gaps + bend + local
+
+    rows = []
+    for mu, band_N in bands.items():
+        for E in E_PLA:
+            t = 0.0
+            for _ in range(30):
+                gaps, cl = closure(band_N, E, t)
+                t = cl / c.key_taper
+            rows.append(dict(mu=mu, E_MPa=E, band_N=float(band_N), travel_mm=float(t),
+                             gaps_mm=float(gaps / c.key_taper)))
+    lo = min(r["travel_mm"] for r in rows)
+    hi = max(r["travel_mm"] for r in rows)
     scatter = PRINT_SCATTER / c.key_taper
-    return dict(band_N=band_N, travel_mm=(lo, hi), scatter_mm=scatter,
-                deepest_mm=hi + scatter, budget_mm=S.KEY_STROKE,
-                head_gap_at_deepest_mm=S.KEY_HEAD_GAP + S.KEY_STROKE - (hi + scatter),
-                ok=hi + scatter <= S.KEY_STROKE)
+    deepest, shallowest = hi + scatter, max(lo - scatter, 0.0)
+    head0 = S.KEY_STROKE + S.KEY_HEAD_GAP             # head's underside above the roof at first touch
+    hole0 = head0 - 0.4 - 0.5 * S.KEY_HOLE_D          # the pull hole's centre, likewise
+    ok = (deepest <= S.KEY_STROKE < kg["cover_mm"] and S.KEY_STROKE < kg["channel_mm"]
+          and hole0 - deepest > 0.5 * S.KEY_HOLE_D)
+    return dict(rows=rows, travel_mm=(lo, hi), scatter_mm=scatter, deepest_mm=deepest,
+                shallowest_mm=shallowest, budget_mm=S.KEY_STROKE, cover_mm=kg["cover_mm"],
+                channel_mm=kg["channel_mm"], head_mm=(head0 - hi, head0 - lo),
+                head_with_scatter_mm=(head0 - deepest, head0 - shallowest),
+                hole_with_scatter_mm=(hole0 - deepest, hole0 - shallowest),
+                head_gap_at_deepest_mm=head0 - deepest, ok=bool(ok))
 
 
 # ------------------------------------------------------------- contact model
@@ -223,6 +258,7 @@ def _loads(cfg: Config, statics: dict | None):
     c_h = np.array(hood.Center().toTuple())
     c_k = np.array(key.Center().toTuple()) + np.array([kg["x"], kg["y_r"], kg["z_tip"]])
     return dict(x_sp=x_sp, x_jn=x_jn, k_sp=k_sp, k_jn=k_jn, s_sp=s_sp, s_jn=s_jn,
+                r_arm=cfg.crank.crank_r,
                 axis=np.array([0.0, tb["yc"], tb["zc"]]), crank_force=crank_force,
                 w_h=w_h, w_k=w_k, c_h=c_h, c_k=c_k,
                 stop_in=np.array([tb["xc"], tb["yc"] + 2.1, tb["zc"]]),
@@ -279,9 +315,13 @@ class HoodModel:
                     Fr[i, len(cols) - 1] = 1.0
         return np.array(cols).T, Fr, band, o
 
-    def _load_vec(self, o: np.ndarray, u: np.ndarray | None, unit: bool) -> np.ndarray:
+    def _load_vec(self, o: np.ndarray, u: np.ndarray | None, unit: bool,
+                  arm: float | None = None) -> np.ndarray:
         """Load wrench (12) of the knob force ``u`` (unit = per newton of knob
-        force, else the fixed part: service loads aligned with it, weights)."""
+        force, else the fixed part: service loads aligned with it, weights).
+        ``arm``: the crank arm's direction (radians about the crank axis from
+        +y), at which an axial knob force acts ``crank_r`` off the axis; its
+        couple goes to the two bearings as equal and opposite radial loads."""
         ld = self.ld
         w = np.zeros(12)
 
@@ -292,8 +332,12 @@ class HoodModel:
             if u is None:
                 return w
             rad = np.array([0.0, u[1], u[2]])
-            for x, kk in ((ld["x_sp"], ld["k_sp"]), (ld["x_jn"], ld["k_jn"])):
-                v = kk * rad
+            cpl = np.zeros(3)
+            if arm is not None and abs(u[0]) > 1e-12:
+                cpl = (ld["r_arm"] * u[0] / (ld["x_jn"] - ld["x_sp"])
+                       * np.array([0.0, math.cos(arm), math.sin(arm)]))
+            for x, kk, sg in ((ld["x_sp"], ld["k_sp"], 1.0), (ld["x_jn"], ld["k_jn"], -1.0)):
+                v = kk * rad + sg * cpl
                 if np.linalg.norm(v) > 1e-12 and _on_hood(v):
                     add(0, v, ld["axis"] + np.array([x, 0.0, 0.0]))
             if abs(u[0]) > 1e-12:
@@ -313,21 +357,38 @@ class HoodModel:
                         add(0, v, ld["axis"] + np.array([x, 0.0, 0.0]))
         return w
 
-    def max_force(self, u, band_N: float, mu_pad: float, mu_key: float) -> float:
+    def max_force(self, u, band_N: float, mu_pad: float, mu_key: float, arm="worst") -> float:
         """Largest knob force along ``u`` with equilibrium, the hood against
         either axial step (0 if none even at zero knob force; capped at
-        200 N)."""
-        best = 0.0
-        for which in ("step_in", "step_out"):
-            self.use_step(which)
-            best = max(best, self._max_force(u, band_N, mu_pad, mu_key))
-        self.cons = self.all
-        return best
+        200 N).  ``arm``: the crank arm's direction in radians, or "worst":
+        the least over ``ARM_DEG`` (the crank can stand anywhere when the knob
+        is pushed; only an axial force depends on it)."""
+        return self.max_force_arm(u, band_N, mu_pad, mu_key, arm)[0]
 
-    def _max_force(self, u, band_N: float, mu_pad: float, mu_key: float) -> float:
+    def max_force_arm(self, u, band_N: float, mu_pad: float, mu_key: float, arm="worst"):
+        """(largest knob force along ``u``, the arm direction in degrees that
+        gives it; None when it does not matter)."""
+        if abs(u[0]) <= 1e-12:
+            arms = [None]
+        elif arm == "worst":
+            arms = [math.radians(a) for a in ARM_DEG]
+        else:
+            arms = [arm]
+        worst = (math.inf, None)
+        for a in arms:
+            best = 0.0
+            for which in ("step_in", "step_out"):
+                self.use_step(which)
+                best = max(best, self._max_force(u, band_N, mu_pad, mu_key, a))
+            self.cons = self.all
+            if best < worst[0]:
+                worst = (best, None if a is None else math.degrees(a))
+        return worst
+
+    def _max_force(self, u, band_N: float, mu_pad: float, mu_key: float, arm=None) -> float:
         A, Fr, band, o = self._matrix(mu_pad, mu_key)
         n = A.shape[1]
-        L1 = self._load_vec(o, u, True)
+        L1 = self._load_vec(o, u, True, arm)
         L0 = self._load_vec(o, u, False)
         # variables: contact weights (n), F; A x + L1 F + L0 = 0; band sum = band_N
         Aeq = np.hstack([A, L1[:, None]])
@@ -408,17 +469,17 @@ def hood_seat(cfg: Config = CFG, statics: dict | None = None) -> dict:
     cases = {}
     for mu in KEY_MU:
         kp = key_push(cfg, KEY_PUSH_N, mu)
-        lims = [(hm.max_force(u, kp["band_N"], mu, mu), u) for u in dirs]
+        lims = [(*hm.max_force_arm(u, kp["band_N"], mu, mu), u) for u in dirs]
         worst = min(lims, key=lambda t: t[0])
         lims0 = [hm.max_force(u, kp["band_N"], 0.0, mu) for u in dirs]
         cases[f"{mu:.1f}"] = dict(
             key=kp, knob_force_limit_N=worst[0],
-            worst_direction=[round(float(v), 3) for v in worst[1]],
+            worst_direction=[round(float(v), 3) for v in worst[2]], worst_arm_deg=worst[1],
             knob_force_limit_no_pad_friction_N=min(lims0),
             rest_mu=hm.rest_mu(kp["band_N"]))
     worst_mu = min(cases, key=lambda k: cases[k]["knob_force_limit_N"])
     w = cases[worst_mu]
-    stroke = key_stroke(cfg, max(c["key"]["band_N"] for c in cases.values()))
+    stroke = key_stroke(cfg, {mu: cases[f"{mu:.1f}"]["key"]["band_N"] for mu in KEY_MU})
     crank_force = hm.ld["crank_force"]
     rest = max(c["rest_mu"] for c in cases.values())
     lock_min = min(c["key"]["lock_factor"] for c in cases.values())
@@ -439,5 +500,7 @@ def hood_seat(cfg: Config = CFG, statics: dict | None = None) -> dict:
                        "points of their faces with 8-sided friction pyramids (seat pads' two V "
                        "faces, band, the stand's edge land and channel on the key, the hood's "
                        "axial steps one at a time); band normal force fixed at the preload; knob force "
-                       f"in {len(dirs)} directions incl. along the crank, service loads aligned with it, "
-                       "weights; push, friction and compliance ASSUMED")
+                       f"in {len(dirs)} directions incl. along the crank, an axial force with its couple "
+                       f"about the crank arm at every {ARM_DEG[1] - ARM_DEG[0]} deg, service loads aligned "
+                       "with it, weights; the key's stroke with the drawn gaps it closes first, at every "
+                       "friction; push, friction and compliance ASSUMED")
