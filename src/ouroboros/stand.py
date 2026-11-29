@@ -456,11 +456,21 @@ def _sections(cfg: Config):
             (tb["xt"], tb["x1"], tb["rj"])]
 
 
+CHEEK_RELIEF = 0.3        # the cheek face stands back this far outside the pinion's end face, so
+CHEEK_RELIEF_R = 9.6      # the toe corners of the tilted pinion's teeth (r ~12) clear it; the end
+                          # face (r < 9.13) still stops against the face inside this radius
+
+
 def _seat_cuts(cfg: Config) -> list:
-    """Cavities on the crank axis: spigot bore, pinion tray, journal bore."""
+    """Cavities on the crank axis: spigot bore, pinion tray (with the cheek
+    face's relief outside the pinion's end face), journal bore."""
     tb = tower_box(cfg)
+    relief = (_xcyl(tb["xc"] - CHEEK_RELIEF, tb["xc"] + 0.01, tb["yc"], tb["zc"], tb["rp"])
+              .cut(_xcyl(tb["xc"] - CHEEK_RELIEF - 1.0, tb["xc"] + 1.0, tb["yc"], tb["zc"],
+                         CHEEK_RELIEF_R)))
     return [_xcyl(tb["x0"] - 1, tb["xc"], tb["yc"], tb["zc"], tb["rs"]),
             _xcyl(tb["xc"], tb["xt"], tb["yc"], tb["zc"], tb["rp"]),
+            relief,
             _xcyl(tb["xt"] - 1, tb["x1"] + 1, tb["yc"], tb["zc"], tb["rj"])]
 
 

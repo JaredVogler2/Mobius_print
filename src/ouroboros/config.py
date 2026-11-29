@@ -177,8 +177,9 @@ class Bearer:
     pinion_a0: float = 61.45      # pinion teeth run to here, bearer starts (0.61 past the ring's
                                   # trimmed heel)
     pinion_a1: float = 63.6
-    ring_a0: float = 62.35        # ring lip contact starts 0.9 past the pinion tooth ends: the
-                                  # crank's end float and tilt slide the bearer up to 0.7 under it
+    ring_a0: float = 62.55        # ring lip contact starts 1.1 past the pinion tooth ends: the
+                                  # crank's end float and tilt slide the bearer up to 0.75 under it
+                                  # (v0.4.2: was 62.35, 0.16 mm from the tooth heels at the envelope)
     ring_a1: float = 63.2
     collar_r: float = 11.0        # pinion collar radius below the 45 deg cone
     collar_len: float = 1.0

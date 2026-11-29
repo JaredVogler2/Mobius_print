@@ -92,7 +92,8 @@ def _chamfer_frustum(w: float, h: float, c: float) -> cq.Shape:
 SLOT_T_EXTRA = 0.15       # extra tangential clearance of a tenon slot: the segment's V-seat, not
                           # the slot, locates it along the ring (no double fit)
 LIP_ROOT = 0.8            # radial width of the lip's root on the ring's back face (two perimeters)
-LIP_RELIEF = 1.8          # slope of the lip's inner relief (axial per radial): it recedes from
+LIP_RELIEF = 1.45         # slope of the lip's inner relief (axial per radial; v0.4.2: was 1.8, the lip
+                          # now starts 0.2 mm further out along the cone): it recedes from
                           # the pinion's tooth heels faster than 45 deg, and still only narrows
                           # upwards in print (no overhang)
 
