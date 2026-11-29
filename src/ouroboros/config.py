@@ -247,7 +247,8 @@ class Crank:
     xpin_d: float = 2.2           # cross pin pinion <-> shaft
     key_w: float = 4.8            # hood key (wedge): width along the crank axis (its slot in the
                                   # hood is a 5.0 mm bridge in print)
-    key_t: float = 4.5            # ... thickness (front to rear) above its taper
+    key_t: float = 5.45           # ... thickness (front to rear) above its taper (v0.4.3: the
+                                  # taper runs 15.0 mm from a 4.2 mm tail: over the band for its whole stroke)
     key_taper: float = 1.0 / 12.0 # ... taper of its front face (self-locking: < mu 0.15)
 
 
@@ -293,7 +294,7 @@ class Config:
     colors: Colors = field(default_factory=Colors)
     envelope_target: float = 195.0
     envelope_limit: float = 203.2
-    version: str = "0.4.2"
+    version: str = "0.4.3"
     # DIGITAL PROTOTYPE | PRINT-READY PROVISIONAL | PHYSICALLY VERIFIED (only after the owner's G5)
     release_label: str = "DIGITAL PROTOTYPE"
 

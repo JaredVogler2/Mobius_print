@@ -94,14 +94,20 @@ def test_crank_extremes_follow_the_bearings():
     """The crank's extreme poses come from its real bearing, fit and stop
     surfaces: end float -0.15 / +0.30 (pinion face on the cheek; hub, sleeve
     flange and tower), the 0.2 radial play towards and away from the ring
-    plus the hex plays (the hood is clamped: it adds nothing), the pinion
-    rocking no more than its hex bore allows, and bounded tilts, yaws and
-    tilt/yaw mixes."""
+    plus the hex plays, the pinion rocking no more than its hex bore allows,
+    and bounded tilts, yaws and tilt/yaw mixes.  The hood is clamped by its
+    key wherever it sits within its steps' axial play: it only shifts along
+    the crank, by no more than that play."""
     from ouroboros import drive as D
+    from ouroboros import stand as S
     from ouroboros import tolerance as TL
     cc = TL.crank_cases(CFG)
     f = CFG.fits
-    assert all(np.allclose(cp.hood, np.eye(4)) for cp in cc.values())
+    ax = TL.crank_frame(CFG)[:3, 0]
+    for k, cp in cc.items():
+        d = cp.hood[:3, 3]
+        assert np.allclose(cp.hood[:3, :3], np.eye(3)) and np.allclose(np.cross(d, ax), 0.0, atol=1e-9)
+        assert abs(cp.info["hood_shift_mm"]) <= S.HOOD_FIT + 1e-6, (k, cp.info)
     assert abs(cc["crank_in"].info["end_float_mm"] + f.axial_play) < 0.01
     assert abs(cc["crank_out"].info["end_float_mm"] - 2 * f.axial_play) < 0.01
     hexr = f.hex / math.cos(math.pi / 6)
@@ -119,6 +125,24 @@ def test_crank_extremes_follow_the_bearings():
     for a in TL.COMB_DEG:                       # the mixes reach about as far as the pure motions
         i = cc[f"comb_{a:03d}"].info
         assert 0.8 < math.hypot(i["tilt_deg"], i["yaw_deg"]) < 2.0, (a, i)
+
+
+def test_direction_refinement_uses_the_same_programme():
+    """U9: the refinement's ``dir_*`` mixes are the gated ``comb_*`` mixes'
+    programme at other angles (identical poses at the gated angles)."""
+    from ouroboros import tolerance as TL
+    cc = TL.crank_cases(CFG, margin=-0.05)
+    for a in (30, 300):
+        for suf in ("", "_out"):
+            p = TL.crank_pose(f"dir_{a:03d}{suf}", CFG, margin=-0.05)
+            assert np.allclose(p.crank, cc[f"comb_{a:03d}{suf}"].crank, atol=1e-6), (a, suf)
+            assert np.allclose(p.hood, cc[f"comb_{a:03d}{suf}"].hood, atol=1e-6), (a, suf)
+    assert TL.direction_of("yaw_minus") == ("free", 270)
+    assert TL.direction_of("float_out_tilt_down") == ("out", 180)
+    assert TL.direction_of("dir_305_out") == ("out", 305.0)
+    assert TL.direction_of("crank_in") is None
+    i = TL.crank_pose("dir_305", CFG, margin=-0.05).info
+    assert 0.8 < math.hypot(i["tilt_deg"], i["yaw_deg"]) < 2.0, i
 
 
 def test_rotor_rests_on_rollers_and_bearer():

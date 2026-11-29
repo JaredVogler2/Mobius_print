@@ -46,7 +46,7 @@ rollers, and step 6 checks seating.
     clearance 0.05 mm larger than drawn and both rollers sitting back in their fits.
   - If the rim touches, the pinion sits lower than modelled, or the bearer or lip carries
     flash.
-- **Hood key** (step 3). Push the key down with about 3 kg (feel it on a kitchen scale first;
+- **Hood key** (step 3). *Known issue (fourth review, U1/U2): as drawn, the key may end almost flush with the roof and the hood may move under a rearward push on the knob; a redesign is pending, so the figures below are the superseded v0.4.2 model.* Push the key down with about 3 kg (feel it on a kitchen scale first;
   press with a screwdriver handle if your thumb hurts); about 4 mm of it stays above the roof.
   Then push the hood gently towards the rear at each end, and push the knob sideways and up and
   down (about 0.3 kg): the hood must not move at all. The model assumes that 3 kg push and a

@@ -8,8 +8,8 @@ FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;
 DATA;
 #1 = PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,(#2));
-#2 = PRODUCT('Open CASCADE STEP translator 7.9 6',
-  'Open CASCADE STEP translator 7.9 6','',(#3));
+#2 = PRODUCT('pinion',
+  'pinion','',(#3));
 #3 = PRODUCT_CONTEXT('',#4,'mechanical');
 #4 = APPLICATION_CONTEXT(
   'core data for automotive mechanical design processes');

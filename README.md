@@ -24,7 +24,7 @@ Do not label the final design physically validated until a real printed assembly
 
 ## Project status (added by the build)
 
-**DIGITAL PROTOTYPE — version 0.4.2, never printed; it answers the third independent review, and a fourth (re-review) is pending (`docs/STATUS.md`, `docs/FINAL_REPORT.md`).** The sculpture built here is
+**DIGITAL PROTOTYPE — version 0.4.2, never printed. The fourth independent review kept this label: the hood key that clamps the crank's hood does not hold it as modelled and cannot be pulled out as documented (`docs/STATUS.md`, `docs/FINAL_REPORT.md`, `docs/reviews/REVIEW_v0.4.2.md`).** The sculpture built here is
 the owner-selected **slatted Möbius knot band**: a 68 mm wide, 7 mm thick band of 60 flat
 slats (12 printable segments) that turns as one piece on a hidden bevel ring gear, driven by
 a side crank. The rotor rides on two V rollers and rests on the pinion through a pitch-cone

@@ -1,14 +1,15 @@
 # OUROBOROS — final report (stage 08)
 
-**Release label: DIGITAL PROTOTYPE — version 0.4.1 (third independent review pending).**
-Version 0.4.1 closes the open design margins of the second independent review, and its full
-validation passes every digital check (`VALIDATION_RESULTS.md`). The label changes only after
-a third independent review (last section). **Never printed, never physically tested.**
+**Release label: DIGITAL PROTOTYPE — version 0.4.2.** Version 0.4.2 answers the third
+independent review, and its full validation passes every digital check (`VALIDATION_RESULTS.md`).
+The fourth independent review kept DIGITAL PROTOTYPE: the hood key, which replaced the cap pin,
+does not hold the hood as modelled (U1) and cannot be pushed home and pulled out as documented
+(U2) (last section). **Never printed, never physically tested.**
 
 | Label | Meaning | Is this release there? |
 |---|---|---|
-| **DIGITAL PROTOTYPE** | CAD exists, mechanism proven on solids, not ready to print the full set | **this release, until the third review** |
-| PRINT-READY PROVISIONAL | printable files, BOM, guides and digital evidence complete; every fit is an *assumed* value | the candidate for v0.4.1 — decided by the third review |
+| **DIGITAL PROTOTYPE** | CAD exists, mechanism proven on solids, not ready to print the full set | **this release (fourth review: U1, U2 open)** |
+| PRINT-READY PROVISIONAL | printable files, BOM, guides and digital evidence complete; every fit is an *assumed* value | not yet: needs U1 and U2 fixed and a re-review |
 | PHYSICALLY VERIFIED | a real printed assembly has run its full motion and the owner confirmed it | **no — nothing has been printed** |
 
 ## Start here (owner)
@@ -20,8 +21,8 @@ a third independent review (last section). **Never printed, never physically tes
    printer and filament": everything fits, one 1 kg spool is enough, and the PETG is not
    used. Print the coupons with the exact profile you will use for the parts.
 3. Print the coupons now: `calibration/stl/` → follow `calibration/MEASUREMENT_SHEET.md`. If you
-   already printed the v0.4.0 coupons, their results still count, except the fork and rim
-   coupons, which changed: reprint those two.
+   already printed coupons for an earlier version, their results still count, except the fork
+   coupon (v0.4.2: larger roller, D-shaped pin hole): reprint it.
 4. Fill in `calibration/measurements.yaml` and send it back. I adjust the clearances and
    regenerate.
 5. Then the sector rig (`docs/RIG.md`), the full set (`docs/PRINT_GUIDE.md`,
@@ -43,14 +44,14 @@ four self-adhesive bumper pads are recommended.
 |---|---|
 | Envelope incl. crank sweep | 191.6 × 172.0 × 166.8 mm (target 195, limit 203.2) |
 | Band | centreline radius 52 mm, width 68 mm, thickness 7 mm, half twist per turn |
-| Slats / printed segments | 60 flat slats (3° steps) in 12 segments of 5, joints 0.50 mm, each located by a clamped V-seat |
+| Slats / printed segments | 60 flat slats (3° steps) in 12 segments of 5, joints 1.0 mm (as wide as the slat seams), each located by a clamped seat: two pads and a V rib |
 | Drive | crank → hex shaft → bevel pinion 16 T → bevel ring gear 80 T (module 1.5) → 12 tusk tenons → 12 segments |
 | Ratio / repeat period | 5 crank turns = 1 turn of the band = one full repeat (colours included) |
-| Rotor support | 88° V rim Ø126 on **two V rollers** (Ø28, at ±40°); the ring's lip rests on the pinion's **pitch-cone bearer**, so the mesh depth is set by the gears; plane leaning back 45° |
+| Rotor support | 88° V rim Ø126 on **two V rollers** (Ø32, at ±40°); the ring's lip rests on the pinion's **pitch-cone bearer**, so the mesh depth is set by the gears; plane leaning back 45° |
 | Crank | axis 53.4 mm above the desk, handle radius 18 mm, on the right; two bearings straddle the pinion; end float −0.15 / +0.30 mm; backlash 1.2° at the handle |
-| Base | round plinth Ø172 × 12 mm, A-frame legs with roller forks, bottom post with catcher, crank tower with notch and pinned hood |
-| Parts | 37 printed (24 unique designs): stand, hood, cap pin, 2 rollers + 2 pins, track ring, 12 segments, 12 tusk keys, pinion, sleeve, crankshaft, knob, shaft pin |
-| Mass (estimate) | ≈ 356 g |
+| Base | round plinth Ø172 × 12 mm, A-frame legs with roller forks, bottom post with catcher, crank tower with notch and a hood clamped by a wedge key |
+| Parts | 37 printed (24 unique designs): stand, hood, hood key, 2 rollers + 2 pins, track ring, 12 segments, 12 tusk keys, pinion, sleeve, crankshaft, knob, shaft pin |
+| Mass (estimate) | ≈ 438 g (stand at 40 % infill) |
 | Colours | blue ×6 and purple ×6 segments, charcoal stand and hood, gray gears, rollers and shaft, accent knob / keys / pins; all-white works the same |
 
 Motion, one full repeat (16 frames, rendered from the CAD assembly transforms):
@@ -66,7 +67,7 @@ assembly paths):
 More:
 - `ARCHITECTURE.md`: mathematics, candidates, gear table, risk register;
 - `MECHANISM.md`: drive graph, rollers and bearer, crank stops, hood, tolerance extremes;
-- `DECISIONS.md`: D1–D49.
+- `DECISIONS.md`: D1–D59.
 
 ## Where it differs from the brief and from the reference picture — stated plainly
 
@@ -104,26 +105,27 @@ Kinds:
 | Every part is a valid single solid | S | OpenCascade `isValid`, solid count | 24 / 24 | `VALIDATION_RESULTS.md` |
 | Gear pair is conjugate | S | exact boolean of the tooth solids at 5 phases; bisection for free play | 0.000 mm³ interference; play 1.20° of crank (design 1.19°); transmission error ±0.031° | same |
 | The ring rests on the pinion's bearer | S | exact distance and boolean, bearer cone vs ring lip | 0.0000 mm, 0.0000 mm³ | same |
-| The mesh survives every crank extreme | S + M | 18 extremes of a five-body crank model (shaft, pinion and sleeve in their hex plays, hood free on its pin) with every clearance 0.05 mm larger; rotor at rest on rollers and bearer; exact booleans incl. both root lands; FCL tip clearance | tilt −2.76…+2.49°, yaw −2.83…+2.59°: 0.0000 mm³; smallest free play 0.119° (yaw); tip clearance ≥ 0.158 mm; lip overlap 0; rotor tip −1.24…+0.51°, never on the notch | same |
-| The rim clears the tower notch in service | S + M | rotor rest pose at each crank extreme | ≥ 0.353 mm (required 0.3) | same |
-| Contact parts touch only where meant | S | zone sub-solids, FCL on 0.01 mm tessellations, nominal and crank extremes | ≥ 0.301 mm (required 0.2) | same |
-| The pinion clears its housing | S | pinion minus spigot and end face vs tower and hood, crank extremes | ≥ 0.237 mm (required 0.2) | same |
-| The rotor stays seated both ways | M | quasi-static LP, one μ for rollers and teeth, either tooth flank, bearer friction not relied on, CoM ± 2.5 mm, every 30° of rotor | worst critical μ 0.547 (target 0.5); lightest seat 0.135 N at zero friction (required 0.05) | same |
+| The mesh survives every crank extreme | S + M | 34 extremes (pure motions, tilt/yaw mixes every 30°, float then tilt or mix) of a three-body crank model (shaft, pinion and sleeve in their hex plays; the hood clamped by its key) with every clearance 0.05 mm larger; rotor at rest on rollers (back in their fits) and bearer; exact booleans incl. both root lands; FCL tip clearance | tilt -1.76…+1.75°, yaw -1.75…+1.75°: 0.0000 mm³; smallest free play 0.231° (comb_300; ≥ 0.219° at the 24 extremes between the 30° directions, a coverage check); tip clearance ≥ 0.217 mm; lip overlap 0; rotor tip -0.25…+0.74°, never on the notch | same |
+| The rim clears the tower notch in service | S + M | rotor rest pose at each envelope crank extreme, rollers back in their fits | ≥ 0.393 mm (required 0.3) | same |
+| Contact parts touch only where meant | S | zone sub-solids, FCL on 0.01 mm tessellations, nominal and the same 34 envelope extremes | ≥ 0.235 mm (required 0.2) | same |
+| The pinion clears its housing | S | pinion minus spigot and end face vs tower and hood, nominal and the envelope extremes | ≥ 0.250 mm (required 0.2) | same |
+| The hood stays seated | M | the key's wedge statics after an assumed 30 N push (it tips back onto the roof); the hood on two pads, each inside the friction cone of its V, friction 0.2–0.4 on the key and the pads alike; knob force in every direction | net clamp 29–52 N; seated up to 5.6 N on the knob in its worst direction at μ 0.4 (required 4.0 N, ten times the cranking force; 3.9 N without friction at the pads); the key self-locks by ≥ 4.8×, bending ≤ 24 MPa | same |
+| The rotor stays seated both ways | M | quasi-static LP, one μ for rollers and teeth (tooth friction along the profile), either tooth flank, bearer friction not relied on, CoM ± 2.5 mm, every 30° of rotor | worst critical μ 0.539 (target 0.5); lightest seat 0.132 N at zero friction (required 0.05) | same |
 | Rigid joints do not interfere | S | exact booleans inside each rigid group | 0.0000 mm³ over 85 pairs | same |
-| Nothing collides over the full repeat | S | 900 poses at 2° of crank, FCL, by contact class | 0 collisions, 0 penetrations; free ≥ 1.53 mm; fits ≥ 0.15; guards ≥ 0.48 | same |
-| …also at every tolerance extreme | S + M | 22 cases (backlash 0.04 mm short of contact, 18 crank extremes with the rotor at rest, two band-yaw cases with the joints measured) × 180 poses | 0 collisions, 0 penetrations; free ≥ 0.74 mm; fits ≥ 0.05; guards ≥ 0.34; band joints ≥ 0.14 mm | same |
-| Segments keep their seams | S | V-seat tolerance yaw vs the yaw that closes a joint, every segment | clamped yaw ±0.25°; a joint closes at 0.66° (required 0.50°) | same |
+| Nothing collides over the full repeat | S | 900 poses at 2° of crank, FCL, by contact class, the rotor at rest with the rollers back in their fits | 0 collisions, 0 penetrations; free ≥ 1.21 mm; fits ≥ 0.15; guards ≥ 0.57 | same |
+| …also at every tolerance extreme | S + M | 32 cases (backlash 0.04 mm short of contact, the crank extremes with the rotor at rest, band yaw and tilt cases with the joints measured) × 180 poses | 0 collisions, 0 penetrations; free ≥ 1.15 mm; fits ≥ 0.05; guards ≥ 0.52; band joints ≥ 0.29 mm | same |
+| Segments keep their seams | S | seat tolerance (a 0.05 mm rib error) vs the yaw and tilt that close a joint, every segment | clamped ±0.28° yaw, ±0.30° tilt; a joint closes at 1.34° yaw (required 0.55°) and 0.79° tilt (required 0.60°) | same |
 | Every assembly step is possible | S | 9 paths walked on the meshes, the moved part against everything, rotor resting where it would | all 9 clear | same |
-| Every part prints without support | S | layer-on-layer reach and steep-facet regions of every exported STL | production parts: reach ≤ 1.03 mm, largest drooping region 2.6 mm²; rig parts and coupons listed (one coupon's horizontal bore crowns: 18 mm², a calibration piece) | same |
+| Every part prints without support | S | layer-on-layer reach and steep-facet regions of every exported STL | production parts: reach ≤ 2.52 mm (the hood key's slot, a 5 mm bridge), no drooping region over the limit; rig parts and coupons listed | same |
 | No sliver on a functional part | S | wall thickness by rays to the opposite face | every functional production part clear; knife edges on the stand and hood listed (cosmetic) | same |
-| Band follows the reference surface | S | 156 exact sections | max error 1.49°, rms 0.75° (target ≤ 5°) | same |
+| Band follows the reference surface | S | 156 exact sections | max error 1.49°, rms 0.74° (target ≤ 5°) | same |
 | Fits in the envelope | S | bounding box over the cycle incl. crank sweep | 191.6 × 172.0 × 166.8 mm | same |
 | STL files are sound and match the BOM | S | re-import: watertight, one body, volume within 1 %; manifest = assembly = BOM | 24 production + 2 rig + 9 coupon files | `output/release/manifest.json` |
-| Stable on the desk | E | centre of mass vs footprint | CoM 78 mm inside the rim; ≈ 1.6 N push at the top starts tipping | `VALIDATION_RESULTS.md` |
-| Light to crank | E | seating model, μ 0.2–0.45 | 0.19–0.46 N at the handle | same |
-| Pinion is the weak link | E | Lewis bending at an assumed 20 MPa | ≈ 0.53 N·m at the crank | same |
-| Mass | E | volume × 1.24 g/cm³ × assumed solidity | ≈ 356 g | manifest |
-| All fit clearances; the hood's give | A | `config.Fits`: rotating 0.20, snug 0.10, hex 0.05, press 0.05, axial 0.15; hood 0.15 per face, cap pin 0.10 per side | to be replaced by coupon and rig results | `calibration/` |
+| Stable on the desk | E | centre of mass vs footprint | CoM 77 mm inside the rim; ≈ 2.0 N push at the top starts tipping | `VALIDATION_RESULTS.md` |
+| Light to crank | E | seating model, μ 0.2–0.45 | 0.18–0.40 N at the handle | same |
+| Pinion is the weak link | E | Lewis bending at an assumed 20 MPa (crowning concentrates load at mid-face: optimistic) | ≈ 0.53 N·m at the crank | same |
+| Mass | E | volume × 1.24 g/cm³ × assumed solidity | ≈ 438 g | manifest |
+| All fit clearances; the hood key's push and friction | A | `config.Fits`: rotating 0.20, snug 0.10, hex 0.05, press 0.05, axial 0.15; key pushed home with 30 N (3 kg), friction 0.2–0.4 | to be replaced by coupon, rig and commissioning results | `calibration/` |
 | It works when printed | P | — | **no data** | `PHYSICAL_TEST_LOG.md` (empty) |
 
 The collision sweep is sampled, not a continuous proof. Mesh distances carry about ±0.05 mm.
@@ -140,7 +142,7 @@ for the precision parts (`PRINT_GUIDE.md`).
 |---|---|---|---|---|---|---|---|
 | band_01 … band_12 | 1 each | blue 01–06, purple 07–12 | 0.20 | 3 | 15 % | yes | numbered joint face |
 | track_ring | 1 | gray | 0.16 | 4 | 40 % | yes | plain front face, teeth up |
-| stand | 1 | charcoal | 0.20 | 4 | 15–40 % | no | as modelled |
+| stand | 1 | charcoal | 0.20 | 4 | 40 % | no | as modelled |
 | crank_cap (hood) | 1 | charcoal | 0.20 | 4 | 25 % | yes | flat rear face |
 | roller | 2 (+1) | gray | 0.16 | 4 | 100 % | no | flat face |
 | pinion | 1 (+2) | gray | 0.16 | 4 | 100 % | yes | collar |
@@ -148,7 +150,8 @@ for the precision parts (`PRINT_GUIDE.md`).
 | crankshaft | 1 | gray | 0.20 | 4 | 100 % | yes | a hex flat |
 | knob | 1 | accent | 0.20 | 3 | 30 % | no | open end |
 | tusk_key | 12 (+3) | accent | 0.16 | 4 | 100 % | no | flat face |
-| pin_cap, pin_shaft, pin_roller | 1 (+1), 1 (+2), 2 (+2) | accent | 0.16 | 4 | 100 % | no | print flat |
+| key_hood | 1 (+1) | accent | 0.16 | 4 | 100 % | no | on its side |
+| pin_shaft, pin_roller | 1 (+2), 2 (+2) | accent | 0.16 | 4 | 100 % | no | print flat |
 
 Full guide, plates and slicer notes: `PRINT_GUIDE.md`. Quantities and masses: `BOM.csv`.
 
@@ -175,9 +178,9 @@ make all
 
 It needs [uv](https://docs.astral.sh/uv/), ffmpeg, and Xvfb when headless. It:
 - creates the locked environment (Python 3.12);
-- exports every file and runs the full validation (about 75 minutes) and the complete test
+- exports every file and runs the full validation (about 105 minutes) and the complete test
   suite;
-- renders, and writes the release archive `output/OUROBOROS-v0.4.1-<label>.zip`.
+- renders, and writes the release archive `output/OUROBOROS-v0.4.2-<label>.zip`.
 
 Single steps: `make build`, `make validate`, `make test-all`, `make render`.
 
@@ -186,21 +189,22 @@ Single steps: `make build`, `make validate`, `make test-all`, `make render`.
 | # | Risk | Why it is open | How it gets closed |
 |---|---|---|---|
 | 1 | Printed fits differ from the assumed clearances | no printer data | coupons → `config.Fits` → regenerate |
-| 2 | The hood gives more than modelled. It is held by one vertical pin, so besides settling down its ramp it can turn about the pin (modelled up to 0.8°; the pinion then sits up to 0.79 mm low) | two printed 45° faces and one pin fit | the bearer keeps the mesh depth; the rear notch flank has 1.40 mm; the crowned teeth keep play at the modelled extremes; rig and commissioning check of the hood's give at both ends. A second pin or a drawbore would remove most of it (a later refinement) |
+| 2 | The hood key is pushed home with less than the assumed 3 kg, friction is above 0.4, or the clamp relaxes (PLA creep) | a hand-pushed printed wedge | the wedge takes up every clearance even without preload, so the hood cannot back out; with 3 kg and friction 0.2–0.4 both seat pads hold up to 5.6 N on the knob in its worst direction (friction at the pads relied on; 3.9 N without it); the key is pushed home at commissioning and after a week; a 0.2 mm thicker key is the remedy |
 | 3 | The pinion and sleeve rock on the hex shaft if their printed bores are loose | the model assumes 0.05 mm per flat | the hex coupon picks the tightest hand fit |
 | 4 | Rollers or the rim's V print rough: ticking, uneven drag | printed profiles | fork and rim coupons; rig |
-| 5 | Sculpture is light (≈ 356 g): a small push at the top tips it, and the handle force can skid it | geometry + mass | bumper pads, more plinth infill; commissioning check |
+| 5 | Sculpture is light (≈ 438 g): a small push at the top (2.0 N) tips it, and the handle force can skid it | geometry + mass | stand at 40 % infill or more, bumper pads; commissioning check |
 | 6 | Pinion tooth strength | estimate only | deliberate replaceable weak link, 2 spares |
 | 7 | Warped ring or stand (large flat parts) | printer dependent | cool on the bed; rig ring first |
 | 8 | Knife edges on the stand and hood where cut volumes meet | cosmetic | listed in `VALIDATION_RESULTS.md`; trim |
-| 9 | Seating relies on the friction model: seated up to μ 0.55 with one μ for rollers and teeth | analysis, not test | rig handle force; stage 6 of commissioning: crank both ways with no hand on the rotor |
-| 10 | The bearer lip's contact prints as a terrace of one or two layers (it lies on the ring's pitch cone, 11° from the bed) | geometry of a printed cone | the rig ring carries the real lip: its backlash measurement checks the depth |
+| 9 | Seating relies on the friction model: seated up to μ 0.54 with one μ for rollers and teeth (tooth friction along the profile) | analysis, not test | rig handle force; stage 6 of commissioning: crank both ways with no hand on the rotor |
+| 10 | The bearer lip's contact prints as a terrace of about one layer (it lies on the ring's pitch cone, 11° from the bed) | geometry of a printed cone | 0.08 mm variable layers over the lip's band (`PRINT_GUIDE.md`); the rig measures the free play at four ring positions |
+| 11 | Band seams: 1.0 mm joints read as slightly wider than v0.4.1's 0.5 mm | design choice (D53): as wide as the slat seams, open at twice the seat tolerance | owner's judgement against the reference picture after the rig's three segments |
 
 ## Independent review (stage 08)
 
 Stage 08 asks for a skeptical independent audit, fixes for every critical and major issue
 (or a blocked release), and a re-run after edits. It has been done for v0.3.0, v0.4.0 and
-v0.4.1, each time by a separate reviewer agent. Each worked on a read-only clone, reproduced
+v0.4.1, each time by a separate reviewer agent, and v0.4.2 is being re-reviewed. Each worked on a read-only clone, reproduced
 the build, and ran its own exact OpenCascade and mesh checks rather than relying on the
 project's tests. The reports are in `docs/reviews/`.
 
@@ -318,19 +322,113 @@ Found while closing them (before the third review):
 
 v0.4.1's full validation (`VALIDATION_RESULTS.md`): **DIGITAL CHECKS PASS** (35 of 35 checks, 70 minutes).
 
-### Third review (v0.4.1)
+### Third review (v0.4.1, snapshot `0c43410`): keep DIGITAL PROTOTYPE
 
-Pending. A separate reviewer agent audits the snapshot that carries this report; its report
-will be `docs/reviews/REVIEW_v0.4.1.md`.
+> "PRINT-READY PROVISIONAL is not yet justified, but it is now close." The second review's
+> conditions were met (N1 fully), the build reproduced byte for byte, and the reviewer's own
+> mesh check matched the project's within 0.04° of play. What blocked the label were three
+> places where a gated claim rested on a freedom the model left out.
+
+| ID | Finding (short) | What v0.4.2 changed | Evidence now (v0.4.2 validation) |
+|---|---|---|---|
+| T1 major | the crank model was incomplete: the cap pin could tilt in its 11.5 mm blind hole, every printed pin carried a 0.25 mm print flat, combined tilt+yaw poses were never tried; under the 0.05 mm envelope this left 0.03–0.11° of play and 0.20 mm at the notch | **hood key** (D50): a 1:12 wedge drives the hood into the tower's V onto two seat pads and holds it with preload; the cap pin and the hood's freedoms are gone (three-body model); tilt/yaw mixes every 30° at free and full float, 34 cases (D51) | extremes at the envelope: tilt -1.76…+1.75°, yaw -1.75…+1.75° (were ±2.8°); free play ≥ 0.231° per side (≥ 0.219° at the 24 extremes between the 30° directions); tip clearance ≥ 0.217 mm; notch ≥ 0.393 mm; hood seated to 5.6 N on the knob in its worst direction (3 kg push, friction 0.4; D58) |
+| T2 major | the rotor rest kept the rollers at their drawn place; in their own fits the ring sat 0.39 mm lower and the "never touched" catcher was 0.108 mm away (0 with a pin flat facing the load) | rollers sit back in their fits in every rest pose and in the sweep, with the parts moved; catcher 1.0 mm; roller pins keyed by D holes, flat along the ring (D52) | catcher ≥ 0.36 mm at every envelope crank extreme (rollers back in their fits, every clearance 0.05 mm larger); notch and catcher ≥ 0.57 mm over the full-cycle sweep |
+| T3 major | the tusk key pulled 5.1 mm from the single V rib while the foot stood 0.15 mm off the ring: every segment tipped 1.3°, ±0.43° per 0.05 mm seat error; joints touched at 0.39–0.68° | two seat pads at the foot's joint end, the rib at the far end of a 12 mm foot, the key's pull between them (9.5 mm apart); 1.0 mm joints; tilt added to the segment gate (D53) | clamped ±0.30° tilt and ±0.28° yaw; joints close only at 0.79° tilt and 1.34° yaw (twice the tolerance: 0.60° and 0.55°) |
+| T4 minor | with tooth friction along the profile the seating margin fell to μ 0.495 | profile friction in the model; rollers r 16 (D54) | worst critical μ 0.539; lightest seat 0.132 N |
+| T5 minor | zone and housing gates ran at the drawn poses (lip 0.145, housing 0.154 mm at the envelope) | both gates at the same envelope poses as the mesh check (D51) | zones ≥ 0.235 mm, housing ≥ 0.250 mm (required 0.2) |
+| T6 minor | the lip's contact prints as about one layer (N8) | 0.08 mm variable layers over the lip's band; the rig measures the free play at four ring positions (D57) | band 9.59–9.71 mm above the bed (`VALIDATION_RESULTS.md`, minimum features) |
+| T7 minor | the roller pins cannot be drawn out with pliers | ASSEMBLY: tip the stand forward until the pin slides out; warning not to tip the sculpture | `ASSEMBLY.md`, Service |
+| T8 minor | stale hand-typed numbers in the documents | regenerated from this validation | this report, `MECHANISM.md`, `ARCHITECTURE.md`, `PRINT_GUIDE.md` |
+| T9 minor | light: 1.6 N at the top tips it | stand at 40 % infill (D56); bumper pads recommended | 2.0 N push at the top to tip |
+| T10 minor | the assembly STEP's colour records came out in a different order on each build | STEP files canonicalised (D55) | two separate builds give byte-identical STEP files |
+
+Found while closing them:
+
+- **The rest pose with the rollers in their fits needs the rollers moved too.** The first
+  tolerance sweep saw the rim inside the drawn rollers; every check that rests the rotor now
+  moves the rollers and pins by the same fit offsets (`assembly.build(roller_seat=...)`).
+- **A wedge needs its two bearings close together.** A key that bore on the hood near the roof
+  and on the stand below the ramp would have bent the key (about 100 MPa); its front face bears
+  only on a 4 mm band just above the ramp, its back just below.
+- **A vertical key cannot reach the pinion tray.** The tray's ramp is 14 mm lower than the
+  journal wall's (the crank's large parts slide up it), so the key sits in the journal wall,
+  1 mm of stand from the tray, and the hood's outer pad is the last 2 mm of the wall beyond it;
+  the cheek pad takes about a quarter of the clamp.
+- **The first hood check was optimistic (D58).** It took the assumed 30 N as the clamp and
+  applied the lever rule along the clamp only. Modelled properly, the key's band is 6.8 mm
+  above the stand's edge behind it, so the key tips back onto the hood's slot at the roof and
+  about a sixth of the clamp returns to the hood there. Friction on the key's faces takes most
+  of a push: a 2 kg push clamped the hood with only 19–35 N. A push on the knob square to one
+  face of the V lifts that face first. With a 2 kg push the hood held only about 3.3 N on the
+  knob (2.6 N at friction 0.4), against the required 4.0 N. Now the push is specified as
+  3 kg, the key sits 0.5 mm nearer the cheek and the outer pad is narrower; every pad face is
+  checked in its friction cone with the knob force in every direction.
+- **The first full v0.4.2 validation was BLOCKED (D59).** Run at the envelope poses (D51), the
+  zone gate found the ring's lip 0.158 mm from the pinion's tooth-heel edge with the crank
+  floated out and tilted up, and the housing gate found the pinion's tooth toe corners
+  0.198 mm from the cheek face in the tilt/yaw mixes (both required 0.2). The sweep had rested
+  the rotor without re-centring its teeth in their backlash, and the new band-seat grooves
+  left knife edges on the ring. Now:
+  - the lip starts 0.2 mm further out;
+  - the cheek face stands 0.3 mm back outside the pinion's end face;
+  - the sweep re-centres the teeth;
+  - the grooves end clear of the ring's inner chamfer.
+- **The 30° sampling of the tilt/yaw mixes is close, not exact.** The twelve directions
+  halfway between, at free and full float (`scripts/crank_directions.py`, the same exact
+  check), give free play ≥ 0.219° (at 315°; the gated cases 0.231°), tip clearance
+  ≥ 0.218 mm, notch ≥ 0.604 mm and catcher ≥ 0.406 mm: every gate holds there with the same
+  margins (`output/reports/crank_directions.json`).
+- **The hood key's slot prints as a bridge**; the key is 4.8 mm wide so the bridge stays at
+  5 mm (reach 2.5 mm, limit 3).
+- **The STEP canonicaliser** had to number entities top-down from content-hashed roots: a plain
+  hash sort still depended on the order OpenCascade wrote identical entities, and one matrix
+  inverse put a −5e−17 into a roller pin's placement on some runs.
+
+v0.4.2's full validation (`VALIDATION_RESULTS.md`): **DIGITAL CHECKS PASS** (37 of 37 checks, 107 minutes). The complete test suite passes on the same code (`pytest --runslow`: 101 passed, 71 minutes).
+
+### Fourth review (v0.4.2, snapshot `3859ba6`): keep DIGITAL PROTOTYPE
+
+> "v0.4.2 closes most of the third review … But T1 is closed only on the premise that the hood
+> key clamps the hood motionless, and that premise is not supported." (`reviews/REVIEW_v0.4.2.md`)
+
+The reviewer reproduced the build byte for byte, STEP included (83 of 83 manifest hashes,
+122 of 122 tracked output files). The fast suite passed, and the drawn and envelope crank
+extremes matched exactly. T2, T3, T4, T5, T7 and T10 were confirmed closed with the
+reviewer's own scripts; T6, T8 and T9 were mitigated or improved. **T1 is not closed:**
+
+| ID | Severity | Finding (short) | Checked by the author |
+|---|---|---|---|
+| U1 | MAJOR | `statics.hood_seat` never balances the hood's moment about the crank axis. The key pushes the hood low at its band and, once tipped back, high at the roof; the stand holds the key at an edge 4.1 mm below the lowest line on which the V pads can react without friction. A complete rigid-body friction model needs μ ≥ 0.11 just to stand still and holds only 1.6 / 2.4 / 3.7 N on the knob (μ 0.2 / 0.3 / 0.4, worst direction rearwards and upwards), against the 4.04 N required and the 9.3 / 7.0 / 5.6 N claimed. Beyond that, hood and key rock together about an axis behind the tower with nothing to stop them | **Confirmed.** Two frictionless faces of a 90° V react through z = z_c + (y_jaw − y_ramp); with the pad faces spanning y 41.74–62.55 the lowest line is z 32.60 mm, and the key's net push acts at about z 28–28.5 mm |
+| U2 | MAJOR | The key cannot reach the modelled clamp with its head and pull hole above the roof: the hood's band is drawn at 1:15.5, not the key's 1:12 (a line contact at its top edge), the taper ends 0.65 mm above the band, and tipping back plus bending need 2.8–4.1 mm of travel. The head ends −0.1 to +1.2 mm above the roof (not "about 4 mm"); the pull hole is inside the slot, so the hood cannot be removed as documented | **Confirmed** (code: the band wall runs straight from z0 − 5 mm, where the key's thickness law is clamped, to the band top); the travel figures are the reviewer's beam estimate |
+| U3 | minor | the hood's axial position (±0.15 mm between its steps) is not located or modelled | – |
+| U4 | minor | the key's bearing band is the underside of a 5 mm bridge in print; the "cosmetic" knife edges lie on bearing faces | – |
+| U5 | minor | obsolete v0.4.1 cap-pin files still tracked in `output/release` and `output/rig` | confirmed; deleted with this report |
+| U6 | minor | stale v0.4.1 text, and owner numbers that U1/U2 contradict (key proud, hood capacity) | – |
+| U7 | minor | the 0.05 mm print tolerance assumed for the band seat is optimistic for 0.13 mm pads | – |
+| U8 | minor | STEP bytes depend on export order through OpenCascade's per-session product counter | – |
+| U9 | minor | the direction sampling misses the smallest mesh play: 0.194° at 305° (gated 0.231°, coverage set 0.219°), still about 4 × the 0.05° gate | – |
 
 ### Label decision
 
-**DIGITAL PROTOTYPE until the third review reports.** v0.4.1 meets every condition the second
-review set for PRINT-READY PROVISIONAL that a digital check can meet (above); whether that is
-enough is for the independent reviewer to judge, not for the author.
+**DIGITAL PROTOTYPE.** v0.4.2 closes most of the third review, and while the hood is still the
+drive works with good margins. But the hood key does not hold the hood as modelled (U1), and the
+key cannot be pushed home and pulled out as documented (U2). Both are design problems in the
+part that replaced the cap pin, found by the reviewer and confirmed here. The coupons may be
+printed now. The sector rig carries the real tower, hood and key, so it would show U1 and U2
+physically; its pass criteria for the key should be fixed first.
+
+What the reviewer asks for before PRINT-READY PROVISIONAL (`reviews/REVIEW_v0.4.2.md` §7):
+1. a key force path whose moment the stand carries without relying on friction at the pads (or a
+   complete hood model, with the moment about the crank axis and axial knob loads, holding a
+   realistic hand force), with regenerated evidence and the hood's residual freedom without
+   preload stated or bounded;
+2. the band drawn on the key's taper, and a stroke that leaves the head and a pull feature above
+   the roof after the specified push (with a compliance estimate), plus rig and commissioning
+   criteria for "key proud" and "key pulls out";
+3. the minor findings U3–U9 as convenient.
 
 ## Version
 
-`0.4.1`, label DIGITAL PROTOTYPE (third review pending). No version tag yet: a tag follows the third review. The label changes to PHYSICALLY
+`0.4.2`, label DIGITAL PROTOTYPE (kept by the fourth review: U1 and U2 open). No version tag: a tag follows a review that grants a higher label. The label changes to PHYSICALLY
 VERIFIED only when the owner confirms gate G5 (`COMMISSIONING.md`). Until then no document
 here claims a successful print.

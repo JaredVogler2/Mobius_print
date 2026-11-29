@@ -1,6 +1,7 @@
 """Collision, gear-mesh, joint and export round-trip tests."""
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -306,7 +307,7 @@ def test_mesh_survives_the_crank_tolerances():
     the teeth never interfere (root lands included), keep free play on both
     flanks and tip clearance, and the rim clears the tower notch and the bottom
     catcher (rollers back in their fits)."""
-    r = AN.mesh_tolerance_check(CFG, n_phase=1)
+    r = AN.mesh_tolerance_check(CFG, n_phase=1, refine=False)     # (the validation refines)
     assert r["max_interference_mm3"] < 1e-3, r["cases"]
     assert r["min_play_deg"] > 0.05, r["worst_case"]
     assert r["min_tip_clearance_mm"] >= AN.TIP_MIN
@@ -353,41 +354,88 @@ def test_joints_do_not_interpenetrate():
 
 
 def test_hood_key_drives_the_hood_home():
-    """T1: the hood key's tapered face bears on a band of the hood just
-    above the ramp and its rear face on the stand just below it; driving it
-    further thickens it there (it is still in its taper), and the two seat
-    pads it loads keep the hood seated at ten times the cranking force."""
+    """T1 / U1 / U2: the key's taper bears on the hood's band over the whole
+    stroke; its back bears on the stand at the ramp's edge and its tail on a
+    narrow channel below, and it never touches the hood behind it; the taper
+    never reaches the channel; the head and its pull hole stay above the roof
+    at the end of the stroke; the outer pad lies beyond the key."""
     from ouroboros import stand as S
-    from ouroboros import statics as ST
+    c = CFG.crank
     kg = S.key_geom(CFG)
+    tb = S.tower_box(CFG)
     b0, b1 = kg["band"]
-    assert kg["z0"] < kg["z_ramp_rear"] < b0 < b1
-    assert kg["t"](b1 + 2.0) > kg["t"](b1) > kg["t"](b0) > kg["t_tip"]
-    assert b0 - kg["z_ramp_rear"] < 6.0                   # short lever between the two bearings
+    assert kg["z_tip"] < kg["z_w"] < kg["z_edge"] < kg["z_ts"] < b0 < b1 < kg["z_te"]
+    # the band is on the taper at the drawn position and at the end of the stroke
+    for d in (0.0, S.KEY_STROKE):
+        assert kg["z_ts"] - d <= b0 and b1 <= kg["z_te"] - d
+    assert kg["z_ts"] - S.KEY_STROKE > kg["z_w"]          # the taper never enters the channel
+    assert kg["z_tip"] - S.KEY_STROKE > kg["z_floor"]     # nor the tail the floor
+    assert abs(kg["t"](kg["z_tip"]) - S.KEY_T_TAIL) < 1e-9 and abs(kg["t"](kg["z_te"]) - c.key_t) < 1e-6
+    head_under = kg["z_head"] - S.KEY_HEAD_H - S.KEY_STROKE
+    assert head_under - tb["z_top"] >= S.KEY_HEAD_GAP - 1e-9
+    assert S.KEY_ROOF_GAP >= 1.0                          # the key never leans on the hood
     secs = S._hood_sections(CFG)
     assert secs[0][3] == S.HOOD_PAD and secs[-1][3] == S.HOOD_PAD
-    assert all(c == S.HOOD_RELIEF for *_, c in secs[1:-1])
-    assert secs[-1][0] > kg["x"] + 0.5 * CFG.crank.key_w     # the outer pad lies beyond the key
-    r = ST.hood_seat(CFG)
-    assert r["ok"], r
-    assert r["pad_share_N"]["spigot_cheek"] > 0.25 * r["clamp_N"]   # the key sits close to the cheek
+    assert all(g == S.HOOD_RELIEF for *_, g in secs[1:-1])
+    assert secs[-1][0] > kg["x"] + 0.5 * c.key_w         # the outer pad lies beyond the key
 
 
-def test_hood_key_wedge_statics():
-    """D58: the key tips back onto the roof (part of the clamp returns to the
-    hood there), self-locks, and is not overstressed by the assumed push."""
-    from ouroboros import statics as ST
-    for mu in ST.KEY_MU:
-        k = ST.key_wedge(CFG, ST.KEY_PUSH_N, mu)
-        assert 0.0 < k["roof_N"] < 0.25 * k["band_N"]
-        assert k["clamp_N"] < k["band_N"]
-        assert k["lock_factor"] >= ST.KEY_LOCK_MIN
-        assert k["bending_MPa"] < 30.0
-    lo, hi = ST.key_wedge(CFG, 30.0, 0.4), ST.key_wedge(CFG, 30.0, 0.2)
-    assert lo["clamp_N"] < hi["clamp_N"]          # more friction, less clamp for the same push
-    q = np.array([[1.0, 2.0], [1.0, 0.5], [-0.1, 0.0]])
-    assert ST._pad_holds(q, 0.4).tolist() == [True, True, False]
-    assert ST._pad_holds(q, 0.0).tolist() == [False, True, False]
+def test_hood_key_tail_and_band_geometry_in_the_cad():
+    """The CAD agrees with the key's bearings: the key's back 0.02 from the
+    stand's slot wall, its tail 0.1 off the channel's front wall, the hood's
+    band 0.02 off its taper, and 1.5 mm or more between its back and the
+    hood (distances on the exact solids)."""
+    import cadquery as cq
+    from ouroboros import assembly as A, frames as F, stand as S
+    kg = S.key_geom(CFG)
+    parts = {p.pid: p for p in A.build(0.0, CFG)}
+    key = A.part_shape("key_hood", CFG).moved(F.to_location(parts["HKY-01"].pose))
+    stand = A.part_shape("stand", CFG).moved(F.to_location(parts["STD-01"].pose))
+    hood = A.part_shape("crank_cap", CFG).moved(F.to_location(parts["CAP-01"].pose))
+    d_stand = key.distance(stand)
+    d_hood = key.distance(hood)
+    assert 0.0 < d_stand < 0.05 and 0.0 < d_hood < 0.05, (d_stand, d_hood)
+    # a thin probe slab just behind the key's back above the band: no hood within 1.4 mm
+    # (1 mm either side of the key's mid-plane, so the slot's side walls stand 1.5 off)
+    x0, x1 = kg["x"] - 1.0, kg["x"] + 1.0
+    probe = cq.Solid.makeBox(x1 - x0, 0.01, 30.0, cq.Vector(x0, kg["y_r"], kg["band"][1] + 1.0))
+    assert probe.distance(hood) > 1.4
+
+
+def test_hood_seat_complete_statics():
+    """U1: with the stand carrying the key's moment, the hood and key stand
+    at rest with only the wedge's self-locking friction, and the complete
+    rigid-body model holds ten times the cranking force on the knob in its
+    worst direction at every friction in the range, even with frictionless
+    pads; the key self-locks and its stroke fits the budget."""
+    from ouroboros import hoodkey as HK
+    stx = {"forces_at_mu_0_3": {"ccw": {"gear_N": 0.45, "forces": {"bearer": 0.55}},
+                                "cw": {"gear_N": 0.45, "forces": {"bearer": 0.55}}}}
+    r = HK.hood_seat(CFG, stx)
+    assert r["ok"], {k: v for k, v in r.items() if k != "cases"}
+    assert r["rest_mu_max"] <= HK.REST_MU_MAX
+    assert r["knob_force_limit_no_pad_friction_N"] >= r["required_N"]
+    for mu in HK.KEY_MU:
+        k = HK.key_push(CFG, HK.KEY_PUSH_N, mu)
+        assert k["lock_factor"] >= HK.KEY_LOCK_MIN and k["bending_MPa"] < 30.0
+        assert k["tail_N"] > 0.0 and k["edge_N"] > k["band_N"]   # the stand carries the moment
+    lo, hi = HK.key_push(CFG, 30.0, 0.4), HK.key_push(CFG, 30.0, 0.2)
+    assert lo["band_N"] < hi["band_N"]            # more friction, less clamp for the same push
+
+
+def test_hood_model_rejects_a_key_leaning_on_the_hood():
+    """Negative control: with the key's tail contact removed (so its moment
+    could only go into the hood through friction, as in v0.4.2's model) the
+    seat cannot stand at rest without much more friction."""
+    from ouroboros import hoodkey as HK
+    stx = {"forces_at_mu_0_3": {"ccw": {"gear_N": 0.45, "forces": {"bearer": 0.55}},
+                                "cw": {"gear_N": 0.45, "forces": {"bearer": 0.55}}}}
+    hm = HK.HoodModel(CFG, stx)
+    band = HK.key_push(CFG, HK.KEY_PUSH_N, 0.3)["band_N"]
+    assert hm.rest_mu(band) <= HK.REST_MU_MAX
+    hm.all = [c_ for c_ in hm.all if c_[0] != "tail"]
+    hm.cons = hm.all
+    assert hm.rest_mu(band) > 2.0 * HK.REST_MU_MAX
 
 
 def test_roller_pin_holes_key_the_print_flat():
@@ -408,3 +456,35 @@ def test_roller_pin_holes_key_the_print_flat():
         inside = hole.isInside(cq.Vector(*(c - (d_flat - 0.05) * F.e_t(th))))
         outside = hole.isInside(cq.Vector(*(c - (d_flat + 0.05) * F.e_t(th))))
         assert inside and not outside
+
+
+def test_step_export_does_not_depend_on_the_export_order(tmp_path):
+    """U8: OpenCascade names a single part's PRODUCT after a session
+    counter; the canonical STEP names it after the part, so a part exported
+    alone or twice in one session gives the same bytes."""
+    shape = A.part_shape("key_hood", CFG)
+    files = []
+    for k in range(2):
+        EX.export_shape("key_hood", shape, EX.drop_pose(shape), tmp_path / str(k), CFG)
+        files.append((tmp_path / str(k) / "step" / "key_hood.step").read_bytes())
+    assert files[0] == files[1]
+    text = files[0].decode()
+    assert "STEP translator" not in text
+    assert re.search(r"PRODUCT\('key_hood',\s*'key_hood'", text)
+
+
+def test_hood_free_play_without_preload_is_bounded():
+    """U1: with no preload (the key resting at first touch and self-locking)
+    the hood can move its bearings only within its relieved faces, the key's
+    clearances and its steps: a few tenths of a millimetre, and less into
+    the mesh than the 0.05 mm envelope the mesh checks allow."""
+    import importlib.util
+    path = Path(__file__).resolve().parents[1] / "scripts" / "hood_free_play.py"
+    spec = importlib.util.spec_from_file_location("hood_free_play", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    r = mod.free_play(CFG)["points_mm"]
+    for p in ("spigot", "journal"):
+        assert all(v is not None for v in r[p].values()), r[p]
+        assert max(r[p].values()) < 0.5, r[p]
+        assert r[p]["into_mesh"] < 0.05 and r[p]["front"] < 0.01, r[p]
