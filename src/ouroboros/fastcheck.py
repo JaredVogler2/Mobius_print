@@ -191,7 +191,8 @@ def _walk(fc: "FastChecker", cfg: Config, who, offsets, absent=(), ring_follows:
         if ring_follows:                          # the rotor rests where it would and, being
             rd = TL.ring_follow(F.trans(off), cfg)[0]     # free to turn, keeps its teeth
             lag = TL.ring_lag(F.trans(off), rd, cfg)      # centred between the pinion's
-        parts = [p for p in A.build(0.0, cfg, ring_delta=rd, lag=lag)
+        seat = TL.roller_seat(cfg) if ring_follows else None
+        parts = [p for p in A.build(0.0, cfg, ring_delta=rd, lag=lag, roller_seat=seat)
                  if p.pid not in absent and p.group not in absent]
         walked = [p for p in parts if p.pid in who or p.group in who]
         for p in walked:
@@ -225,7 +226,7 @@ def assembly_paths(fc: "FastChecker", cfg: Config = CFG, reach: float = 40.0,
        ``stand.CRANK_SLOT_TRAVEL``; the rotor rests on the notch until the
        bearer cone meets its lip and lifts it onto the pinion.
     5. Hood: slides in level from behind over the seated crank.
-    6. Cap pin: drops in from above through hood and ramp.
+    6. Hood key: drops in from above through the hood into the stand.
     A path is clear when no pose along it shows a collision."""
     from . import frames as F
     from . import stand as S
@@ -234,7 +235,7 @@ def assembly_paths(fc: "FastChecker", cfg: Config = CFG, reach: float = 40.0,
     y_hat, z_hat = np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0])
     RW = F.rotor_to_world(cfg)
     up = S.rotor_path_dir(cfg)
-    later = ("rotor", "crank", "CAP-01", "PIN-C1")
+    later = ("rotor", "crank", "CAP-01", "HKY-01")
 
     def entry(r, **kw):
         e = dict(clear=r["clear"], min_clearance_mm=r["min_clearance_mm"], **kw)
@@ -252,20 +253,20 @@ def assembly_paths(fc: "FastChecker", cfg: Config = CFG, reach: float = 40.0,
         r = _walk(fc, cfg, (f"PIN-R{k + 1}",), [s_ * fwd for s_ in np.arange(step, lpin + 1e-9, step)],
                   absent=later)
         out[f"roller_{k + 1}_pin"] = entry(r, travel_mm=lpin)
-    r = _walk(fc, cfg, "rotor", [s_ * up for s_ in steps], absent=("crank", "CAP-01", "PIN-C1"))
+    r = _walk(fc, cfg, "rotor", [s_ * up for s_ in steps], absent=("crank", "CAP-01", "HKY-01"))
     out["rotor_lowering"] = entry(r, travel_mm=reach)
     d_load, slot = S.load_dir(cfg), S.CRANK_SLOT_TRAVEL
     r = _walk(fc, cfg, "crank", [s_ * d_load for s_ in np.arange(step, slot + 1e-9, step)],
-              absent=("CAP-01", "PIN-C1"), ring_follows=True)
+              absent=("CAP-01", "HKY-01"), ring_follows=True)
     out["crank_insertion"] = entry(r, travel_mm=slot)
     back = 80.0
     r = _walk(fc, cfg, "crank", [slot * d_load + t * y_hat for t in np.arange(0.0, back + 1e-9, step)],
-              absent=("CAP-01", "PIN-C1"), ring_follows=True)
+              absent=("CAP-01", "HKY-01"), ring_follows=True)
     out["crank_approach"] = entry(r, slot_travel_mm=slot, straight_back_mm=back,
                                   lowest_point_above_desk_mm=r["lowest_point_mm"])
-    r = _walk(fc, cfg, ("CAP-01",), [s_ * y_hat for s_ in steps], absent=("PIN-C1",))
+    r = _walk(fc, cfg, ("CAP-01",), [s_ * y_hat for s_ in steps], absent=("HKY-01",))
     out["hood_insertion"] = entry(r, travel_mm=reach, lowest_point_above_desk_mm=r["lowest_point_mm"])
-    lift = S.cap_pin_len(cfg) + 5.0
-    r = _walk(fc, cfg, ("PIN-C1",), [s_ * z_hat for s_ in np.arange(step, lift + 1e-9, step)])
-    out["pin_insertion"] = entry(r, travel_mm=lift)
+    lift = S.key_geom(cfg)["length"] + 5.0
+    r = _walk(fc, cfg, ("HKY-01",), [s_ * z_hat for s_ in np.arange(step, lift + 1e-9, step)])
+    out["key_insertion"] = entry(r, travel_mm=lift)
     return out

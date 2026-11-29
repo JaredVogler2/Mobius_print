@@ -40,7 +40,7 @@
    "step": "step/coupon_hole_ladder.step",
    "stl": "stl/coupon_hole_ladder.stl",
    "stl_sha256": "bac93b34dbeb132185cebedd3da09e12134197f32aeaf39d9bf609fa3b71ee91",
-   "step_sha256": "963573ae165b2ef6db7784c19a8567eb1d9b106d07ddf85d146a30b62d3a0dcb",
+   "step_sha256": "3476e7cf53604453dabfbfcae0631254de6d3ab68ca0d0edd70f11e7c8b13296",
    "mesh": {
     "triangles": 5260,
     "watertight": true,
@@ -97,7 +97,7 @@
    "step": "step/coupon_hole_ladder_horizontal.step",
    "stl": "stl/coupon_hole_ladder_horizontal.stl",
    "stl_sha256": "a6bf2b87206f074100e70c2832e7a4b29d77ee341f9e5fe30ef14276ce14a287",
-   "step_sha256": "655e7c6ec2a61364fc5cd606fb9e35f9111fb033cd76897e5b7ef2a4e8252d08",
+   "step_sha256": "5e25de9396d5768435b9992b70b9ef07dde11bcb57b03736ac22e9c44cb397f8",
    "mesh": {
     "triangles": 2172,
     "watertight": true,
@@ -154,7 +154,7 @@
    "step": "step/coupon_gauge_pin.step",
    "stl": "stl/coupon_gauge_pin.stl",
    "stl_sha256": "88b26e66593b610b99dae552c225fb07d8ea09b013cd16b0dd444ce974c85b23",
-   "step_sha256": "82455ba6ed0f81f2cd312442fbe88539a39135d2c48c36573f402f0e70c2dacd",
+   "step_sha256": "340a4556b4e08cfa430578b32bb45a7f562098fd8b21d271ca42a6c9c9da6aee",
    "mesh": {
     "triangles": 1152,
     "watertight": true,
@@ -211,7 +211,7 @@
    "step": "step/coupon_tenon_ladder.step",
    "stl": "stl/coupon_tenon_ladder.stl",
    "stl_sha256": "95881c2c2b5c91622b728e271b1677e8dec99fd2db602b0c3440a53fa31fac19",
-   "step_sha256": "cdb273e491c3af706b1ce8b40fd4dddce914475d6dc82cb24fab69bf4786aea4",
+   "step_sha256": "a4d7213b6a0a04f76c8acb4d3535a3a05cafbbee9e2de2917c8872578c05720f",
    "mesh": {
     "triangles": 1420,
     "watertight": true,
@@ -244,7 +244,7 @@
      1.0,
      0.0,
      0.0,
-     -48.2
+     -48.6
     ],
     [
      0.0,
@@ -268,7 +268,7 @@
    "step": "step/coupon_tenon_stub.step",
    "stl": "stl/coupon_tenon_stub.stl",
    "stl_sha256": "13bd2d152c8d3ceea79f628b52787d72b7afa76e1095cbaa08b7904e529ce719",
-   "step_sha256": "e7995f1d3d619334a465d22b5731dcaf6119a94d9733cba113baaef22581033b",
+   "step_sha256": "9466830e283bfb07cbcb2c60edb69a63cc8584eeac2a909f16866889c6c8e053",
    "mesh": {
     "triangles": 56,
     "watertight": true,
@@ -276,7 +276,7 @@
     "nonmanifold_edges": 0,
     "bodies": 1,
     "volume_mm3": 795.2399759387969,
-    "volume_rel_err": 3.025653013067701e-08,
+    "volume_rel_err": 3.025653027363616e-08,
     "bbox_mm": [
      15.0,
      25.8,
@@ -325,7 +325,7 @@
    "step": "step/coupon_rim.step",
    "stl": "stl/coupon_rim.stl",
    "stl_sha256": "a486305fbd71c8053fbcd0e8d9bf2af21ea66c0311af4792545f37dd5af216be",
-   "step_sha256": "b1bc3d5c9a8f2b0004e559f95df43b2b6e9a6831ea6b3b4c6fd8f29705d9cb75",
+   "step_sha256": "7d0e893e3e16cd99ab1b2ace443020dc85ca2368bb5c38d78a997186294566dd",
    "mesh": {
     "triangles": 156,
     "watertight": true,
@@ -347,11 +347,11 @@
    "part": "coupon_fork",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 2665.21,
+   "volume_mm3": 2826.15,
    "print_bbox_mm": [
     14.102,
-    14.013,
-    25.002
+    14.014,
+    27.002
    ],
    "orientation_matrix": [
     [
@@ -364,13 +364,13 @@
      0.0,
      1.0,
      0.0,
-     -0.0
+     0.0
     ],
     [
      0.0,
      0.0,
      1.0,
-     19.5
+     21.5
     ],
     [
      0.0,
@@ -381,22 +381,22 @@
    ],
    "step": "step/coupon_fork.step",
    "stl": "stl/coupon_fork.stl",
-   "stl_sha256": "e517ebed8eb6f699e80a68daa6f8f82bfb69a6853c25dcd6489aad0bae8022b6",
-   "step_sha256": "5c8d4b69a2be820ff9f9e6bf8f04c5b84846e074a294108f22648579b7802a9e",
+   "stl_sha256": "89a6c838b4b6229f1885d096c4c637a502df7e54caf2592da2dac0811ee36c2e",
+   "step_sha256": "c9e6675152aa363e81422e295f3f43652f47e61cff439ded56b53d21024d4d58",
    "mesh": {
-    "triangles": 3264,
+    "triangles": 3104,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 2665.651300853034,
-    "volume_rel_err": 0.00016496339204772676,
+    "volume_mm3": 2826.638374897284,
+    "volume_rel_err": 0.00017107766426558818,
     "bbox_mm": [
      14.1,
      14.0,
-     25.0
+     27.0
     ],
-    "bbox_abs_err": 0.012630573635128428,
+    "bbox_abs_err": 0.013979386371662628,
     "z_min": 0.0
    }
   },
@@ -439,7 +439,7 @@
    "step": "step/coupon_hex_ladder.step",
    "stl": "stl/coupon_hex_ladder.stl",
    "stl_sha256": "1be4c3959bca96abae712fed0f93a987dabe9edef33401ab7a903052e62b2656",
-   "step_sha256": "cd591e042110e761cccc1a0b38cdb4bf5a9bbe4b007b821f541c2787e0e8068d",
+   "step_sha256": "a481fdcf9746469c0427f09cfdae73bd0a8533b054fec597e87629dd0f05e1c4",
    "mesh": {
     "triangles": 1452,
     "watertight": true,
@@ -496,7 +496,7 @@
    "step": "step/coupon_hex_stub.step",
    "stl": "stl/coupon_hex_stub.stl",
    "stl_sha256": "da59b3110660d59a27ce51dbf593a7052a088e8ced5a383f83d0f6249bf48f31",
-   "step_sha256": "d1edb0cee352c63407cc554468ec712fc99788d8b7348f53e3f5b7d15838195c",
+   "step_sha256": "4d8c4cd4c270fbb9915e7bee7499abb020ee65d8ca819dbbff93e5ba884fa9ac",
    "mesh": {
     "triangles": 20,
     "watertight": true,

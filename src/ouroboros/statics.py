@@ -14,9 +14,10 @@ must hold, with the drag of each contact opposing the rim's motion:
     NOT relied on in the gate (``traction=False``); it is reported as a
     second figure;
   * teeth: one friction coefficient for everything -- the tooth sliding
-    friction is +mu, 0 or -mu along the separating direction (the sliding
-    reverses at the pitch point), and the tooth force acts on the drive
-    flank, or on the coast flank when gravity overruns the crank;
+    friction is +mu, 0 or -mu along the tooth profile (a straight bevel
+    tooth slides along its profile, and the sliding reverses at the pitch
+    point), and the tooth force acts on the drive flank, or on the coast
+    flank when gravity overruns the crank;
   * notch: sliding, drag mu.
 
 The question "is there a set of non-negative contact forces?" is a linear
@@ -45,7 +46,7 @@ from .config import CFG, Config
 COM_SHIFT = 2.5                # mm: centre-of-mass uncertainty along the rotor axis
 TARGET_MU = 0.50               # required margin: seated up to this friction (teeth and rollers alike)
 MIN_SEAT_N = 0.05              # every seat (roller flank, bearer) carries this at zero friction
-TOOTH_SIGNS = (0.0, 1.0, -1.0) # tooth friction = sign x mu along the separating direction
+TOOTH_SIGNS = (0.0, 1.0, -1.0) # tooth friction = sign x mu along the tooth profile
 
 
 def rotor_mass(cfg: Config = CFG, groups=("rotor",), parts=None) -> tuple[float, np.ndarray]:
@@ -118,12 +119,16 @@ def gear_dir(sense: int, tooth_mu: float, cfg: Config = CFG, coast: bool = False
     the rotor turns counter-clockwise about +z (crank turned -phi).  On the
     coast flank (``coast``) the pinion holds back a rotor that gravity
     drives ahead of it: the tangential part reverses, the separating part
-    does not."""
+    does not.  Tooth friction ``tooth_mu`` acts along the tooth profile, in
+    the transverse plane square to the normal: +mu adds to the separating
+    part and takes mu sin(alpha) off the driving part."""
     g = G.ring_geom(cfg)
     sep = np.array([-math.cos(g.gamma), 0.0, math.sin(g.gamma)])
     s_ = -sense if coast else sense
-    d = math.cos(g.alpha) * np.array([0.0, float(s_), 0.0]) + math.sin(g.alpha) * sep
-    d = d + tooth_mu * sep
+    tan = np.array([0.0, float(s_), 0.0])
+    normal = math.cos(g.alpha) * tan + math.sin(g.alpha) * sep
+    profile = -math.sin(g.alpha) * tan + math.cos(g.alpha) * sep
+    d = normal + tooth_mu * profile
     return d / np.linalg.norm(d)
 
 
@@ -293,7 +298,8 @@ def seating(cfg: Config = CFG, psis=range(0, 360, 30), quick: bool = False) -> d
     # operating forces at a typical friction, nominal case
     r_op = {s_: turning(cons, w, com, 0.3, s_, 0.0, cfg) for s_ in (+1, -1)}
     return dict(rotor_mass_g=m, com_rt=com.tolist(), roller_drag_factor=roller_drag(cfg),
-                target_mu=TARGET_MU, com_shift_mm=COM_SHIFT, tooth_friction="= mu (sign +, 0, -)",
+                target_mu=TARGET_MU, com_shift_mm=COM_SHIFT,
+                tooth_friction="= mu along the tooth profile (sign +, 0, -)",
                 min_seat_force_N=seat, min_seat_required_N=MIN_SEAT_N,
                 cases=out, seated_to_target=out["service"]["worst"]["critical_mu"] >= TARGET_MU,
                 seats_loaded=seat >= MIN_SEAT_N,
@@ -301,3 +307,51 @@ def seating(cfg: Config = CFG, psis=range(0, 360, 30), quick: bool = False) -> d
                 method="LP feasibility of quasi-static equilibrium with unilateral contacts, "
                        "Coulomb/rolling drag and one friction coefficient for rollers and teeth "
                        "(scipy linprog); bearer static friction not relied on")
+
+
+KEY_PRELOAD_N = 30.0           # ASSUMED hood-key preload: a firm 20 N push on the 1:12 key head with
+                               # friction 0.3 on both faces (20 / (1/12 + 0.6) = 29 N); check in G5
+HOOD_MARGIN = 10.0             # the hood stays seated at this multiple of the cranking force
+
+
+def hood_seat(cfg: Config = CFG, statics: dict | None = None) -> dict:
+    """Does the hood key hold the hood on its two seat pads?  The key pushes
+    the hood into the tower's V at ``x_key`` with ``KEY_PRELOAD_N``; the
+    spigot-cheek pad and the journal-wall pad (beyond the key) share it by
+    the lever rule.  Each pad stays loaded while the bearing reaction under
+    it is smaller than its share.  Reported: the pad shares, the service
+    loads under them (bearer + tooth force from the seating LP at mu 0.3,
+    split between the spigot and the journal by the lever rule), and the
+    largest force on the knob, square to the crank, that leaves both pads
+    loaded (the knob overhangs the journal, so it unloads the cheek pad).
+    A model with an assumed preload, not a test."""
+    from . import drive as D
+    st = D.stations(cfg)
+    tb, kg = S.tower_box(cfg), S.key_geom(cfg)
+    secs = S._hood_sections(cfg)
+    x_c = 0.5 * (secs[0][0] + secs[0][1])
+    x_j = 0.5 * (secs[-1][0] + secs[-1][1])
+    x_k = kg["x"]
+    P = KEY_PRELOAD_N
+    r_c, r_j = P * (x_j - x_k) / (x_j - x_c), P * (x_k - x_c) / (x_j - x_c)
+    x_sp = 0.5 * (st["cheek0"] + st["cheek1"])           # spigot bearing
+    x_jn = 0.5 * (st["tower0"] + st["tower1"])           # journal bearing
+    x_p = 0.5 * (st["pin0"] + st["bearer1"])             # tooth and bearer forces act here
+    x_kb = st["arm1"] + 0.5 * cfg.crank.knob_len         # knob
+    if statics is None:
+        statics = seating(cfg, quick=True)
+    f_serv = max(r["gear_N"] + r["forces"].get("bearer", 0.0)
+                 for r in statics["forces_at_mu_0_3"].values() if r)
+    s_sp, s_jn = f_serv * (x_jn - x_p) / (x_jn - x_sp), f_serv * (x_p - x_sp) / (x_jn - x_sp)
+    k_c = r_c * (x_jn - x_sp) / (x_kb - x_jn)          # knob force that unloads the cheek pad
+    k_j = r_j * (x_jn - x_sp) / (x_kb - x_sp)          # ... the journal pad
+    from . import metrics as M
+    crank_force = max(c["handle_force_N"] for c in M.torque_estimate(cfg)["cases"])
+    knob_max = min(k_c, k_j)
+    return dict(key_preload_N=P, key_x_mm=x_k, pad_x_mm=[x_c, x_j],
+                pad_share_N=dict(spigot_cheek=r_c, journal_wall=r_j),
+                service_load_N=dict(spigot=s_sp, journal=s_jn),
+                knob_force_limit_N=knob_max, cranking_force_N=crank_force,
+                required_N=HOOD_MARGIN * crank_force,
+                ok=(r_c > s_sp and r_j > s_jn and knob_max >= HOOD_MARGIN * crank_force),
+                method="lever rule on the two seat pads; preload ASSUMED, see KEY_PRELOAD_N")

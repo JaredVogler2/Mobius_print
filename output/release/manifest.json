@@ -1,5 +1,5 @@
 {
- "version": "0.4.1",
+ "version": "0.4.2",
  "units": "mm",
  "status": "DIGITAL PROTOTYPE (digital validation only; physical gates G2/G5 pending)",
  "parts": {
@@ -7,10 +7,10 @@
    "part": "stand",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 317695.31,
+   "volume_mm3": 317264.68,
    "print_bbox_mm": [
-    172.058,
-    172.072,
+    172.079,
+    172.07,
     71.46
    ],
    "orientation_matrix": [
@@ -41,19 +41,19 @@
    ],
    "step": "step/stand.step",
    "stl": "stl/stand.stl",
-   "stl_sha256": "682f2e16708291ffe8edc502b25c0c87cfdb666e9ad87eece5ec1195e340976c",
-   "step_sha256": "ef480583ccafffb9e8c66cdc34896fb3b3df818c50c2f7f61456884af5ce1932",
+   "stl_sha256": "9ea1a21c53908c71626e2878b080dffc92237e90ce7aff3a6aae505996ad7b3d",
+   "step_sha256": "bce376383d129804168f395578b484edeab9cd3892cce22798dd3e7de053214f",
    "mesh": {
-    "triangles": 12696,
+    "triangles": 12042,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 317543.7791566307,
-    "volume_rel_err": 0.0004769572391365873,
+    "volume_mm3": 317134.15222037496,
+    "volume_rel_err": 0.0004114230216561914,
     "bbox_mm": [
-     171.965,
-     171.982,
+     171.992,
+     171.987,
      71.321
     ],
     "bbox_abs_err": 0.1388399084394507,
@@ -64,24 +64,24 @@
    "spares": 0,
    "color": "charcoal",
    "material": "PLA+",
-   "mass_est_g": 118.18,
+   "mass_est_g": 196.7,
    "layer_mm": 0.2,
    "walls": 4,
-   "infill_pct": 15,
+   "infill_pct": 40,
    "support": "none",
    "brim": false,
    "precision": false,
-   "notes": "As modelled. Fork cheeks, notch and catcher grooves and legs lean <= 45 deg (no support)."
+   "notes": "As modelled. Fork cheeks, notch and catcher grooves and legs lean <= 45 deg (no support). 40 % infill: the stand is the sculpture's ballast."
   },
   "crank_cap": {
    "part": "crank_cap",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 13564.67,
+   "volume_mm3": 15491.78,
    "print_bbox_mm": [
     27.773,
-    56.728,
-    23.298
+    58.333,
+    25.398
    ],
    "orientation_matrix": [
     [
@@ -94,13 +94,13 @@
      0.0,
      0.0,
      1.0,
-     -42.972339
+     -42.169826
     ],
     [
      0.0,
      -1.0,
      0.0,
-     60.450271
+     62.550271
     ],
     [
      0.0,
@@ -111,22 +111,22 @@
    ],
    "step": "step/crank_cap.step",
    "stl": "stl/crank_cap.stl",
-   "stl_sha256": "17ae4875e2f9b3abfbfe1fd2f79ac86887b67a9b0e01d468e3adcdd1e740ff63",
-   "step_sha256": "ccb4b6454d5f2860525a9ace1e35017d504841a835445c5a8352f2b0e1ea5b82",
+   "stl_sha256": "cfbe1c5948750ab4bb39c56fd78201576ce5a9dc25464fad78374430f48af581",
+   "step_sha256": "8aa2ce45b69fa259c8e2ce37687153a2a9e0023d46985d5dc8657d3f344b4dc8",
    "mesh": {
-    "triangles": 1464,
+    "triangles": 1038,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 13567.59941145347,
-    "volume_rel_err": 0.00021614705661423568,
+    "volume_mm3": 15494.277556841973,
+    "volume_rel_err": 0.0001615332414765317,
     "bbox_mm": [
      27.769,
-     56.697,
-     23.266
+     58.302,
+     25.366
     ],
-    "bbox_abs_err": 0.032594914595115654,
+    "bbox_abs_err": 0.03259453312538696,
     "z_min": 0.0
    },
    "title": "Crank hood (rear bearing half + pinion guard)",
@@ -134,43 +134,43 @@
    "spares": 0,
    "color": "charcoal",
    "material": "PLA+",
-   "mass_est_g": 9.25,
+   "mass_est_g": 10.57,
    "layer_mm": 0.2,
    "walls": 4,
    "infill_pct": 25,
    "support": "none",
    "brim": true,
    "precision": false,
-   "notes": "Flat rear face on the bed, cavities open upwards (no support)."
+   "notes": "Flat rear face on the bed, cavities open upwards (no support); the key's slot runs across the plate (a 5.0 mm bridge)."
   },
-  "pin_cap": {
-   "part": "pin_cap",
+  "key_hood": {
+   "part": "key_hood",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 368.86,
+   "volume_mm3": 1114.36,
    "print_bbox_mm": [
-    54.633,
-    3.011,
-    2.762
+    55.329,
+    4.5,
+    4.801
    ],
    "orientation_matrix": [
     [
-     1.0,
      0.0,
      0.0,
-     -27.310959
+     -1.0,
+     27.664512
     ],
     [
      0.0,
      1.0,
      0.0,
-     0.0
+     2.25
     ],
     [
-     0.0,
-     0.0,
      1.0,
-     1.25
+     0.0,
+     0.0,
+     2.4
     ],
     [
      0.0,
@@ -179,45 +179,45 @@
      1.0
     ]
    ],
-   "step": "step/pin_cap.step",
-   "stl": "stl/pin_cap.stl",
-   "stl_sha256": "f57b237d848ef92e4a5c24756e3d142d38098dd42d194e28df721b35f9013c76",
-   "step_sha256": "5bc776ced30febb09704f7f379a092eec014f3bdea0f0946a37aaac78be8055a",
+   "step": "step/key_hood.step",
+   "stl": "stl/key_hood.stl",
+   "stl_sha256": "3cf18169f466a8b77a26250b79d7559a2bfd49b2c178cfe74e05a8a0d49c8867",
+   "step_sha256": "0f924119f32a48298e4f86a718df009360c80224a584bd19b33c2ad3a873ca53",
    "mesh": {
-    "triangles": 1242,
+    "triangles": 456,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 368.6746304630292,
-    "volume_rel_err": 0.0005121431319651112,
+    "volume_mm3": 1114.3730880871028,
+    "volume_rel_err": 8.129646367235934e-06,
     "bbox_mm": [
-     54.622,
-     2.999,
-     2.75
+     55.329,
+     4.5,
+     4.8
     ],
-    "bbox_abs_err": 0.01206838612280281,
+    "bbox_abs_err": 0.0008951446981404487,
     "z_min": 0.0
    },
-   "title": "Cap pin d3",
+   "title": "Hood key (wedge)",
    "quantity": 1,
    "spares": 1,
    "color": "accent",
    "material": "PLA+",
-   "mass_est_g": 0.46,
+   "mass_est_g": 1.38,
    "layer_mm": 0.16,
    "walls": 4,
    "infill_pct": 100,
    "support": "none",
    "brim": false,
    "precision": true,
-   "notes": "Lying on its flat. Print 1 spare."
+   "notes": "On its side: the taper lies in the bed plane, layers run along the key. Print 1 spare."
   },
   "track_ring": {
    "part": "track_ring",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 52028.25,
+   "volume_mm3": 52019.43,
    "print_bbox_mm": [
     126.054,
     126.068,
@@ -251,16 +251,16 @@
    ],
    "step": "step/track_ring.step",
    "stl": "stl/track_ring.stl",
-   "stl_sha256": "f2ffd6cdf187d605d8934c6588f982d2583f85016ac7074dc984b77a440f4875",
-   "step_sha256": "2d2777e03116225d1dcd21f039bfc27e93fd97f4b2641a5ae5304edde400c77a",
+   "stl_sha256": "a85a46b5f1727cf91a43a67ac3041dfbfc07a6e4ef9942f3a217b8c22b428bb5",
+   "step_sha256": "83465ac01195a7594c4ab589bbe9b4890a6de09e8e0a72084b314f3e0747783c",
    "mesh": {
-    "triangles": 9126,
+    "triangles": 9002,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 51978.006369139155,
-    "volume_rel_err": 0.0009657312873313379,
+    "volume_mm3": 51974.181548338696,
+    "volume_rel_err": 0.0008697509878811221,
     "bbox_mm": [
      125.972,
      125.986,
@@ -274,7 +274,7 @@
    "spares": 0,
    "color": "gray",
    "material": "PLA+",
-   "mass_est_g": 51.61,
+   "mass_est_g": 51.6,
    "layer_mm": 0.16,
    "walls": 4,
    "infill_pct": 40,
@@ -322,7 +322,7 @@
    "step": "step/tusk_key.step",
    "stl": "stl/tusk_key.stl",
    "stl_sha256": "101f649b373fe1f91c74112ce07a9eb9294cbe4dca75de9420a3cd49a050b38b",
-   "step_sha256": "c0acc3a96bcd21334ec1b8614cae86652a32cdf1159a998370b6b68a9f3799ca",
+   "step_sha256": "35ca3284dae92bba9dcbeda09c6cff3794f5333a7e56ba1382be8eb089bb81f3",
    "mesh": {
     "triangles": 28,
     "watertight": true,
@@ -392,7 +392,7 @@
    "step": "step/pinion.step",
    "stl": "stl/pinion.stl",
    "stl_sha256": "46add6eeac74a178142bef6e4d76983861744d8bea0b7964f2473f46dadb480d",
-   "step_sha256": "a34540b4b2da4da0bf837dc409f204a88821bacde560a5f2481ee7140c67305a",
+   "step_sha256": "6df622858d459432274f7520942d3beefbe6526058918be74a5c7eaef8b7a6d7",
    "mesh": {
     "triangles": 8074,
     "watertight": true,
@@ -462,7 +462,7 @@
    "step": "step/crank_sleeve.step",
    "stl": "stl/crank_sleeve.stl",
    "stl_sha256": "2db12f64da98d671d6832b66d574d437bb0ae6eb5b7ea76f509b1ce5dc2e2c7a",
-   "step_sha256": "65fbe61775ae36ed3605903c0ce8d21cf0b7f41b3840ef31e9b872fbbea6302f",
+   "step_sha256": "6ec03c6c439aecb0dc1de19a7cfd4fd10b218f0af6413518301bb7a8437b1e01",
    "mesh": {
     "triangles": 1508,
     "watertight": true,
@@ -532,7 +532,7 @@
    "step": "step/crankshaft.step",
    "stl": "stl/crankshaft.stl",
    "stl_sha256": "8b66c398865f54f91f4e6eb00de62e7da3995326f8d59db768510887162d7531",
-   "step_sha256": "33923d1ac1ffd9564e55dbe2f306f8cef62154cb19a719d0bef5c3f33d3ee0ae",
+   "step_sha256": "1f30ebbb6b492a20ff850f4603e61f401009f4684a7d5ceb435b2468f7c76940",
    "mesh": {
     "triangles": 1016,
     "watertight": true,
@@ -602,7 +602,7 @@
    "step": "step/knob.step",
    "stl": "stl/knob.stl",
    "stl_sha256": "a3e3501666a58bc15f3957a2d47c6cf65fb027f0733cac6fe99236e5628a1ac7",
-   "step_sha256": "dee2f2ac44cf9cfdadbf31af1c641f5820eb28399d6c20f6bf95703aed538ff7",
+   "step_sha256": "cdab669cb060ca24a81aa484bcbb19c122ed4049af3b12473dafe3951fe5ae71",
    "mesh": {
     "triangles": 7330,
     "watertight": true,
@@ -672,7 +672,7 @@
    "step": "step/pin_shaft.step",
    "stl": "stl/pin_shaft.stl",
    "stl_sha256": "77dcd7b53e7d1f297d21369c99ee6ef4ae4d80c36a5c444f2fc76cae252240c8",
-   "step_sha256": "1294828d87f53b44e6c3b0e6925755bec73547006df265007cc8d0e2035e69cc",
+   "step_sha256": "d45e34a79f010736ecb47ab097c5577b64f08609ad46412c9694c8ee1fbafb26",
    "mesh": {
     "triangles": 1422,
     "watertight": true,
@@ -707,11 +707,11 @@
    "part": "roller",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 3962.49,
+   "volume_mm3": 5237.08,
    "print_bbox_mm": [
-    28.044,
-    28.047,
-    7.016
+    32.046,
+    32.049,
+    7.018
    ],
    "orientation_matrix": [
     [
@@ -741,22 +741,22 @@
    ],
    "step": "step/roller.step",
    "stl": "stl/roller.stl",
-   "stl_sha256": "98997bc20b3dfb840162d6a2fa180eaa0398fd548df78fc3c0d971f11694c38b",
-   "step_sha256": "a1d76ce7d7308d7fdf9c72ad08989c8b82f795f5251fcb31877251ad8b4b6872",
+   "stl_sha256": "51ef82944d15c0e31eaaa799226ef4649dff9720965ad68026d82102ab612b76",
+   "step_sha256": "261ef2b44df4f2d414faab4bf3bbd4b67f6f8b9fa9bfead96deeff98d3e87cc2",
    "mesh": {
     "triangles": 2946,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 3958.9127639481108,
-    "volume_rel_err": 0.000902475942905613,
+    "volume_mm3": 5232.345980502135,
+    "volume_rel_err": 0.0009047747541921731,
     "bbox_mm": [
-     27.994,
-     27.997,
+     31.993,
+     31.996,
      7.0
     ],
-    "bbox_abs_err": 0.05017288090667549,
+    "bbox_abs_err": 0.05286393087187946,
     "z_min": 0.0
    },
    "title": "V roller",
@@ -764,7 +764,7 @@
    "spares": 1,
    "color": "gray",
    "material": "PLA+",
-   "mass_est_g": 4.91,
+   "mass_est_g": 6.49,
    "layer_mm": 0.16,
    "walls": 4,
    "infill_pct": 100,
@@ -812,7 +812,7 @@
    "step": "step/pin_roller.step",
    "stl": "stl/pin_roller.stl",
    "stl_sha256": "2bfd96adb45fb9400bcf1566f35ebc1ff6b904230a0a3944d6b76cd02169d5a5",
-   "step_sha256": "4291f7c9331d5be0dc1302290b9591d78df9330c7d4de8847505a294389c0ea6",
+   "step_sha256": "3305072f1d08d4291b786916aa8fdf94cb16e3c3bc550629e213f2dc6567437f",
    "mesh": {
     "triangles": 1434,
     "watertight": true,
@@ -847,11 +847,11 @@
    "part": "band_01",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 13452.32,
+   "volume_mm3": 13285.41,
    "print_bbox_mm": [
     85.686,
-    22.786,
-    31.047
+    22.671,
+    30.573
    ],
    "orientation_matrix": [
     [
@@ -864,13 +864,13 @@
      1.0,
      0.0,
      0.0,
-     -46.989132
+     -47.046481
     ],
     [
      0.0,
      1.0,
      0.0,
-     -0.25
+     -0.5
     ],
     [
      0.0,
@@ -881,30 +881,30 @@
    ],
    "step": "step/band_01.step",
    "stl": "stl/band_01.stl",
-   "stl_sha256": "3786f2260f04ceee508634f03cc56b6785161bf71973f0dcbfef14fb71edd9b3",
-   "step_sha256": "a77c80f6a6ac6af66a38b20a22f4889ab21a463e238121bb62ba4441bbc41bc1",
+   "stl_sha256": "27e2980deed2256f59a627b65c711fd6d83541a845f9e777e419e61c47b19a96",
+   "step_sha256": "9024d589c267910cd712f733d598eeb7abe3b0957d5a089aa772b44114e55ed3",
    "mesh": {
-    "triangles": 4206,
+    "triangles": 4250,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 13452.178160112038,
-    "volume_rel_err": 1.0222732207397378e-05,
+    "volume_mm3": 13285.281632931228,
+    "volume_rel_err": 9.960033636870146e-06,
     "bbox_mm": [
      85.601,
-     22.587,
-     31.044
+     22.472,
+     30.571
     ],
-    "bbox_abs_err": 0.19944377310368822,
-    "z_min": 1.0000000116860974e-07
+    "bbox_abs_err": 0.1994433929068684,
+    "z_min": 1.0000001537946446e-07
    },
    "title": "Band segment 01",
    "quantity": 1,
    "spares": 0,
    "color": "blue",
    "material": "PLA+",
-   "mass_est_g": 12.01,
+   "mass_est_g": 11.86,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -917,11 +917,11 @@
    "part": "band_02",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 14165.11,
+   "volume_mm3": 13991.38,
    "print_bbox_mm": [
     84.659,
-    37.197,
-    34.86
+    37.082,
+    34.388
    ],
    "orientation_matrix": [
     [
@@ -934,13 +934,13 @@
      0.866025,
      0.5,
      0.0,
-     -47.586086
+     -47.643434
     ],
     [
      -0.5,
      0.866025,
      0.0,
-     -0.25
+     -0.5
     ],
     [
      0.0,
@@ -951,30 +951,30 @@
    ],
    "step": "step/band_02.step",
    "stl": "stl/band_02.stl",
-   "stl_sha256": "f04b590bda0b3d273dac76e176186c38b155258ab2eafbe314c4867ef66fea91",
-   "step_sha256": "b63d22fab38923c17af5944eac79690fa36e21ad9157ec6b0e603394c0edacb9",
+   "stl_sha256": "50b5bac3514406d4e32627f332bbaedb4c36f6039b3428be3ad38019c20987dc",
+   "step_sha256": "0b65bade842cfbf7955a0c6a6266f454f3be9b7348a04d667dca033b16be36ff",
    "mesh": {
-    "triangles": 4448,
+    "triangles": 4480,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 14164.969513136013,
-    "volume_rel_err": 9.601473450337815e-06,
+    "volume_mm3": 13991.244141039157,
+    "volume_rel_err": 9.51880733805351e-06,
     "bbox_mm": [
      84.658,
-     36.995,
-     34.858
+     36.88,
+     34.386
     ],
-    "bbox_abs_err": 0.20185142955809,
-    "z_min": 9.999998695775503e-08
+    "bbox_abs_err": 0.20185295670989944,
+    "z_min": 9.999999406318238e-08
    },
    "title": "Band segment 02",
    "quantity": 1,
    "spares": 0,
    "color": "blue",
    "material": "PLA+",
-   "mass_est_g": 12.65,
+   "mass_est_g": 12.49,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -987,11 +987,11 @@
    "part": "band_03",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 14674.01,
+   "volume_mm3": 14506.77,
    "print_bbox_mm": [
     81.61,
-    49.754,
-    38.116
+    49.64,
+    37.644
    ],
    "orientation_matrix": [
     [
@@ -1004,13 +1004,13 @@
      0.5,
      0.866025,
      0.0,
-     -48.246763
+     -48.304111
     ],
     [
      -0.866025,
      0.5,
      0.0,
-     -0.25
+     -0.5
     ],
     [
      0.0,
@@ -1021,22 +1021,22 @@
    ],
    "step": "step/band_03.step",
    "stl": "stl/band_03.stl",
-   "stl_sha256": "1e7cb865bf98d7dcbf8fe2b1458d94bed16c45983b3ebbba956963ea46aacacc",
-   "step_sha256": "f78fd7e3182e39f067a925b774989106b80fa0a3c4a3e7e17664f46d584fd983",
+   "stl_sha256": "26395e8a16747e15cc4ec02edd1980b148db42e0b55dfa6c80439d2c571344c8",
+   "step_sha256": "92d50275e54d03af9bce6cc9b09b06f5c8a9b3f6d560380e039cadbfbf499d63",
    "mesh": {
-    "triangles": 4310,
+    "triangles": 4346,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 14673.878389270141,
-    "volume_rel_err": 9.167646941531374e-06,
+    "volume_mm3": 14506.639645332369,
+    "volume_rel_err": 9.056472778567554e-06,
     "bbox_mm": [
      81.61,
-     49.595,
-     38.114
+     49.48,
+     37.642
     ],
-    "bbox_abs_err": 0.15967560500796196,
+    "bbox_abs_err": 0.15967522481115282,
     "z_min": 1.0000000116860974e-07
    },
    "title": "Band segment 03",
@@ -1044,7 +1044,7 @@
    "spares": 0,
    "color": "blue",
    "material": "PLA+",
-   "mass_est_g": 13.1,
+   "mass_est_g": 12.95,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -1057,11 +1057,11 @@
    "part": "band_04",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 14935.38,
+   "volume_mm3": 14773.29,
    "print_bbox_mm": [
     76.666,
-    59.916,
-    40.713
+    59.801,
+    40.241
    ],
    "orientation_matrix": [
     [
@@ -1074,13 +1074,13 @@
      0.0,
      1.0,
      0.0,
-     -49.031383
+     -49.088731
     ],
     [
      -1.0,
      0.0,
      0.0,
-     -0.25
+     -0.5
     ],
     [
      0.0,
@@ -1091,22 +1091,22 @@
    ],
    "step": "step/band_04.step",
    "stl": "stl/band_04.stl",
-   "stl_sha256": "c3ae892b3552cd50dec2768c3b0489498548528bc9b585b96b3578257394260b",
-   "step_sha256": "3be17c903b6d09accf6df3d73edba877c9e4e949778eaf477bb8b3cbb958a44d",
+   "stl_sha256": "71efd4ff5644a9eaaf3e3bc07bc82a5bde74d91fb5a9b142abb1ba05df473cd9",
+   "step_sha256": "7b6af742db44593eddddd6b60c5101d6b7af8c55da0f4354e65e5b8f5ae83576",
    "mesh": {
-    "triangles": 4280,
+    "triangles": 4296,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 14935.241952508304,
-    "volume_rel_err": 8.945894570607565e-06,
+    "volume_mm3": 14773.162698645328,
+    "volume_rel_err": 8.83081871087869e-06,
     "bbox_mm": [
      76.666,
-     59.738,
-     40.589
+     59.623,
+     40.117
     ],
-    "bbox_abs_err": 0.1780284515546242,
+    "bbox_abs_err": 0.17802807135780796,
     "z_min": 1.0000000116860974e-07
    },
    "title": "Band segment 04",
@@ -1114,7 +1114,7 @@
    "spares": 0,
    "color": "blue",
    "material": "PLA+",
-   "mass_est_g": 13.33,
+   "mass_est_g": 13.19,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -1127,11 +1127,11 @@
    "part": "band_05",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 15050.53,
+   "volume_mm3": 14892.13,
    "print_bbox_mm": [
     70.162,
-    66.626,
-    42.245
+    66.511,
+    41.773
    ],
    "orientation_matrix": [
     [
@@ -1144,13 +1144,13 @@
      -0.5,
      0.866025,
      0.0,
-     -49.781497
+     -49.838846
     ],
     [
      -0.866025,
      -0.5,
      0.0,
-     -0.25
+     -0.5
     ],
     [
      0.0,
@@ -1161,30 +1161,30 @@
    ],
    "step": "step/band_05.step",
    "stl": "stl/band_05.stl",
-   "stl_sha256": "f8b65beabca700c8a4dcd75315ce337f2e88bfb1876f19ec8b15697fdd28d43e",
-   "step_sha256": "6344f4beb884d2bf06fac4ae4cf52d84bea8865d8cfca7a071c8f48d850f9c8e",
+   "stl_sha256": "b69323596e72e989aa7fc9ca11b20c902a37b618fafca3cc384194df359e8e81",
+   "step_sha256": "6f5d6e1a5f4e959c8f61e4a26e8cfc86ff48ff2de7966516ad844f945c12c8e8",
    "mesh": {
-    "triangles": 4144,
+    "triangles": 4182,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 15050.395179963072,
-    "volume_rel_err": 8.903678114664011e-06,
+    "volume_mm3": 14891.9994248661,
+    "volume_rel_err": 8.795716742688051e-06,
     "bbox_mm": [
      70.161,
-     66.523,
-     42.115
+     66.408,
+     41.642
     ],
-    "bbox_abs_err": 0.1301692553755629,
-    "z_min": 1.0000000116860974e-07
+    "bbox_abs_err": 0.13017228273024983,
+    "z_min": 9.999999406318238e-08
    },
    "title": "Band segment 05",
    "quantity": 1,
    "spares": 0,
    "color": "blue",
    "material": "PLA+",
-   "mass_est_g": 13.44,
+   "mass_est_g": 13.3,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -1197,11 +1197,11 @@
    "part": "band_06",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 15045.27,
+   "volume_mm3": 14891.08,
    "print_bbox_mm": [
     62.542,
-    69.794,
-    42.727
+    69.667,
+    42.217
    ],
    "orientation_matrix": [
     [
@@ -1214,13 +1214,13 @@
      -0.866025,
      0.5,
      0.0,
-     -50.598248
+     -50.649648
     ],
     [
      -0.5,
      -0.866025,
      0.0,
-     -0.25
+     -0.5
     ],
     [
      0.0,
@@ -1231,30 +1231,30 @@
    ],
    "step": "step/band_06.step",
    "stl": "stl/band_06.stl",
-   "stl_sha256": "871bf172c33e9f82e2e9b1d54ad9aa7b1492cca43a926a9380e816eb81139dc9",
-   "step_sha256": "12c21f1e72a6ca2390299a9b96d0970b5bb9da313e349ef0407a69cefe8e50b9",
+   "stl_sha256": "a005bd2b6f283d1aca328e2664e4f2ce3af6639e82f9589e3a6cfaa8faf203a5",
+   "step_sha256": "8b62a5100c5500008fe7b4f1b2bffe9f43e03a409d636f2601b978aeb2a3cffa",
    "mesh": {
-    "triangles": 4174,
+    "triangles": 4198,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 15045.13915716525,
-    "volume_rel_err": 8.760489042098866e-06,
+    "volume_mm3": 14890.954996372146,
+    "volume_rel_err": 8.678344351362833e-06,
     "bbox_mm": [
      62.541,
-     69.792,
-     42.587
+     69.665,
+     42.114
     ],
-    "bbox_abs_err": 0.13969160377392598,
-    "z_min": 9.999998695775503e-08
+    "bbox_abs_err": 0.10281230757396997,
+    "z_min": 9.999999406318238e-08
    },
    "title": "Band segment 06",
    "quantity": 1,
    "spares": 0,
    "color": "blue",
    "material": "PLA+",
-   "mass_est_g": 13.43,
+   "mass_est_g": 13.29,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -1267,11 +1267,11 @@
    "part": "band_07",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 14949.99,
+   "volume_mm3": 14797.28,
    "print_bbox_mm": [
     62.69,
-    69.876,
-    42.433
+    69.749,
+    41.914
    ],
    "orientation_matrix": [
     [
@@ -1284,13 +1284,13 @@
      -1.0,
      0.0,
      0.0,
-     -51.169873
+     -51.221272
     ],
     [
      -0.0,
      -1.0,
      0.0,
-     -0.25
+     -0.5
     ],
     [
      0.0,
@@ -1301,95 +1301,25 @@
    ],
    "step": "step/band_07.step",
    "stl": "stl/band_07.stl",
-   "stl_sha256": "4ff7fa09dd3a78f064aa22c0a8fc5764cf93f20ab2487d626cf30051bd4a8c4a",
-   "step_sha256": "6d1a56c907e755c7dd058255cc2df72350e5b40fec61dfab6220ddadbce687aa",
+   "stl_sha256": "8207eafbf717de897354cc21792f91e71a7a141ce9b5b3504edef0a722066de0",
+   "step_sha256": "c56d53a7513b65bbeda692bc00a8955fce020b492766055744edefe17886b644",
    "mesh": {
-    "triangles": 4220,
+    "triangles": 4240,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 14949.846320938474,
-    "volume_rel_err": 9.578374020993698e-06,
+    "volume_mm3": 14797.135520604701,
+    "volume_rel_err": 9.469187460902267e-06,
     "bbox_mm": [
      62.541,
-     69.874,
-     42.281
+     69.747,
+     41.808
     ],
-    "bbox_abs_err": 0.15239112618267114,
+    "bbox_abs_err": 0.14901828860477906,
     "z_min": 1.0000000116860974e-07
    },
    "title": "Band segment 07",
-   "quantity": 1,
-   "spares": 0,
-   "color": "purple",
-   "material": "PLA+",
-   "mass_est_g": 13.35,
-   "layer_mm": 0.2,
-   "walls": 3,
-   "infill_pct": 15,
-   "support": "none",
-   "brim": true,
-   "precision": false,
-   "notes": "Stand on the numbered joint face (web + tenon are the first 3 mm). Seam on the inner face."
-  },
-  "band_08": {
-   "part": "band_08",
-   "valid_solid": true,
-   "solids": 1,
-   "volume_mm3": 14791.05,
-   "print_bbox_mm": [
-    70.286,
-    66.611,
-    40.986
-   ],
-   "orientation_matrix": [
-    [
-     0.0,
-     0.0,
-     1.0,
-     16.498961
-    ],
-    [
-     -0.866025,
-     -0.5,
-     0.0,
-     -51.858052
-    ],
-    [
-     0.5,
-     -0.866025,
-     0.0,
-     -0.25
-    ],
-    [
-     0.0,
-     0.0,
-     0.0,
-     1.0
-    ]
-   ],
-   "step": "step/band_08.step",
-   "stl": "stl/band_08.stl",
-   "stl_sha256": "3eda2bf820a1819692f7f72513be97fbb01b88d056581439fb7619f820a3b7cc",
-   "step_sha256": "01a1b32183c1deccd586a7d55bd9ab85cf5116014cbf59c1682c2dde4415a8a6",
-   "mesh": {
-    "triangles": 4398,
-    "watertight": true,
-    "winding_consistent": true,
-    "nonmanifold_edges": 0,
-    "bodies": 1,
-    "volume_mm3": 14790.919645167198,
-    "volume_rel_err": 9.030479414135504e-06,
-    "bbox_mm": [
-     70.161,
-     66.609,
-     40.941
-    ],
-    "bbox_abs_err": 0.12467407883944759,
-    "z_min": 1.0000000116860974e-07
-   },
-   "title": "Band segment 08",
    "quantity": 1,
    "spares": 0,
    "color": "purple",
@@ -1403,15 +1333,85 @@
    "precision": false,
    "notes": "Stand on the numbered joint face (web + tenon are the first 3 mm). Seam on the inner face."
   },
+  "band_08": {
+   "part": "band_08",
+   "valid_solid": true,
+   "solids": 1,
+   "volume_mm3": 14644.76,
+   "print_bbox_mm": [
+    70.286,
+    66.484,
+    40.518
+   ],
+   "orientation_matrix": [
+    [
+     0.0,
+     0.0,
+     1.0,
+     16.498961
+    ],
+    [
+     -0.866025,
+     -0.5,
+     0.0,
+     -51.909452
+    ],
+    [
+     0.5,
+     -0.866025,
+     0.0,
+     -0.5
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "step": "step/band_08.step",
+   "stl": "stl/band_08.stl",
+   "stl_sha256": "fe6dab04796a6059fec14d779303f4d939c25c334938ac4a2af77e2f777fe5c3",
+   "step_sha256": "83d9829a8d2ac799d2308060a9b2e4b2253430858cc5ba7962b6a278846bf628",
+   "mesh": {
+    "triangles": 4422,
+    "watertight": true,
+    "winding_consistent": true,
+    "nonmanifold_edges": 0,
+    "bodies": 1,
+    "volume_mm3": 14644.626725142589,
+    "volume_rel_err": 8.903936471524891e-06,
+    "bbox_mm": [
+     70.161,
+     66.482,
+     40.468
+    ],
+    "bbox_abs_err": 0.12467408217293041,
+    "z_min": 1.000000082740371e-07
+   },
+   "title": "Band segment 08",
+   "quantity": 1,
+   "spares": 0,
+   "color": "purple",
+   "material": "PLA+",
+   "mass_est_g": 13.07,
+   "layer_mm": 0.2,
+   "walls": 3,
+   "infill_pct": 15,
+   "support": "none",
+   "brim": true,
+   "precision": false,
+   "notes": "Stand on the numbered joint face (web + tenon are the first 3 mm). Seam on the inner face."
+  },
   "band_09": {
    "part": "band_09",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 14497.53,
+   "volume_mm3": 14352.89,
    "print_bbox_mm": [
     76.76,
-    60.217,
-    38.63
+    60.205,
+    38.199
    ],
    "orientation_matrix": [
     [
@@ -1424,13 +1424,13 @@
      -0.5,
      -0.866025,
      0.0,
-     -52.003202
+     -51.997253
     ],
     [
      0.866025,
      -0.5,
      0.0,
-     -0.25
+     -0.5
     ],
     [
      0.0,
@@ -1441,22 +1441,22 @@
    ],
    "step": "step/band_09.step",
    "stl": "stl/band_09.stl",
-   "stl_sha256": "3c6a9a46a88cc18607b8d4f4ee59a9d4693c1c898614bbd4fe76e42d39021514",
-   "step_sha256": "3cea189a5323c959848f0c59899b5733ad3285ff3279c9e365b0e3bca51b299f",
+   "stl_sha256": "c9e5e92e41aff2c3cebe26b7cc724ad9c9ba59a279dbf79ef52a8c180c113c61",
+   "step_sha256": "06e5bf0ef1c7dbcc4718ea70fccda3af0d1d94a8c2bbaacf04ce7ad59a8d5678",
    "mesh": {
-    "triangles": 4318,
+    "triangles": 4352,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 14497.399784598563,
-    "volume_rel_err": 9.123695254993428e-06,
+    "volume_mm3": 14352.762562865953,
+    "volume_rel_err": 8.988269073068994e-06,
     "bbox_mm": [
      76.666,
-     60.215,
-     38.627
+     60.204,
+     38.155
     ],
-    "bbox_abs_err": 0.09421370920506433,
+    "bbox_abs_err": 0.09421371316209104,
     "z_min": 9.999999406318238e-08
    },
    "title": "Band segment 09",
@@ -1464,7 +1464,7 @@
    "spares": 0,
    "color": "purple",
    "material": "PLA+",
-   "mass_est_g": 12.94,
+   "mass_est_g": 12.81,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -1477,11 +1477,11 @@
    "part": "band_10",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 14195.47,
+   "volume_mm3": 14053.09,
    "print_bbox_mm": [
     81.705,
-    50.34,
-    35.501
+    50.328,
+    35.028
    ],
    "orientation_matrix": [
     [
@@ -1494,13 +1494,13 @@
      -0.0,
      -1.0,
      0.0,
-     -51.992017
+     -51.986068
     ],
     [
      1.0,
      -0.0,
      0.0,
-     -0.25
+     -0.5
     ],
     [
      0.0,
@@ -1511,20 +1511,20 @@
    ],
    "step": "step/band_10.step",
    "stl": "stl/band_10.stl",
-   "stl_sha256": "7324417f74b02d5245c6f61968cee0d2d07a336a78ea14143315307dd07508b8",
-   "step_sha256": "0a792e3724467082029e3e19d2a0068f468608a9db385be48122862eee7ef761",
+   "stl_sha256": "fcaad243e688e5c6b08b8fcaac87edda6e007f9711e8ea725c980ee9a9f36b2c",
+   "step_sha256": "76aca46f360ad1f00ba61212b3e5b7798bafa7f7b373f6e884152460d910cfac",
    "mesh": {
-    "triangles": 4078,
+    "triangles": 4118,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 14195.34146654646,
-    "volume_rel_err": 9.32265289338247e-06,
+    "volume_mm3": 14052.962620711694,
+    "volume_rel_err": 9.199946399163872e-06,
     "bbox_mm": [
      81.61,
-     50.338,
-     35.498
+     50.326,
+     35.026
     ],
     "bbox_abs_err": 0.09525814137606403,
     "z_min": 1.0000000116860974e-07
@@ -1534,7 +1534,7 @@
    "spares": 0,
    "color": "purple",
    "material": "PLA+",
-   "mass_est_g": 12.67,
+   "mass_est_g": 12.55,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -1547,11 +1547,11 @@
    "part": "band_11",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 13851.73,
+   "volume_mm3": 13711.91,
    "print_bbox_mm": [
     84.758,
-    37.345,
-    31.769
+    37.333,
+    31.296
    ],
    "orientation_matrix": [
     [
@@ -1564,13 +1564,13 @@
      0.5,
      -0.866025,
      0.0,
-     -51.977304
+     -51.971356
     ],
     [
      0.866025,
      0.5,
      0.0,
-     -0.25
+     -0.5
     ],
     [
      0.0,
@@ -1581,30 +1581,30 @@
    ],
    "step": "step/band_11.step",
    "stl": "stl/band_11.stl",
-   "stl_sha256": "424858829c2207c79fb7fc75c1f9b4ec36e91a48a618808ffeeefd05ee9bc1db",
-   "step_sha256": "bd4659ec3163d418a61bc9f788ff0a0d79469dd2b3aa0d73f89e3561dd90fc12",
+   "stl_sha256": "e6cb63da6f9a1f8ad3433e6738c6c5cb9bfe0c0794f9050b6d67ed18cdda6b7e",
+   "step_sha256": "a2c0f9b7350f66db56260690b62685dd9de3a29792af231094942c772f53fe61",
    "mesh": {
-    "triangles": 3952,
+    "triangles": 4002,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 13851.607019964393,
-    "volume_rel_err": 9.148495958651893e-06,
+    "volume_mm3": 13711.78847800246,
+    "volume_rel_err": 9.008110064865429e-06,
     "bbox_mm": [
      84.658,
-     37.344,
-     31.767
+     37.332,
+     31.294
     ],
-    "bbox_abs_err": 0.09976599848049261,
-    "z_min": 9.999999406318238e-08
+    "bbox_abs_err": 0.09976599848050682,
+    "z_min": 1.0000000116860974e-07
    },
    "title": "Band segment 11",
    "quantity": 1,
    "spares": 0,
    "color": "purple",
    "material": "PLA+",
-   "mass_est_g": 12.37,
+   "mass_est_g": 12.24,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -1617,11 +1617,11 @@
    "part": "band_12",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 13477.42,
+   "volume_mm3": 13338.98,
    "print_bbox_mm": [
     85.732,
-    22.321,
-    27.689
+    22.111,
+    27.217
    ],
    "orientation_matrix": [
     [
@@ -1634,13 +1634,13 @@
      0.866025,
      -0.5,
      0.0,
-     -51.860287
+     -51.954118
     ],
     [
      0.5,
      0.866025,
      0.0,
-     -0.25
+     -0.5
     ],
     [
      0.0,
@@ -1651,22 +1651,22 @@
    ],
    "step": "step/band_12.step",
    "stl": "stl/band_12.stl",
-   "stl_sha256": "09e7ce9b45d298aec0bf45b1461f759778175965be4523daed8657d0c26dce6b",
-   "step_sha256": "197f249076ac993986e28d4682425f3f0fcba5b0430db871471776f7c3d0e5cc",
+   "stl_sha256": "05623d8044faa2a4d93e0c25ecfb1b9b8fdee15b76e9066938c825bca7b8a186",
+   "step_sha256": "deb9e88038cd4d3184f4ca5a63cb40b4cf50a2b2dfd4d95309da1c93738fce3b",
    "mesh": {
-    "triangles": 3984,
+    "triangles": 4016,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 13477.296530916647,
-    "volume_rel_err": 9.490148808702511e-06,
+    "volume_mm3": 13338.857508025978,
+    "volume_rel_err": 9.35721635590933e-06,
     "bbox_mm": [
      85.601,
-     22.32,
-     27.687
+     22.109,
+     27.214
     ],
-    "bbox_abs_err": 0.1307022425433786,
+    "bbox_abs_err": 0.13070224254335017,
     "z_min": 9.999999406318238e-08
    },
    "title": "Band segment 12",
@@ -1674,7 +1674,7 @@
    "spares": 0,
    "color": "purple",
    "material": "PLA+",
-   "mass_est_g": 12.03,
+   "mass_est_g": 11.91,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,

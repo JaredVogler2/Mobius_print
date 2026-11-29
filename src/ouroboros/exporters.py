@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import re
 import hashlib
 import json
 import math
@@ -45,6 +46,73 @@ def mesh_report(path: Path, cad_volume: float, cad_bbox) -> dict:
         z_min=float(m.bounds[0][2]))
 
 
+_STEP_TOKEN = re.compile(r"'(?:[^']|'')*'|#\d+")
+_STEP_ENTITY = re.compile(r"#(\d+)\s*=\s*((?:[^;']|'(?:[^']|'')*')*);", re.S)
+
+
+def canonicalize_step(path: Path) -> None:
+    """Make a STEP file byte-for-byte reproducible.  OpenCascade writes the
+    colour-style records of an assembly in a memory-dependent order and puts
+    the clock in FILE_NAME.  The entities are renumbered top-down from the
+    roots, taken in the order of a content hash of each root and everything
+    it references (a Merkle hash), and the time stamp is fixed.  Same
+    geometry, same bytes."""
+    path = Path(path)
+    text = path.read_text()
+    head, data = text.split("DATA;", 1)
+    data, tail = data.rsplit("ENDSEC;", 1)
+    head = re.sub(r"(FILE_NAME\('(?:[^']|'')*',\s*)'[^']*'", r"\1'2000-01-01T00:00:00'", head, count=1)
+    body = {int(m.group(1)): m.group(2).strip() for m in _STEP_ENTITY.finditer(data)}
+    for i, b in body.items():          # an occurrence's id is a session counter: use its name
+        body[i] = re.sub(r"^NEXT_ASSEMBLY_USAGE_OCCURRENCE\('[^']*','([^']*)'",
+                         r"NEXT_ASSEMBLY_USAGE_OCCURRENCE('\1','\1'", b)
+    refs = {i: [int(t[1:]) for t in _STEP_TOKEN.findall(b) if t.startswith("#")] for i, b in body.items()}
+    key: dict = {}
+
+    def canon(i):
+        return _STEP_TOKEN.sub(lambda m: m.group(0) if m.group(0).startswith("'")
+                               else "#" + key.get(int(m.group(0)[1:]), m.group(0)), body[i])
+    for root in body:                                   # depth first, children before parents
+        if root in key:
+            continue
+        stack, on_path = [(root, iter(refs[root]))], {root}
+        while stack:
+            i, it = stack[-1]
+            for j in it:
+                if j in key or j not in body or j in on_path:      # (a cycle stays raw)
+                    continue
+                stack.append((j, iter(refs[j])))
+                on_path.add(j)
+                break
+            else:
+                key[i] = hashlib.sha1(canon(i).encode()).hexdigest()
+                stack.pop()
+                on_path.discard(i)
+    # number top-down: roots (entities nothing refers to) in hash order, then
+    # depth first through each entity's arguments in their written order
+    referenced = {j for i in body for j in refs[i]}
+    roots = sorted((i for i in body if i not in referenced), key=lambda i: (key[i], i))
+    order, seen = [], set()
+    for root in roots + sorted(body, key=lambda i: (key[i], i)):   # (+ anything a cycle hid)
+        if root in seen:
+            continue
+        stack = [root]
+        while stack:
+            i = stack.pop()
+            if i in seen or i not in body:
+                continue
+            seen.add(i)
+            order.append(i)
+            stack.extend(reversed(refs[i]))
+    new = {old: k + 1 for k, old in enumerate(order)}
+    lines = []
+    for old in order:
+        b = _STEP_TOKEN.sub(lambda m: m.group(0) if m.group(0).startswith("'")
+                            else f"#{new.get(int(m.group(0)[1:]), int(m.group(0)[1:]))}", body[old])
+        lines.append(f"#{new[old]} = {b};")
+    path.write_text(head + "DATA;\n" + "\n".join(lines) + "\nENDSEC;" + tail)
+
+
 def export_shape(name: str, shape: cq.Shape, pose: np.ndarray, outdir: Path,
                  cfg: Config = CFG) -> dict:
     """STEP (design frame) + STL (print pose) + round-trip report."""
@@ -53,6 +121,7 @@ def export_shape(name: str, shape: cq.Shape, pose: np.ndarray, outdir: Path,
     (outdir / "stl").mkdir(parents=True, exist_ok=True)
     step = outdir / "step" / f"{name}.step"
     cq.exporters.export(cq.Workplane("XY").add(shape), str(step))
+    canonicalize_step(step)
     oriented = shape.moved(F.to_location(pose))
     stl = outdir / "stl" / f"{name}.stl"
     export_stl(oriented, stl, cfg)
@@ -98,6 +167,7 @@ def export_assembly_step(path: Path, phi: float = 0.0, cfg: Config = CFG) -> Pat
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     A.to_cq_assembly(phi, cfg).save(str(path))
+    canonicalize_step(path)
     return path
 
 

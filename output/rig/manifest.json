@@ -5,10 +5,10 @@
    "part": "rig_stand",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 224202.17,
+   "volume_mm3": 224167.19,
    "print_bbox_mm": [
     110.087,
-    172.062,
+    172.066,
     71.46
    ],
    "orientation_matrix": [
@@ -39,19 +39,19 @@
    ],
    "step": "step/rig_stand.step",
    "stl": "stl/rig_stand.stl",
-   "stl_sha256": "fc15c3ab02ce8d6cb143defbff23f56faaa041f120bbcc0241b117f92d46f69c",
-   "step_sha256": "c4f96d28ca677c6fc944811e891928e668bbd5df1d85d3fa2dcfadc03614fef4",
+   "stl_sha256": "2755ae2e41f021f735e17015c05a903e7e3fc09f38f1ca4ba9e537a7abea16d2",
+   "step_sha256": "9fac4e0c97c0fcdf3e6e761a7605c4527926fc86e7d2c0f0b61ebf7c232f61db",
    "mesh": {
-    "triangles": 7322,
+    "triangles": 6764,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 224115.8194311343,
-    "volume_rel_err": 0.00038515422421318683,
+    "volume_mm3": 224086.21368315336,
+    "volume_rel_err": 0.0003612507073328305,
     "bbox_mm": [
      110.0,
-     171.978,
+     171.985,
      71.321
     ],
     "bbox_abs_err": 0.1387814626552455,
@@ -62,7 +62,7 @@
    "spares": 0,
    "color": "any",
    "material": "PLA+",
-   "mass_est_g": 83.4,
+   "mass_est_g": 83.39,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -75,7 +75,7 @@
    "part": "rig_ring",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 21692.29,
+   "volume_mm3": 21688.61,
    "print_bbox_mm": [
     92.657,
     96.452,
@@ -109,16 +109,16 @@
    ],
    "step": "step/rig_ring.step",
    "stl": "stl/rig_ring.stl",
-   "stl_sha256": "9d0e71e19bdffb16ef891bb8d8e77a8cdf04a27e92ed8bf5b564a006bf6dfb52",
-   "step_sha256": "ef7b6d9e34b38c531db6b7083431ab84a2562543241f3cb18e7bfa6cecee8612",
+   "stl_sha256": "4aef925d4ace1545c7723a194c4956e6dd1c5d0ad2a23046fd23a8ffb49bac83",
+   "step_sha256": "132a55d0f52b1e8bfbd7a46347b9cafaa185459465b8ba9237387bdc17e2e733",
    "mesh": {
-    "triangles": 3860,
+    "triangles": 3808,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 21673.121482735183,
-    "volume_rel_err": 0.0008836855829713212,
+    "volume_mm3": 21670.430473383552,
+    "volume_rel_err": 0.000838284549638535,
     "bbox_mm": [
      92.577,
      96.375,
@@ -146,17 +146,17 @@
   "crank_cap": {
    "quantity": 1,
    "stl": "../release/stl/crank_cap.stl",
-   "stl_sha256": "17ae4875e2f9b3abfbfe1fd2f79ac86887b67a9b0e01d468e3adcdd1e740ff63"
+   "stl_sha256": "cfbe1c5948750ab4bb39c56fd78201576ce5a9dc25464fad78374430f48af581"
   },
-  "pin_cap": {
+  "key_hood": {
    "quantity": 1,
-   "stl": "../release/stl/pin_cap.stl",
-   "stl_sha256": "f57b237d848ef92e4a5c24756e3d142d38098dd42d194e28df721b35f9013c76"
+   "stl": "../release/stl/key_hood.stl",
+   "stl_sha256": "3cf18169f466a8b77a26250b79d7559a2bfd49b2c178cfe74e05a8a0d49c8867"
   },
   "roller": {
    "quantity": 1,
    "stl": "../release/stl/roller.stl",
-   "stl_sha256": "98997bc20b3dfb840162d6a2fa180eaa0398fd548df78fc3c0d971f11694c38b"
+   "stl_sha256": "51ef82944d15c0e31eaaa799226ef4649dff9720965ad68026d82102ab612b76"
   },
   "pin_roller": {
    "quantity": 1,
@@ -166,7 +166,7 @@
   "band_01": {
    "quantity": 1,
    "stl": "../release/stl/band_01.stl",
-   "stl_sha256": "3786f2260f04ceee508634f03cc56b6785161bf71973f0dcbfef14fb71edd9b3"
+   "stl_sha256": "27e2980deed2256f59a627b65c711fd6d83541a845f9e777e419e61c47b19a96"
   },
   "tusk_key": {
    "quantity": 3,
@@ -176,12 +176,12 @@
   "band_11": {
    "quantity": 1,
    "stl": "../release/stl/band_11.stl",
-   "stl_sha256": "424858829c2207c79fb7fc75c1f9b4ec36e91a48a618808ffeeefd05ee9bc1db"
+   "stl_sha256": "e6cb63da6f9a1f8ad3433e6738c6c5cb9bfe0c0794f9050b6d67ed18cdda6b7e"
   },
   "band_12": {
    "quantity": 1,
    "stl": "../release/stl/band_12.stl",
-   "stl_sha256": "09e7ce9b45d298aec0bf45b1461f759778175965be4523daed8657d0c26dce6b"
+   "stl_sha256": "05623d8044faa2a4d93e0c25ecfb1b9b8fdee15b76e9066938c825bca7b8a186"
   },
   "crankshaft": {
    "quantity": 1,

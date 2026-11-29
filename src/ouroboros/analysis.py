@@ -37,7 +37,7 @@ CONTACT = ({frozenset(("roller", r)) for r in RING} | {frozenset(("pinion", r)) 
 FIT = {frozenset((c, h)) for c in ("crank_sleeve", "pinion", "pin_shaft") for h in HOUSING}
 GUARD = {frozenset((r, s)) for r in RING for s in STANDS if s.endswith("@guards")}
 FIT_MIN = 0.10          # mm: running fits are 0.15-0.20 by design
-GUARD_MIN = 0.15        # mm: notch 0.25, catcher 0.50 normal clearance by design
+GUARD_MIN = 0.15        # mm: notch 0.75 / 1.40, catcher 1.0 normal clearance by design
 SURFACE_MIN = 0.20      # mm: non-contact surfaces of the contact pairs
 
 
@@ -319,7 +319,7 @@ def _mesh_case(name: str, cfg: Config, n_phase: int, play: bool, envelope: float
     pin = A.part_shape("pinion", cfg)
     cp = TL.crank_cases(cfg, margin=-envelope)[name]
     cd = cp.crank
-    rd, info = TL.ring_follow(cd, cfg, margin=0.0)
+    rd, info = TL.ring_follow(cd, cfg, margin=0.0, envelope=envelope)
     off = TL.pinion_offset(cd, rd, cfg)
     rows = [mesh_state(k * pitch / n_phase + 0.013, cfg, cd, rd, play=play, offset=off)
             for k in range(n_phase)]
@@ -501,18 +501,18 @@ def _fcl_dist(ma, pa, mb, pb) -> tuple[float, tuple]:
 
 
 def surface_clearances(cfg: Config = CFG, phis=(0.0, 0.11), crank_delta=None,
-                       ring_delta=None, lag=None) -> dict:
+                       ring_delta=None, lag=None, roller_seat=None) -> dict:
     """Distances between every zone of a contact pair and the zones of the
     other part it is NOT meant to touch (both rollers <-> ring, pinion <->
     ring), on 0.01 mm tessellations of the exact zone sub-solids.  Worst
-    value over ``phis``."""
+    value over ``phis``; ``roller_seat`` as in ``assembly.build``."""
     zones = zone_shapes(cfg)
     I = np.eye(4)
     cd = I if crank_delta is None else crank_delta
     rd = I if ring_delta is None else ring_delta
     rows = {}
     for phi in phis:
-        parts = {p.pid: p for p in A.build(phi, cfg, lag=lag)}
+        parts = {p.pid: p for p in A.build(phi, cfg, lag=lag, roller_seat=roller_seat)}
         poses = {"RNG-01": rd @ parts["RNG-01"].pose, "PNN-01": cd @ parts["PNN-01"].pose,
                  "ROL-01": parts["ROL-01"].pose, "ROL-02": parts["ROL-02"].pose}
         pairs = [("ROL-01", "roller", "RNG-01", "track_ring"),
@@ -603,21 +603,24 @@ def housing_clearances(cfg: Config = CFG, cases=None, phis=(0.0, 0.11)) -> dict:
                        "against the stand's tower and the hood")
 
 
-SEAT_FACTOR = 2.0       # a joint may close only at twice the yaw the V-seat's print error allows
+SEAT_FACTOR = 2.0       # a joint may close only at twice the yaw or tilt the seat's print error allows
 
 
 def segment_play(fc, cfg: Config = CFG, segments=None, iters: int = 18) -> dict:
-    """M5: how far one band segment can turn about its tenon (parallel to
-    the rotor axis) before it touches a neighbour, both senses, on the
-    meshes.  Clamped, the V-seat holds the segment; the yaw left is what a
-    rib printed ``band.VSEAT_ERR`` off would give (``assembly.segment_fit_yaw``).
-    A joint must stay open up to ``SEAT_FACTOR`` times that."""
+    """M5 / T3: how far one band segment can turn before it touches a
+    neighbour, both senses, neighbours fixed, on the meshes: about its
+    tenon (yaw, parallel to the rotor axis) and about the radial line
+    through its seat pads (tilt).  Clamped, the seat holds the segment; what
+    is left is what a rib printed ``band.VSEAT_ERR`` off would give: across
+    the groove at one end (``assembly.segment_fit_yaw``) or deeper or
+    shallower (``assembly.segment_fit_tilt``).  A joint must stay open up to
+    ``SEAT_FACTOR`` times each."""
     import fcl
     n = cfg.band.n_seg
     segments = range(n) if segments is None else segments
     base = {p.pid: p for p in A.build(0.0, cfg)}
     RW = F.rotor_to_world(cfg)
-    seat = A.segment_fit_yaw(cfg)
+    seat_yaw, seat_tilt = A.segment_fit_yaw(cfg), A.segment_fit_tilt(cfg)
     rows = []
 
     def obj(p, pose):
@@ -629,23 +632,33 @@ def segment_play(fc, cfg: Config = CFG, segments=None, iters: int = 18) -> dict:
         nbrs = [base[f"BND-{(k + d) % n + 1:02d}"] for d in (-1, 1)]
         nobj = [obj(q, q.pose) for q in nbrs]
         out = {}
-        for sgn in (+1, -1):
-            def touches(a):
-                pose = RW @ A.segment_yaw_matrix(k, sgn * a, cfg) @ np.linalg.inv(RW) @ me.pose
-                o = obj(me, pose)
-                return any(fcl.collide(o, q, req, fcl.CollisionResult()) > 0 for q in nobj)
-            lo, hi = 0.0, math.radians(3.0)
-            if not touches(hi):
-                out[sgn] = hi
-                continue
-            for _ in range(iters):
-                mid = 0.5 * (lo + hi)
-                lo, hi = (lo, mid) if touches(mid) else (mid, hi)
-            out[sgn] = lo
-        rows.append(dict(segment=k + 1, yaw_plus_deg=math.degrees(out[1]), yaw_minus_deg=math.degrees(out[-1])))
-    worst = min(min(r["yaw_plus_deg"], r["yaw_minus_deg"]) for r in rows)
-    return dict(rows=rows, min_touch_yaw_deg=worst, fit_yaw_deg=math.degrees(seat),
-                required_deg=SEAT_FACTOR * math.degrees(seat),
+        for mode, matrix in (("yaw", A.segment_yaw_matrix), ("tilt", A.segment_tilt_matrix)):
+            for sgn in (+1, -1):
+                def touches(a):
+                    pose = RW @ matrix(k, sgn * a, cfg) @ np.linalg.inv(RW) @ me.pose
+                    o = obj(me, pose)
+                    return any(fcl.collide(o, q, req, fcl.CollisionResult()) > 0 for q in nobj)
+                lo, hi = 0.0, math.radians(3.0)
+                if not touches(hi):
+                    out[(mode, sgn)] = hi
+                    continue
+                for _ in range(iters):
+                    mid = 0.5 * (lo + hi)
+                    lo, hi = (lo, mid) if touches(mid) else (mid, hi)
+                out[(mode, sgn)] = lo
+        rows.append(dict(segment=k + 1, yaw_plus_deg=math.degrees(out[("yaw", 1)]),
+                         yaw_minus_deg=math.degrees(out[("yaw", -1)]),
+                         tilt_plus_deg=math.degrees(out[("tilt", 1)]),
+                         tilt_minus_deg=math.degrees(out[("tilt", -1)])))
+    worst_yaw = min(min(r["yaw_plus_deg"], r["yaw_minus_deg"]) for r in rows)
+    worst_tilt = min(min(r["tilt_plus_deg"], r["tilt_minus_deg"]) for r in rows)
+    ok_yaw = worst_yaw >= SEAT_FACTOR * math.degrees(seat_yaw)
+    ok_tilt = worst_tilt >= SEAT_FACTOR * math.degrees(seat_tilt)
+    return dict(rows=rows, min_touch_yaw_deg=worst_yaw, fit_yaw_deg=math.degrees(seat_yaw),
+                required_deg=SEAT_FACTOR * math.degrees(seat_yaw),
+                min_touch_tilt_deg=worst_tilt, fit_tilt_deg=math.degrees(seat_tilt),
+                required_tilt_deg=SEAT_FACTOR * math.degrees(seat_tilt),
                 loose_yaw_deg=math.degrees(A.segment_loose_yaw(cfg)),
-                ok=worst >= SEAT_FACTOR * math.degrees(seat),
-                method="FCL meshes, one segment turned about its tenon, neighbours fixed; bisection")
+                ok_yaw=ok_yaw, ok_tilt=ok_tilt, ok=ok_yaw and ok_tilt,
+                method="FCL meshes, one segment turned about its tenon (yaw) or about the radial "
+                       "line through its seat pads (tilt), neighbours fixed; bisection")

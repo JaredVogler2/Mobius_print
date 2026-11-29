@@ -55,19 +55,19 @@ unit), **ELEGOO PLA+ white** (1 kg) and **ELEGOO Rapid PETG black** (1 kg).
 
 | Part | Qty (+spares) | Colour group | Layer | Walls | Infill | Brim | Orientation / notes |
 |---|---|---|---|---|---|---|---|
-| band_01 … band_12 | 1 each | blue 01–06, purple 07–12 | 0.20 | 3 | 15 % | yes | Stands on its numbered joint face; web and tenon are the first 3 mm. The small V rib under the foot prints sideways (45° underside). Tallest 43 mm. |
-| track_ring | 1 | gray | 0.16 | 4 | 40 % | yes | Teeth up, plain front face on the bed. The twelve small V grooves beside the slots are on the bed face: clean the first-layer squash from their mouths. Outer walls 25–30 mm/s. |
-| stand | 1 | charcoal | 0.20 | 4 | 15–40 % | no | As modelled. More infill = more stabilising weight. |
-| crank_cap (crank hood) | 1 | charcoal | 0.20 | 4 | 25 % | yes | Flat rear face on the bed, cavities open upwards. |
+| band_01 … band_12 | 1 each | blue 01–06, purple 07–12 | 0.20 | 3 | 15 % | yes | Stands on its numbered joint face; web and tenon are the first 3 mm. The two seat pads under the foot start 0.45 mm up (clear of the first layers' squash); the small V rib at the foot's far end prints sideways (45° underside). |
+| track_ring | 1 | gray | 0.16 | 4 | 40 % | yes | Teeth up, plain front face on the bed. The twelve small V grooves are on the bed face: clean the first-layer squash from their mouths. **Variable layer height: 0.08 mm over the bearer lip's band** (see "Ring lip" below). Outer walls 25–30 mm/s. |
+| stand | 1 | charcoal | 0.20 | 4 | 40 % recommended | no | As modelled. Infill is the sculpture's ballast: at 15 % a 1.6 N push at the top tips it; 40 % or more, or weight in the plinth, is better. |
+| crank_cap (crank hood) | 1 | charcoal | 0.20 | 4 | 25 % | yes | Flat rear face on the bed, cavities open upwards. The hood key's slot runs across it as a 5.0 mm bridge. |
 | roller | 2 (+1) | gray | 0.16 | 4 | 100 % | no | Flat face down; the groove's upper flank overhangs 46° (an 88° V). |
 | pinion | 1 (+2) | gray | 0.16 | 4 | 100 % | yes | Collar on the bed, spigot up. Replaceable weak link. |
 | crank_sleeve | 1 | gray | 0.16 | 4 | 100 % | no | Flat flange down, conical flange up. |
 | crankshaft | 1 | gray | 0.20 | 4 | 100 % | yes | Lying on a hex flat. |
 | knob | 1 | accent | 0.20 | 3 | 30 % | no | Open end down (the bore has a 45° roof). |
 | tusk_key | 12 (+3) | accent | 0.16 | 4 | 100 % | no | Lying on its flat face. |
-| pin_cap | 1 (+1) | accent | 0.16 | 4 | 100 % | no | Lying on its flat; let it cool flat. |
+| key_hood (hood key) | 1 (+1) | accent | 0.16 | 4 | 100 % | no | On its side: the taper lies in the bed plane and the layers run along the key. |
 | pin_shaft | 1 (+2) | accent | 0.16 | 4 | 100 % | no | Lying on its flat. |
-| pin_roller | 2 (+2) | accent | 0.16 | 4 | 100 % | no | Lying on its flat. |
+| pin_roller | 2 (+2) | accent | 0.16 | 4 | 100 % | no | Lying on its flat. The fork's D holes key the flat (it faces along the ring). |
 
 Mass estimate for the whole sculpture ≈ 356 g at these settings (solid volume × 1.24 g/cm³ ×
 an assumed solidity per part, not from a slicer). **Print time is not estimated**: no slicer
@@ -125,10 +125,16 @@ combine plates as you like; the 256 mm bed holds more per plate.
 
 ## What to look at in the sliced preview (not done here)
 
-- **Ring and pinion teeth:** every tooth has at least two perimeters at the tip (top lands
-  1.26 and 0.89 mm).
+- **Ring and pinion teeth:** every tooth has at least two perimeters at the tip (top lands in
+  `VALIDATION_RESULTS.md`, "Minimum features": about 1.2 and 0.9 mm).
 - **Ring lip** (the narrow raised ring behind the teeth, at the outer edge of the back face):
-  at least two perimeters at its root.
+  at least two perimeters at its root. Its contact face lies on the 11° pitch cone, so in
+  this print it spans only about one layer (its height band is listed in
+  `VALIDATION_RESULTS.md`, "Minimum features", `ring_lip_contact_print_z_mm`, roughly
+  9.5–9.8 mm above the bed). The pinion's bearer rests on the edge of that terrace, so the
+  layer height sets the mesh depth to about half a layer. Give the band from 1 mm below to
+  1 mm above it 0.08 mm layers (the slicer's variable layer height or a height-range
+  modifier): the depth then sits within ±0.04 mm. Check the result on the rig ring (`RIG.md`).
 - **Band segments:** the seam grooves are open (one wall of each is a 45° bevel); the web is
   solid; no support is generated under the slat steps.
 - **Stand:**
@@ -136,7 +142,8 @@ combine plates as you like; the 256 mm bed holds more per plate.
     material inside;
   - both roller forks have a clear pocket between their cheeks;
   - the four shallow rings under the plinth mark the bumper positions.
-- **Crank hood:** lies on its flat rear face; its cavities open upwards.
+- **Crank hood:** lies on its flat rear face; its cavities open upwards; the key slot is a
+  clean bridge across it.
 - **Rollers:** the V groove prints without support.
 - No floating islands on the first layers of the stand's legs.
 
@@ -148,6 +155,7 @@ until the coupons are measured):
 | Fit | Clearance | Used for |
 |---|---|---|
 | rotating | 0.20 mm | crank bearings, roller bores |
-| snug | 0.10 mm | tenons, hex, roller pins, cap pin |
+| snug | 0.10 mm | tenons, roller pins (in their D holes), hood key across its slots |
+| hex | 0.05 mm | pinion and sleeve on the hex shaft |
 | press | 0.05 mm | knob, shaft cross pin |
 | axial play | 0.15 mm | each crank end stop |

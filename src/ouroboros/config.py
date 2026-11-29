@@ -63,7 +63,9 @@ class Band:
     n_slats: int = 60             # visual slats (must be a multiple of n_seg)
     groove_w: float = 1.0         # slat seam grooves
     groove_d: float = 0.8
-    joint_gap: float = 0.50       # constant gap between neighbouring segments (offset planes)
+    joint_gap: float = 1.00       # constant gap between neighbouring segments (offset planes): as
+                                  # wide as a slat seam, so the 60 seams read alike and a joint
+                                  # stays open at twice the tilt a seat print error gives
 
     @property
     def alpha0(self) -> float:
@@ -81,10 +83,12 @@ class Strut:
     plate_t: float = 3.0          # web thickness (first layers of the print)
     web_span: float = 24.0        # length of slat the web grows out of
     shoulder_w: float = 15.0      # shoulder bearing on the ring front face
-    foot_t: float = 9.0           # tangential width of the clamped foot on the ring face
+    foot_t: float = 12.0          # tangential length of the clamped foot on the ring face: the
+                                  # seat pads at its joint end and the V rib at its far end are
+                                  # ~10 mm apart, so a rib seat error tilts it little
     foot_h: float = 2.0           # its height off the ring face (inside the 4 mm gap)
     tenon_w: float = 7.0          # radial width of the tenon
-    tenon_r: float = 48.2         # tenon centre radius on the ring
+    tenon_r: float = 48.6         # tenon centre radius on the ring (leaves a seat pad inside the slot)
     tenon_out: float = 5.4        # projection behind the ring rear land
     key_h: float = 3.0            # tusk key height (radial)
     key_w0: float = 2.6           # tusk key width, thin end
@@ -187,7 +191,9 @@ class Roller:
     angles_deg: tuple = (-40.0, 40.0)   # from the bottom: low enough that the bearer carries
                                         # ~0.3 of the axial weight, high enough that the far
                                         # roller's front flank stays loaded (statics.seating)
-    r_wheel: float = 14.0         # flange radius (large: pin and thrust friction act on a short lever)
+    r_wheel: float = 16.0         # flange radius (large: pin and thrust friction act on a short lever;
+                                  # with tooth friction along the profile the rotor stays seated to
+                                  # mu 0.53, not 0.50 as with 14 mm)
     flange_clear: float = 0.30    # flange edge to the ring's outer cylinder
     tip_relief: float = 0.35      # groove bottom beyond the rim tip
     width: float = 7.0
@@ -210,7 +216,8 @@ class Track:
     rim_w: float = 4.2            # V rim base width: an 88 deg V, so a roller can take as much
                                   # axial load as radial load
     catcher_deg: float = 0.0      # safety catcher on the bottom post (from the bottom)
-    catcher_clear: float = 0.50   # normal clearance: never touches in service
+    catcher_clear: float = 1.00   # normal clearance: never touches in service, even with both
+                                  # rollers back in their fits (ring 0.4-0.5 mm lower)
     notch_clear: float = 0.75     # tower notch at the mesh: normal clearance of its front flank
                                   # and inner face.  A safety stop only
     notch_clear_rear: float = 1.40  # ... and of its rear flank: in service the hood settles down
@@ -237,7 +244,10 @@ class Crank:
     knob_d: float = 10.0
     knob_len: float = 15.0
     xpin_d: float = 2.2           # cross pin pinion <-> shaft
-    cap_pin_d: float = 3.0
+    key_w: float = 4.8            # hood key (wedge): width along the crank axis (its slot in the
+                                  # hood is a 5.0 mm bridge in print)
+    key_t: float = 4.5            # ... thickness (front to rear) above its taper
+    key_taper: float = 1.0 / 12.0 # ... taper of its front face (self-locking: < mu 0.15)
 
 
 @dataclass(frozen=True)
@@ -282,7 +292,7 @@ class Config:
     colors: Colors = field(default_factory=Colors)
     envelope_target: float = 195.0
     envelope_limit: float = 203.2
-    version: str = "0.4.1"
+    version: str = "0.4.2"
     # DIGITAL PROTOTYPE | PRINT-READY PROVISIONAL | PHYSICALLY VERIFIED (only after the owner's G5)
     release_label: str = "DIGITAL PROTOTYPE"
 

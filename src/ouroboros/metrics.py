@@ -11,6 +11,8 @@ from . import frames as F
 from . import gears as G
 from . import kinematics as K
 from . import printplan as PP
+from . import stand as S
+from . import track as T
 from .config import CFG, Config
 
 _VERTS: dict = {}
@@ -229,4 +231,6 @@ def min_features(cfg: Config = CFG) -> dict:
         - (0.5 * c.shaft_af + cfg.fits.snug) / math.cos(math.pi / 6),
         spigot_wall_at_hex_corner_mm=c.spigot_r
         - (0.5 * c.shaft_af + cfg.fits.snug) / math.cos(math.pi / 6),
+        hood_key_bearing_band_mm=S.KEY_BAND,
+        ring_lip_contact_print_z_mm=list(T.lip_contact_print_z(cfg)),
         nozzle_mm=cfg.prn.nozzle)

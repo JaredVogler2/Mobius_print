@@ -118,6 +118,18 @@ def lip_profile(cfg: Config = CFG):
             (t.r_out, zl), (t.r_out - 0.01, zl + ov)]
 
 
+def lip_contact_print_z(cfg: Config = CFG) -> tuple[float, float]:
+    """Height above the bed of the lip's contact face (cone distance
+    ``bearer.ring_a0 .. ring_a1``) when the ring prints face down: the face
+    lies on the 11 deg pitch cone, so it spans about one layer.  Print that
+    band with fine variable layers (PRINT_GUIDE): the bearer rests on the
+    terrace edge, so the layer height quantises the mesh depth."""
+    br = cfg.bearer
+    g = G.ring_geom(cfg)
+    zs = [cfg.apex_z + a * math.cos(g.gamma) for a in (br.ring_a0, br.ring_a1)]
+    return tuple(sorted(cfg.ring_front_z - z for z in zs))
+
+
 def lip_inner_radius(cfg: Config = CFG) -> float:
     return cfg.track.r_out - LIP_ROOT
 

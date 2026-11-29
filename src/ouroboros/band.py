@@ -219,18 +219,42 @@ def key_hole(cfg: Config = CFG) -> tuple[float, float, float, float]:
             zl - 0.5 * (st.key_w0 + st.key_w1), zl + 0.4)
 
 
-# V-seat: a radial V rib under each foot sits in a V groove in the ring's
-# front face.  When the tusk key clamps the foot, the rib's flanks wedge in
-# the groove's, so the segment can neither turn about its tenon nor slide
-# along the ring: positive location, not friction.  The foot itself stands
-# FOOT_LIFT off the ring face, so the flanks carry the whole clamp.
-VSEAT_Z = -6.6            # rib centre, joint frame (local Z = -e_t): beyond the slot and its label
+# Segment seat (exact constraint, nothing relies on friction):
+#   * a radial V rib under the far end of each foot sits in a V groove in
+#     the ring's front face: it fixes the segment along the ring and against
+#     turning about its tenon (positive location);
+#   * two small pads at the joint end of the foot, inside and outside the
+#     tenon slot, rest on the ring face;
+#   * the tusk key clamps between the two (its pull acts 0.7 mm beyond the
+#     pads, towards the rib), so both stay loaded.
+# Pads and rib are ~9.5 mm apart along the ring, so a rib seat printed
+# ``VSEAT_ERR`` off tilts the segment by only atan(0.05 / 9.5) = 0.3 deg.
+# The rest of the foot stands FOOT_LIFT off the ring face.
+VSEAT_Z = -10.3           # rib centre, joint frame (local Z = -e_t): the far end of the foot
 VSEAT_R = (43.6, 55.0)    # radial extent of the rib
 VSEAT_H = 0.9             # rib height below the foot
 VSEAT_W = 1.1             # rib half width at the foot; 45 deg flanks, 0.4 flat tip
 VSEAT_CLEAR = 0.02        # groove offset in the CAD (zero for printing purposes; no boolean contact)
-VSEAT_ERR = 0.05          # mm: assumed print error of a rib end across the groove (yaw tolerance)
-FOOT_LIFT = 0.15          # foot underside above the ring face
+VSEAT_ERR = 0.05          # mm: assumed print error of a rib end across the groove, or of its seat depth
+FOOT_LIFT = 0.15          # foot underside above the ring face (between the pads and the rib)
+PAD_Z = (-0.45, -1.15)    # seat pads along the foot (joint frame), above the first layers' squash
+PAD_LIFT = VSEAT_CLEAR    # pads touch the ring face (CAD offset only)
+
+
+def pad_spans(cfg: Config = CFG) -> list[tuple[float, float]]:
+    """Radial spans of the two seat pads: on the flat of the ring face
+    inside the tenon slot (clear of the face's inner chamfer) and outside
+    it (clear of the slot's mouth chamfer), each 0.15 mm off the edges."""
+    st, f, t = cfg.strut, cfg.fits, cfg.track
+    mouth = 0.5 * st.tenon_w + f.snug + f.elephant_foot
+    r_lo = t.r_in + 0.6 + 0.15
+    return [(r_lo, st.tenon_r - mouth - 0.15),
+            (st.tenon_r + mouth + 0.15, st.tenon_r + 0.5 * st.shoulder_w - 0.1)]
+
+
+def vseat_tilt_lever() -> float:
+    """Distance along the ring between the seat pads and the V rib."""
+    return abs(VSEAT_Z - 0.5 * (PAD_Z[0] + PAD_Z[1]))
 
 
 def vseat_rib(cfg: Config = CFG) -> cq.Shape:
@@ -264,6 +288,23 @@ def vseat_yaw_tol(cfg: Config = CFG) -> float:
     return math.atan(VSEAT_ERR / (VSEAT_R[1] - VSEAT_R[0]))
 
 
+def vseat_tilt_tol(cfg: Config = CFG) -> float:
+    """Tilt (rad) of a clamped segment about a radial axis through its pads
+    when the rib's seat is printed ``VSEAT_ERR`` deeper or shallower."""
+    return math.atan(VSEAT_ERR / vseat_tilt_lever())
+
+
+def seat_pads(cfg: Config = CFG) -> cq.Shape:
+    """The two seat pads of a foot (joint frame), fused into the foot."""
+    zf = cfg.ring_front_z
+    y0, y1 = zf + PAD_LIFT, zf + FOOT_LIFT + 0.05
+    pads = []
+    for r0, r1 in pad_spans(cfg):
+        pads.append(cq.Workplane("XY").box(r1 - r0, y1 - y0, PAD_Z[0] - PAD_Z[1])
+                    .translate((0.5 * (r0 + r1), 0.5 * (y0 + y1), 0.5 * (PAD_Z[0] + PAD_Z[1]))).val())
+    return pads[0].fuse(pads[1])
+
+
 @lru_cache(maxsize=None)
 def segment(k: int, cfg: Config = CFG) -> cq.Shape:
     """Band segment k (rotor frame): ``slats_per_seg`` flat slats joined by
@@ -286,7 +327,8 @@ def segment(k: int, cfg: Config = CFG) -> cq.Shape:
              .union(cq.Workplane("XY").polyline(tenon_polygon(cfg)).close().extrude(-st.plate_t))
              .union(cq.Workplane("XY").box(st.shoulder_w, fh, st.foot_t)
                     .translate((st.tenon_r, zf + FOOT_LIFT + 0.5 * fh, -0.5 * st.foot_t)))
-             .union(cq.Workplane().add(vseat_rib(cfg))))
+             .union(cq.Workplane().add(vseat_rib(cfg)))
+             .union(cq.Workplane().add(seat_pads(cfg))))
     r0, r1, z0, z1 = key_hole(cfg)
     hole = (cq.Workplane("XY").rect(r1 - r0, z1 - z0).extrude(-(st.plate_t + 2))
             .translate((0.5 * (r0 + r1), 0.5 * (z0 + z1), 1.0)))

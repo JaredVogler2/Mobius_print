@@ -51,9 +51,9 @@ def plan(cfg: Config = CFG) -> dict[str, PlanEntry]:
         E("tusk_key", "Tusk key (wedge)", np.eye(4), "accent", fine, 4, 100, "none", False, True,
           1.0, "Lying on its flat face. Print 3 spares."),
         E("stand", "Stand (plinth, roller forks, catcher post, tower)", np.eye(4), "charcoal", std,
-          4, 15, "none", False, False, 0.30,
+          4, 40, "none", False, False, 0.50,
           "As modelled. Fork cheeks, notch and catcher grooves and legs lean <= 45 deg "
-          "(no support)."),
+          "(no support). 40 % infill: the stand is the sculpture's ballast."),
         E("roller", "V roller", np.eye(4), "gray", fine, 4, 100, "none", False, True, 1.0,
           "Flat, chamfered face down. The groove's upper flank overhangs 41 deg (no support). "
           "Print 1 spare."),
@@ -61,7 +61,8 @@ def plan(cfg: Config = CFG) -> dict[str, PlanEntry]:
           1.0, "Lying on its flat. Print 2 spares."),
         E("crank_cap", "Crank hood (rear bearing half + pinion guard)",
           F.rot([1, 0, 0], -0.5 * math.pi), "charcoal", std, 4, 25, "none", True, False, 0.55,
-          "Flat rear face on the bed, cavities open upwards (no support)."),
+          "Flat rear face on the bed, cavities open upwards (no support); the key's slot "
+          "runs across the plate (a 5.0 mm bridge)."),
         E("pinion", "Bevel pinion 16T", X_DOWN, "gray", fine, 4, 100, "none", True, True, 1.0,
           "Collar on the bed, spigot up: collar, 45 deg cone and bearer carry the teeth "
           "(tip relief at the heel). Designated weak link; print 2 spares."),
@@ -71,8 +72,9 @@ def plan(cfg: Config = CFG) -> dict[str, PlanEntry]:
           True, False, 1.0, "Lying flat on a hex flat: layers run along the bar."),
         E("knob", "Crank knob", X_UP, "accent", std, 3, 30, "none", False, False, 0.80,
           "Open (bore) end on the bed."),
-        E("pin_cap", "Cap pin d3", np.eye(4), "accent", fine, 4, 100, "none", False, True, 1.0,
-          "Lying on its flat. Print 1 spare."),
+        E("key_hood", "Hood key (wedge)", X_UP, "accent", fine, 4, 100, "none", False, True, 1.0,
+          "On its side: the taper lies in the bed plane, layers run along the key. "
+          "Print 1 spare."),
         E("pin_shaft", "Shaft cross pin d2.2", np.eye(4), "accent", fine, 4, 100, "none", False,
           True, 1.0, "Lying on its flat. Print 2 spares."),
         # ---- stage-02 sector rig (crops of production parts) ----
@@ -97,4 +99,4 @@ def mass_g(part: str, volume_mm3: float, cfg: Config = CFG) -> float:
     return volume_mm3 * 1e-3 * cfg.prn.density_g_cm3 * plan(cfg)[part].solidity
 
 
-SPARES = {"tusk_key": 3, "pinion": 2, "pin_cap": 1, "pin_shaft": 2, "roller": 1, "pin_roller": 2}
+SPARES = {"tusk_key": 3, "pinion": 2, "key_hood": 1, "pin_shaft": 2, "roller": 1, "pin_roller": 2}

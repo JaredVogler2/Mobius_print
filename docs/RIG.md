@@ -1,6 +1,6 @@
 # Sector rig (stage 02, gate G2) — PROTOTYPE
 
-A full-scale slice of the real machine (v0.4.1). Print it after the coupons and before the
+A full-scale slice of the real machine (v0.4.2). Print it after the coupons and before the
 full set. Whether it may be printed now is stated in `STATUS.md`.
 
 ![rig](../output/renders/rig.png)
@@ -14,7 +14,7 @@ full set. Whether it may be printed now is stated in `STATUS.md`.
 - Production parts, unchanged:
   - band segments 11, 12 and 01, with three tusk keys;
   - one V roller and its pin;
-  - pinion, sleeve, crankshaft, knob, shaft cross pin, crank hood, cap pin.
+  - pinion, sleeve, crankshaft, knob, shaft cross pin, crank hood, hood key.
 
 17 parts. Files and hashes: `output/rig/manifest.json`; assembly:
 `output/rig/step/OUROBOROS_rig_assembly.step`.
@@ -35,9 +35,10 @@ It exercises every interface of the design:
 | Bearer | pinion cone on its pitch cone at cone distance 61.45–63.6; ring lip 62.35–63.2 |
 | Crank bearings | spigot Ø9.6 in Ø10.0 (cheek), journal Ø10 in Ø10.4 (tower); pinion and sleeve on the hex at 0.05 per flat |
 | Crank end float | −0.15 / +0.30 |
-| Rim and roller | V rim 4.2 × 2.2 (88°); V wheel r 14 on a Ø2.5 pin, in from the front |
+| Rim and roller | V rim 4.2 × 2.2 (88°); V wheel r 16 on a Ø2.5 pin in D holes, in from the front |
 | Tower notch | 0.75 off the rim's front flank, 1.40 off its rear flank |
-| Tenon | 7 × 3 in a 7.2 × 3.5 slot; V rib under the foot in a V groove in the ring; key 2.8 high, 2.6 → 3.4 wide, 11 long |
+| Tenon and seat | 7 × 3 in a 7.2 × 3.5 slot at r 48.6; two seat pads at the joint end of a 12 mm foot, V rib at its far end in a V groove in the ring; key 2.8 high, 2.6 → 3.4 wide, 11 long; joints 1.0 |
+| Hood key | wedge 4.8 × 4.5, front face tapered 1:12 over its lower 18 mm; drives the hood onto its two seat pads |
 
 A dimensioned section through the drive is in `images/fig_drive_section.png`.
 
@@ -57,11 +58,16 @@ a sector, so the rig shows fits, mesh and bearer, not the rotor's seating.
    carries the ring.
 3. Hold the ring and rock the crank: note the free play in degrees (design about 1.2° at the
    crank). Push and pull the knob along the shaft, about 0.45 mm in all: it must not change
-   the feel of the mesh. Push it sideways and up and down: note any rattle.
+   the feel of the mesh. Push it sideways and up and down: note any rattle; the hood must not
+   move.
+   - **Mesh depth on the real lip.** The ring's bearer lip prints as about one layer (its
+     contact face lies on the 11° pitch cone, `PRINT_GUIDE.md`). Measure the free play at four
+     ring positions 30° apart: a spread of more than about 0.3° means the lip's terrace edge
+     sets the depth unevenly; print the next ring with 0.08 mm layers over the lip's band.
 4. 50 slow cycles each way. Stop at any binding, clicking or crack.
-5. Pull the cap pin, slide the hood out and withdraw the crank, then reinsert it. Push out
+5. Pull the hood key, slide the hood out and withdraw the crank, then reinsert it. Push out
    one key by its thin end, then remove and refit a segment. Both must work without forcing.
-   With its key in, a segment must not move at all (its rib is clamped in its groove).
+   With its key in, a segment must not move at all (its rib and pads are clamped).
 6. Fill in `calibration/measurements.yaml`.
 
 Digital checks on the rig assembly (`ouroboros validate`, "rig sweep"): no collision and no

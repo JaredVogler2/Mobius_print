@@ -93,43 +93,52 @@ def test_slats_divide_evenly():
 def test_crank_extremes_follow_the_bearings():
     """The crank's extreme poses come from its real bearing, fit and stop
     surfaces: end float -0.15 / +0.30 (pinion face on the cheek; hub, sleeve
-    flange and tower), at least the 0.2 radial play towards the ring plus
-    the hex plays, at least the hood's settle away from it, the pinion
-    rocking no more than its hex bore allows, and bounded tilts."""
+    flange and tower), the 0.2 radial play towards and away from the ring
+    plus the hex plays (the hood is clamped: it adds nothing), the pinion
+    rocking no more than its hex bore allows, and bounded tilts, yaws and
+    tilt/yaw mixes."""
     from ouroboros import drive as D
-    from ouroboros import stand as S
     from ouroboros import tolerance as TL
     cc = TL.crank_cases(CFG)
     f = CFG.fits
-    drop, slide = TL.hood_settle(CFG)
-    settle = float((drop + slide) @ S.load_dir(CFG))
-    assert abs(settle - (S.HOOD_FIT + 2 * f.snug / math.cos(math.radians(45.0)))) < 0.01
+    assert all(np.allclose(cp.hood, np.eye(4)) for cp in cc.values())
     assert abs(cc["crank_in"].info["end_float_mm"] + f.axial_play) < 0.01
     assert abs(cc["crank_out"].info["end_float_mm"] - 2 * f.axial_play) < 0.01
     hexr = f.hex / math.cos(math.pi / 6)
     up = cc["crank_up"].info["pitch_point_mm"][2]
     assert f.rotating - 0.01 < up < f.rotating + 2 * hexr + 0.05
     down = cc["crank_down"].info["pitch_point_mm"][2]
-    assert -1.2 < down < -(f.rotating + settle)
+    assert -(f.rotating + 2 * hexr + 0.05) < down < -(f.rotating - 0.01)
     st = D.stations(CFG)
     rock = math.degrees(2 * hexr / math.cos(math.pi / 12) / (st["hub1"] - st["spig0"]))   # 12-gon corners
     for k, cp in cc.items():
         assert cp.info["pinion_rock_deg"] <= rock + 0.01, (k, cp.info)
     for k in ("tilt_spigot_up", "tilt_spigot_down", "yaw_plus", "yaw_minus"):
         a = abs(cc[k].info["tilt_deg" if k.startswith("tilt") else "yaw_deg"])
-        assert 1.0 < a < 3.0, (k, cc[k].info)
+        assert 1.0 < a < 2.0, (k, cc[k].info)
+    for a in TL.COMB_DEG:                       # the mixes reach about as far as the pure motions
+        i = cc[f"comb_{a:03d}"].info
+        assert 0.8 < math.hypot(i["tilt_deg"], i["yaw_deg"]) < 2.0, (a, i)
 
 
 def test_rotor_rests_on_rollers_and_bearer():
-    """Nominal: the rotor sits where it is drawn.  Crank at the bottom of
-    its bearings with the hood settled (the service pose): the rotor follows
-    it down on the bearer, seated on both rollers, clear of the notch."""
+    """T2: the rotor rests on both rollers, each sitting back in its own
+    fits (bore, pin, side play), and on the bearer; the bottom catcher stays
+    clear by its guard minimum even with every clearance 0.05 mm larger.
+    Crank at the bottom of its bearings: the rotor follows it down on the
+    bearer, seated on both rollers, clear of the notch."""
+    from ouroboros import analysis as AN
     from ouroboros import tolerance as TL
-    rd, info = TL.ring_follow(np.eye(4), CFG, margin=0.0)
-    assert abs(info["tip_deg"]) < 0.01 and info["bearer_gap_mm"] < 0.003
-    assert info["roller_gap_mm"] < 0.003 and not info["on_notch"]
+    c_r, c_a, c_p = TL.roller_seat(CFG)
+    assert abs(c_r - (CFG.fits.rotating + CFG.fits.snug)) < 1e-9 and c_a == CFG.roller.side_play
+    assert c_p == CFG.fits.snug
+    for env in (0.0, 0.05):
+        rd, info = TL.ring_follow(np.eye(4), CFG, margin=0.0, envelope=env)
+        assert info["bearer_gap_mm"] < 0.003 and info["roller_gap_mm"] < 0.003
+        assert not info["on_notch"] and info["catcher_gap_mm"] >= AN.GUARD_MIN, (env, info)
     cd = TL.crank_cases(CFG, margin=-0.05)["crank_down"].crank     # 0.05 mm looser than drawn
-    rd, info = TL.ring_follow(cd, CFG, margin=0.0)
-    assert info["tip_deg"] < -0.5 and info["bearer_gap_mm"] < 0.003
+    rd, info = TL.ring_follow(cd, CFG, margin=0.0, envelope=0.05)
+    assert info["tip_deg"] < -0.1 and info["bearer_gap_mm"] < 0.003      # it follows the pinion down
     assert info["roller_gap_mm"] >= 0.0 and info["roller_gap_mm"] < 0.003
-    assert info["notch_gap_mm"] > 0.05 and not info["on_notch"]
+    assert info["notch_gap_mm"] > 0.3 and not info["on_notch"]
+    assert info["catcher_gap_mm"] >= AN.GUARD_MIN
