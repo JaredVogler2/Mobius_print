@@ -1,14 +1,15 @@
 # OUROBOROS — final report (stage 08)
 
-**Release label: DIGITAL PROTOTYPE — version 0.4.2 (fourth independent review pending).**
-Version 0.4.2 answers the third independent review (three MAJOR findings, seven minor), and its
-full validation passes every digital check (`VALIDATION_RESULTS.md`). The label changes only
-after an independent re-review (last section). **Never printed, never physically tested.**
+**Release label: DIGITAL PROTOTYPE — version 0.4.2.** Version 0.4.2 answers the third
+independent review, and its full validation passes every digital check (`VALIDATION_RESULTS.md`).
+The fourth independent review kept DIGITAL PROTOTYPE: the hood key, which replaced the cap pin,
+does not hold the hood as modelled (U1) and cannot be pushed home and pulled out as documented
+(U2) (last section). **Never printed, never physically tested.**
 
 | Label | Meaning | Is this release there? |
 |---|---|---|
-| **DIGITAL PROTOTYPE** | CAD exists, mechanism proven on solids, not ready to print the full set | **this release, until the re-review** |
-| PRINT-READY PROVISIONAL | printable files, BOM, guides and digital evidence complete; every fit is an *assumed* value | the candidate for v0.4.2 — decided by the re-review |
+| **DIGITAL PROTOTYPE** | CAD exists, mechanism proven on solids, not ready to print the full set | **this release (fourth review: U1, U2 open)** |
+| PRINT-READY PROVISIONAL | printable files, BOM, guides and digital evidence complete; every fit is an *assumed* value | not yet: needs U1 and U2 fixed and a re-review |
 | PHYSICALLY VERIFIED | a real printed assembly has run its full motion and the owner confirmed it | **no — nothing has been printed** |
 
 ## Start here (owner)
@@ -385,19 +386,49 @@ Found while closing them:
 
 v0.4.2's full validation (`VALIDATION_RESULTS.md`): **DIGITAL CHECKS PASS** (37 of 37 checks, 107 minutes). The complete test suite passes on the same code (`pytest --runslow`: 101 passed, 71 minutes).
 
-### Fourth review (v0.4.2)
+### Fourth review (v0.4.2, snapshot `3859ba6`): keep DIGITAL PROTOTYPE
 
-Pending. A separate reviewer agent audits the snapshot that carries this report; its report
-will be `docs/reviews/REVIEW_v0.4.2.md`.
+> "v0.4.2 closes most of the third review … But T1 is closed only on the premise that the hood
+> key clamps the hood motionless, and that premise is not supported." (`reviews/REVIEW_v0.4.2.md`)
+
+The reviewer reproduced the build byte for byte, STEP included (83 of 83 manifest hashes,
+122 of 122 tracked output files). The fast suite passed, and the drawn and envelope crank
+extremes matched exactly. T2, T3, T4, T5, T7 and T10 were confirmed closed with the
+reviewer's own scripts; T6, T8 and T9 were mitigated or improved. **T1 is not closed:**
+
+| ID | Severity | Finding (short) | Checked by the author |
+|---|---|---|---|
+| U1 | MAJOR | `statics.hood_seat` never balances the hood's moment about the crank axis. The key pushes the hood low at its band and, once tipped back, high at the roof; the stand holds the key at an edge 4.1 mm below the lowest line on which the V pads can react without friction. A complete rigid-body friction model needs μ ≥ 0.11 just to stand still and holds only 1.6 / 2.4 / 3.7 N on the knob (μ 0.2 / 0.3 / 0.4, worst direction rearwards and upwards), against the 4.04 N required and the 9.3 / 7.0 / 5.6 N claimed. Beyond that, hood and key rock together about an axis behind the tower with nothing to stop them | **Confirmed.** Two frictionless faces of a 90° V react through z = z_c + (y_jaw − y_ramp); with the pad faces spanning y 41.74–62.55 the lowest line is z 32.60 mm, and the key's net push acts at about z 28–28.5 mm |
+| U2 | MAJOR | The key cannot reach the modelled clamp with its head and pull hole above the roof: the hood's band is drawn at 1:15.5, not the key's 1:12 (a line contact at its top edge), the taper ends 0.65 mm above the band, and tipping back plus bending need 2.8–4.1 mm of travel. The head ends −0.1 to +1.2 mm above the roof (not "about 4 mm"); the pull hole is inside the slot, so the hood cannot be removed as documented | **Confirmed** (code: the band wall runs straight from z0 − 5 mm, where the key's thickness law is clamped, to the band top); the travel figures are the reviewer's beam estimate |
+| U3 | minor | the hood's axial position (±0.15 mm between its steps) is not located or modelled | – |
+| U4 | minor | the key's bearing band is the underside of a 5 mm bridge in print; the "cosmetic" knife edges lie on bearing faces | – |
+| U5 | minor | obsolete v0.4.1 cap-pin files still tracked in `output/release` and `output/rig` | confirmed; deleted with this report |
+| U6 | minor | stale v0.4.1 text, and owner numbers that U1/U2 contradict (key proud, hood capacity) | – |
+| U7 | minor | the 0.05 mm print tolerance assumed for the band seat is optimistic for 0.13 mm pads | – |
+| U8 | minor | STEP bytes depend on export order through OpenCascade's per-session product counter | – |
+| U9 | minor | the direction sampling misses the smallest mesh play: 0.194° at 305° (gated 0.231°, coverage set 0.219°), still about 4 × the 0.05° gate | – |
 
 ### Label decision
 
-**DIGITAL PROTOTYPE until the re-review reports.** v0.4.2 answers every finding of the third
-review (above); whether that is enough for PRINT-READY PROVISIONAL is for the independent
-reviewer to judge, not for the author.
+**DIGITAL PROTOTYPE.** v0.4.2 closes most of the third review, and while the hood is still the
+drive works with good margins. But the hood key does not hold the hood as modelled (U1), and the
+key cannot be pushed home and pulled out as documented (U2). Both are design problems in the
+part that replaced the cap pin, found by the reviewer and confirmed here. The coupons may be
+printed now. The sector rig carries the real tower, hood and key, so it would show U1 and U2
+physically; its pass criteria for the key should be fixed first.
+
+What the reviewer asks for before PRINT-READY PROVISIONAL (`reviews/REVIEW_v0.4.2.md` §7):
+1. a key force path whose moment the stand carries without relying on friction at the pads (or a
+   complete hood model, with the moment about the crank axis and axial knob loads, holding a
+   realistic hand force), with regenerated evidence and the hood's residual freedom without
+   preload stated or bounded;
+2. the band drawn on the key's taper, and a stroke that leaves the head and a pull feature above
+   the roof after the specified push (with a compliance estimate), plus rig and commissioning
+   criteria for "key proud" and "key pulls out";
+3. the minor findings U3–U9 as convenient.
 
 ## Version
 
-`0.4.2`, label DIGITAL PROTOTYPE (fourth review pending). No version tag yet: a tag follows the re-review. The label changes to PHYSICALLY
+`0.4.2`, label DIGITAL PROTOTYPE (kept by the fourth review: U1 and U2 open). No version tag: a tag follows a review that grants a higher label. The label changes to PHYSICALLY
 VERIFIED only when the owner confirms gate G5 (`COMMISSIONING.md`). Until then no document
 here claims a successful print.

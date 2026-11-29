@@ -1,18 +1,20 @@
 # Status
 
-**Release label: DIGITAL PROTOTYPE (version 0.4.2), fourth independent review pending.**
-Never printed. v0.4.2 answers the third review's findings (T1–T10), and its full validation
-passes every digital check (37 of 37, `VALIDATION_RESULTS.md`). Every fit is an
-assumed baseline until the owner's coupon and rig measurements (gates G2, G5). Print the
-coupons now; the rig and the full set wait for the label decision after the fourth review
-(`FINAL_REPORT.md`, last section).
+**Release label: DIGITAL PROTOTYPE (version 0.4.2), kept by the fourth independent review.**
+Never printed. v0.4.2 answers the third review's findings and its full validation passes every
+digital check (37 of 37, `VALIDATION_RESULTS.md`). The fourth review found that the hood key,
+which replaced the cap pin, does not hold the hood as modelled (U1: the hood's moment about the
+crank axis was never balanced; it relies on friction even at rest) and cannot be pushed home and
+pulled out as documented (U2) (`reviews/REVIEW_v0.4.2.md`, `FINAL_REPORT.md`, last section).
+Every fit is an assumed baseline until the owner's coupon and rig measurements (gates G2, G5).
+Print the coupons now; the rig's hood-key checks and the full set wait for the fix.
 
 | Gate | Meaning | State | Evidence |
 |---|---|---|---|
 | G1 | mathematical target, selected transmission, DOF/closure | **passed (digital)** | `ARCHITECTURE.md`, `tests/test_kinematics.py` |
 | G2 | coupons + sector rig pass digital checks; owner fit test | **digital part passed; physical part PENDING OWNER** | `calibration/`, `output/rig/`, `calibration/MEASUREMENT_SHEET.md` |
-| G3 | complete assembly valid over the full repeat cycle, including the tolerance extremes | **passed (digital)**, subject to the fourth review: full-cycle sweep, 32 tolerance cases and the exact mesh at 34 crank extremes clean; seating, notch, catcher, surface, housing, hood and segment margins met; the complete test suite passes (101 tests with `--runslow`) | `VALIDATION_RESULTS.md`, `FINAL_REPORT.md` |
-| G4 | printable release, parts = BOM | **files and BOM complete; release for the full print decided by the fourth review** | `output/release/manifest.json`, `BOM.csv`, `PRINT_GUIDE.md` |
+| G3 | complete assembly valid over the full repeat cycle, including the tolerance extremes | **not passed**: with the hood held where it is drawn, the full-cycle sweep, 32 tolerance cases and the exact mesh at 34 crank extremes clean; seating, notch, catcher, surface, housing, and segment margins met and the complete test suite passes (101 tests with `--runslow`); but the hood's hold is not supported (fourth review, U1) | `VALIDATION_RESULTS.md`, `FINAL_REPORT.md` |
+| G4 | printable release, parts = BOM | **files and BOM complete; not released for the full print (fourth review: U1, U2)** | `output/release/manifest.json`, `BOM.csv`, `PRINT_GUIDE.md` |
 | G5 | physical commissioning | **PENDING OWNER** | `COMMISSIONING.md`, `PHYSICAL_TEST_LOG.md` |
 
 ## Stage log
@@ -26,7 +28,7 @@ coupons now; the rig and the full set wait for the label decision after the four
 | 05 Verification + animation | Full-cycle sweep at 2° of crank (900 poses) with the rotor at rest and the rollers back in their fits; exact mesh at 34 crank extremes of a three-body crank model with every clearance 0.05 mm larger; zone and housing gates at the same poses; 32 tolerance cases; every assembly step walked on the meshes; renders and a 144-frame looped animation from CAD transforms. |
 | 06 Print release | 24 unique parts (37 in all) as oriented watertight STL + canonical STEP, assembly STEP, manifest with hashes, BOM, plate layouts. Support-free printability and wall thickness measured on every STL. |
 | 07 Commissioning | Plan, measurement templates and failure-to-fix table written; updated for the owner's printer. No physical data exists. |
-| 08 Independent review | v0.3.0 reviewed and downgraded (C1, M1–M5), fixed in v0.4.0; v0.4.0 reviewed (N1–N10: open margins), closed in v0.4.1; v0.4.1 reviewed (T1–T3 major, T4–T10 minor), answered in v0.4.2; fourth review of v0.4.2 pending. See `FINAL_REPORT.md` and `reviews/`. |
+| 08 Independent review | v0.3.0 reviewed and downgraded (C1, M1–M5), fixed in v0.4.0; v0.4.0 reviewed (N1–N10: open margins), closed in v0.4.1; v0.4.1 reviewed (T1–T3 major, T4–T10 minor), answered in v0.4.2; v0.4.2 reviewed: T1 not closed, U1 and U2 major (hood key), U3–U9 minor. See `FINAL_REPORT.md` and `reviews/`. |
 
 ## What is measured, simulated, assumed
 
