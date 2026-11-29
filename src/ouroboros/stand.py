@@ -364,6 +364,8 @@ KEY_HEAD_H = 2.5          # T-head height
 KEY_HEAD_W = 8.0          # T-head width (front to back)
 KEY_HEAD_GAP = 3.0        # the head's underside above the roof at the end of the stroke
 KEY_HOLE_D = 1.8          # pull hole through the body just under the head (a paper clip)
+KEY_FIT_RUN = 2.0         # a key_fit runs in over this length below the taper (far above the
+                          # channel; a step would be too short for the edge chamfer)
 KEY_EDGE_LAND = 0.65      # the ramp's edge behind the key is cut to a level land this far down:
                           # the key's back bears on the land's front edge, a square corner with
                           # 0.65 mm of stand behind it at its level and more below (no wall
@@ -439,11 +441,11 @@ def hood_key(cfg: Config = CFG) -> cq.Shape:
     zs, ze = kg["z_ts"] - kg["z_tip"], kg["z_te"] - kg["z_tip"]
     zh = L - KEY_HEAD_H
     over = 0.5 * (KEY_HEAD_W - c.key_t)               # the head stands out this far each way
-    kf = c.key_fit                                    # taper and body thicker by key_fit
-    prof = [(0.0, 0.0), (0.0, zh), (over, zh), (over, L), (-c.key_t - over, L),
-            (-c.key_t - over, zh), (-c.key_t - kf, zh), (-c.key_t - kf, ze),
-            (-KEY_T_TAIL - kf, zs)] + ([(-KEY_T_TAIL, zs)] if abs(kf) > 1e-9 else []) + [
-            (-KEY_T_TAIL, 0.0)]
+    kf = c.key_fit                                    # taper and body thicker by key_fit, run
+    prof = [(0.0, 0.0), (0.0, zh), (over, zh), (over, L), (-c.key_t - over, L),   # in over
+            (-c.key_t - over, zh), (-c.key_t - kf, zh), (-c.key_t - kf, ze),     # KEY_FIT_RUN
+            (-KEY_T_TAIL - kf, zs)] + (                                           # below the taper
+        [(-KEY_T_TAIL, zs - KEY_FIT_RUN)] if abs(kf) > 1e-9 else []) + [(-KEY_T_TAIL, 0.0)]
     body = (cq.Workplane("YZ").polyline(prof).close().extrude(c.key_w)
             .translate((-0.5 * c.key_w, 0.0, 0.0)).edges("|X").chamfer(0.3))
     z_hole = L - KEY_HEAD_H - 0.4 - 0.5 * KEY_HOLE_D   # through the body, just under the head

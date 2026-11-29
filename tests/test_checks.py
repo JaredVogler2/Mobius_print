@@ -582,7 +582,9 @@ def test_axial_knob_force_has_its_couple_about_the_crank_arm():
     u = np.array([math.sin(math.radians(30.0)), 0.0, math.cos(math.radians(30.0))])
     o = np.zeros(3)
     w = [hm._load_vec(o, u, True, math.radians(a)) for a in HK.ARM_DEG]
-    assert max(np.linalg.norm(x[1:3] - w[0][1:3]) for x in w) > 1e-3   # radial loads change with the arm
+    # equal and opposite at the two bearings: the net force is the same, the moment is not
+    assert max(np.linalg.norm(x[0:3] - w[0][0:3]) for x in w) < 1e-9
+    assert max(np.linalg.norm(x[3:6] - w[0][3:6]) for x in w) > 1e-3
     worst = hm.max_force(u, band, 0.4, 0.4)
     assert worst <= hm.max_force(u, band, 0.4, 0.4, arm=None) + 1e-9
     assert worst > 0.0
