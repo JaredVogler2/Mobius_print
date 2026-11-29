@@ -304,12 +304,14 @@ def test_mesh_survives_the_crank_tolerances():
     """C1/M1/N4: at every extreme of the crank train's clearances (hex fits
     included, the hood clamped by its key), with the rotor resting on the bearer,
     the teeth never interfere (root lands included), keep free play on both
-    flanks and tip clearance, and the rim clears the tower notch."""
+    flanks and tip clearance, and the rim clears the tower notch and the bottom
+    catcher (rollers back in their fits)."""
     r = AN.mesh_tolerance_check(CFG, n_phase=1)
     assert r["max_interference_mm3"] < 1e-3, r["cases"]
     assert r["min_play_deg"] > 0.05, r["worst_case"]
     assert r["min_tip_clearance_mm"] >= AN.TIP_MIN
     assert r["min_notch_gap_mm"] >= 0.3 and not r["on_notch"]
+    assert r["min_catcher_gap_mm"] >= 0.3
 
 
 @pytest.mark.slow

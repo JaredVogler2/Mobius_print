@@ -280,6 +280,12 @@ def printability_report(pixel: float) -> dict:
 THIN_COSMETIC = ("stand", "crank_cap", "rig_stand")   # cut-intersection edges, no function
 BACKLASH_SHORT = 0.04     # mm: the backlash cases stop this short of tooth contact
 NOTCH_SERVICE_MIN = 0.30  # mm: the rim clears the tower notch by this at every crank extreme
+CATCHER_SERVICE_MIN = 0.30  # mm: ... and the bottom catcher (rollers back in their fits)
+
+
+def _min_catcher(mt: dict) -> float:
+    """Smallest rim-to-catcher gap over the crank tolerance poses."""
+    return mt.get("min_catcher_gap_mm", min(c["catcher_gap_mm"] for c in mt["cases"].values()))
 
 
 def verdict(rep: dict) -> dict:
@@ -306,6 +312,8 @@ def verdict(rep: dict) -> dict:
             mt["max_lip_interference_mm3"] < 1e-3 and not mt["on_notch"],
         f"rim clears the tower notch by >= {NOTCH_SERVICE_MIN} mm at every crank tolerance pose "
         "(hood clamped, rollers back in their fits)": mt["min_notch_gap_mm"] >= NOTCH_SERVICE_MIN,
+        f"rim clears the bottom catcher by >= {CATCHER_SERVICE_MIN} mm at every crank tolerance "
+        "pose (rollers back in their fits)": _min_catcher(mt) >= CATCHER_SERVICE_MIN,
         f"pinion's non-bearing surfaces >= {AN.SURFACE_MIN} mm from the tower and hood "
         "(nominal and envelope crank poses)": rep["housing"]["ok"],
         f"contact pairs: other surfaces >= {AN.SURFACE_MIN} mm (nominal and envelope crank poses)":
@@ -391,18 +399,20 @@ def results_markdown(rep: dict) -> str:
           "backlash (it is free to turn).  Interference includes a tip reaching the other gear's "
           "root land; the tip clearance is measured separately.", "",
           "| case | tilt deg | yaw deg | end float mm | rotor tip deg | interference mm^3 | "
-          "min play deg | total play deg | tip clearance mm | notch gap mm | limited by |",
-          "|---|---|---|---|---|---|---|---|---|---|---|"]
+          "min play deg | total play deg | tip clearance mm | notch gap mm | catcher gap mm | "
+          "limited by |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     L += [f"| {k} | {c['tilt_deg']:+.3f} | {c['yaw_deg']:+.3f} | {c['end_float_mm']:+.3f} | "
           f"{c['tip_deg']:+.3f}{' (notch)' if c['on_notch'] else ''} | "
           f"{c['max_interference_mm3']:.4f} | {c['min_play_deg']:.3f} | {c['mean_total_play_deg']:.3f} | "
-          f"{c['tip_clearance_mm']:.3f} | {c['notch_gap_mm']:.3f} | "
+          f"{c['tip_clearance_mm']:.3f} | {c['notch_gap_mm']:.3f} | {c['catcher_gap_mm']:.3f} | "
           f"{'; '.join(c['limited_by'])} |"
           for k, c in mt["cases"].items()]
     L += ["", f"Worst case: {mt['worst_case']} (min play {mt['min_play_deg']:.3f} deg); smallest tip "
           f"clearance {mt['min_tip_clearance_mm']:.3f} mm (required {mt['tip_required_mm']}); "
           f"smallest gap between the rim and the tower notch {mt['min_notch_gap_mm']:.3f} mm "
-          f"(required {NOTCH_SERVICE_MIN}).  The ring lip never reaches the pinion's tooth heels "
+          f"(required {NOTCH_SERVICE_MIN}), and the bottom catcher {_min_catcher(mt):.3f} mm "
+          f"(required {CATCHER_SERVICE_MIN}).  The ring lip never reaches the pinion's tooth heels "
           f"(largest lip/pinion overlap {mt['max_lip_interference_mm3']:.5f} mm^3); the rotor "
           "rests on the bearer in every case"
           + (f", except on the notch in {', '.join(mt['on_notch'])}" if mt["on_notch"] else "")

@@ -170,9 +170,10 @@ for ax, (x, title, pids) in zip(axes, panels):
     ax.axhline(0, color="k", lw=0.6); ax.grid(alpha=0.25)
     ax.set_xlabel("y (mm)  →  rear"); ax.set_ylabel("height above the desk z (mm)")
     ax.set_title(title, fontsize=10); ax.legend(fontsize=7.5, loc="upper left")
-axes[0].annotate("", xy=(tb["pin_y"], tb["z_top"] + 1.5), xytext=(tb["pin_y"], tb["z_top"] + 13.0),
-                 arrowprops=dict(arrowstyle="->", color="#8a6d1a", lw=1.6))
 kg_ = S.key_geom(c)
+y_key = kg_["y_r"] - 0.5 * c.crank.key_t          # the key's mid-thickness (its back is at y_r)
+axes[0].annotate("", xy=(y_key, tb["z_top"] + 1.5), xytext=(y_key, tb["z_top"] + 13.0),
+                 arrowprops=dict(arrowstyle="->", color="#8a6d1a", lw=1.6))
 axes[0].text(kg_["y_r"] + 1.5, tb["z_top"] + 2.0, "hood key: from above", color="#8a6d1a", fontsize=8)
 fig.suptitle("Crank tower, seen from the crank side: sections of the CAD solids. "
              "The V-mouth opens to the rear; the hood fills it from behind and the wedge key drives it home.", fontsize=10)
