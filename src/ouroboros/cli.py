@@ -102,78 +102,94 @@ def _prune(outdir: Path, names, keep=()) -> list:
 
 # ------------------------------------------------------------- validate
 def cmd_validate(args) -> int:
-    from . import (analysis as AN, assembly as A, fastcheck as FC, kinematics as K,
-                   metrics as M, rig as RG, statics as ST, tolerance as TL)
+    from . import (analysis as AN, assembly as A, checkpoint as CK, fastcheck as FC,
+                   kinematics as K, metrics as M, rig as RG, statics as ST, tolerance as TL)
     from .config import CFG
     rep_dir = OUT / "reports"
     rep_dir.mkdir(parents=True, exist_ok=True)
     quick = args.quick
     rep: dict = dict(version=CFG.version, quick=quick, config=CFG.as_dict())
     t0 = time.time()
+    if getattr(args, "checkpoint", None):
+        d = CK.open_dir(args.checkpoint, CFG, extra=f"quick={quick}")
+        _log(f"[validate] checkpoint {d} (run {len(json.loads((d / 'sessions.json').read_text()))})")
+    stage = CK.stage
     _log("[validate] kinematics")
     rep["kinematics"] = dict(closure=K.closure(CFG), mobility=K.mobility(CFG),
                              backlash=K.backlash(CFG), ratio=CFG.gear.ratio,
                              repeat_period_crank_turns=K.repeat_period(CFG) / (2 * math.pi),
                              drive_graph=K.drive_graph(CFG))
     _log("[validate] solids")
-    rep["solids"] = {n: dict(valid=bool(A.part_shape(n).isValid()),
-                             solids=len(A.part_shape(n).Solids()),
-                             volume_mm3=float(A.part_shape(n).Volume()))
-                     for n in A.PART_BUILDERS}
+    rep["solids"] = stage("solids", lambda: {
+        n: dict(valid=bool(A.part_shape(n).isValid()), solids=len(A.part_shape(n).Solids()),
+                volume_mm3=float(A.part_shape(n).Volume())) for n in A.PART_BUILDERS})
     _log("[validate] bevel mesh on the tooth solids (nominal)")
-    rep["mesh"] = AN.bevel_mesh_check(CFG, n_phase=3 if quick else 5)
+    rep["mesh"] = stage("mesh", lambda: AN.bevel_mesh_check(CFG, n_phase=3 if quick else 5))
     _log("[validate] bearer cone on the ring lip")
-    rep["bearer"] = AN.bearer_check(CFG)
+    rep["bearer"] = stage("bearer", lambda: AN.bearer_check(CFG))
     _log("[validate] mesh over the crank's tolerance poses (rotor follows the bearer)")
-    rep["mesh_tolerance"] = AN.mesh_tolerance_check(CFG, n_phase=1 if quick else 3, refine=not quick)
+    rep["mesh_tolerance"] = stage("mesh_tolerance", lambda: AN.mesh_tolerance_check(
+        CFG, n_phase=1 if quick else 3, refine=not quick))
     for k, c in rep["mesh_tolerance"]["cases"].items():
         _log(f"    {k:24s} interference {c['max_interference_mm3']:.4f}  "
              f"min play {c['min_play_deg']:.3f} deg  rotor tip {c['tip_deg']:+.3f} deg")
     _log("[validate] surface clearances of the contact pairs (nominal and the envelope poses)")
     env = rep["mesh_tolerance"]["envelope_mm"]
-    surf = {"nominal": AN.surface_clearances(CFG, phis=(0.0, 0.11) if quick else (0.0, 0.11, 0.23))}
-    for name, cp in TL.crank_cases(CFG, margin=-env).items():
-        if quick and name not in ("crank_up", "crank_down", "tilt_spigot_up", "crank_out"):
-            continue
-        rd, _ = TL.ring_follow(cp.crank, CFG, margin=0.0, envelope=env)
-        surf[name] = AN.surface_clearances(CFG, phis=(0.05,), crank_delta=cp.crank, ring_delta=rd,
-                                           lag=TL.ring_lag(cp.crank, rd, CFG),
-                                           roller_seat=TL.roller_seat(CFG, env))
-    rep["surfaces"] = dict(cases={k: dict(min_mm=v["min_mm"], worst=v["worst"]) for k, v in surf.items()},
-                           nominal_rows=surf["nominal"]["rows"],
-                           min_mm=min(v["min_mm"] for v in surf.values()),
-                           required_mm=AN.SURFACE_MIN, method=surf["nominal"]["method"])
+
+    def surfaces():
+        surf = {"nominal": AN.surface_clearances(CFG, phis=(0.0, 0.11) if quick else (0.0, 0.11, 0.23))}
+        for name, cp in TL.crank_cases(CFG, margin=-env).items():
+            if quick and name not in ("crank_up", "crank_down", "tilt_spigot_up", "crank_out"):
+                continue
+            rd, _ = TL.ring_follow(cp.crank, CFG, margin=0.0, envelope=env)
+            surf[name] = AN.surface_clearances(CFG, phis=(0.05,), crank_delta=cp.crank, ring_delta=rd,
+                                               lag=TL.ring_lag(cp.crank, rd, CFG),
+                                               roller_seat=TL.roller_seat(CFG, env))
+        return dict(cases={k: dict(min_mm=v["min_mm"], worst=v["worst"]) for k, v in surf.items()},
+                    nominal_rows=surf["nominal"]["rows"],
+                    min_mm=min(v["min_mm"] for v in surf.values()),
+                    required_mm=AN.SURFACE_MIN, method=surf["nominal"]["method"])
+    rep["surfaces"] = stage("surfaces", surfaces)
     _log(f"    min {rep['surfaces']['min_mm']:.3f} mm")
     _log("[validate] pinion's non-bearing surfaces against the tower and the hood")
-    rep["housing"] = AN.housing_clearances(CFG, TL.crank_cases(CFG, margin=-env))
+    rep["housing"] = stage("housing", lambda: AN.housing_clearances(CFG, TL.crank_cases(CFG, margin=-env)))
     _log(f"    min {rep['housing']['min_mm']:.3f} mm ({rep['housing']['worst']})")
     _log("[validate] rotor seating (quasi-static LP, both directions)")
-    rep["statics"] = ST.seating(CFG, quick=quick)
+    rep["statics"] = stage("statics", lambda: ST.seating(CFG, quick=quick))
     sv = rep["statics"]["cases"]["service"]
     _log(f"    service contacts: worst critical mu {sv['worst']['critical_mu']:.3f}; "
          f"nominal CCW {sv['nominal_ccw']:.3f}, CW {sv['nominal_cw']:.3f}")
     _log("[validate] hood key: seat pads loaded")
-    rep["hood_seat"] = ST.hood_seat(CFG, rep["statics"])
+    rep["hood_seat"] = stage("hood_seat", lambda: ST.hood_seat(CFG, rep["statics"]))
     hs = rep["hood_seat"]
     _log(f"    worst mu {hs['worst_mu']}: clamp {hs['clamp_N']:.1f} N; stands at rest from mu "
          f"{hs['rest_mu_max']:.3f}; knob force limit {hs['knob_force_limit_N']:.2f} N (frictionless "
          f"pads {hs['knob_force_limit_no_pad_friction_N']:.2f}; required {hs['required_N']:.2f}); key "
          f"stroke {hs['stroke']['travel_mm'][0]:.1f}-{hs['stroke']['travel_mm'][1]:.1f} mm")
     _log("[validate] joints (static)")
-    rep["joints"] = AN.static_check(CFG)
+    rep["joints"] = stage("joints", lambda: AN.static_check(CFG))
     _log("[validate] collision sweep")
-    fc = FC.FastChecker(CFG)
-    rest = TL.ring_follow(np.eye(4), CFG)[0]         # rotor at rest, rollers back in their fits,
-    seat = TL.roller_seat(CFG)                       # turned to centre its teeth in their
-    lag0 = TL.ring_lag(np.eye(4), rest, CFG)         # backlash (it is free to turn)
-    fcs = FC.FastChecker(CFG, builder=lambda phi, lag=None: A.build(
-        phi, CFG, lag=lag0 if lag is None else lag, ring_delta=rest, roller_seat=seat)).share(fc)
+    _fc = {}
+
+    def fcheck():                                    # tessellations shared by the later stages
+        if "fc" not in _fc:
+            _fc["fc"] = FC.FastChecker(CFG)
+        return _fc["fc"]
     period = K.repeat_period(CFG)
     step = math.radians(10.0 if quick else 2.0)
-    phis = np.linspace(0.0, period, int(round(period / step)), endpoint=False)
-    prog = lambda k, n: (k % 150 == 0) and _log(f"    {k}/{n}")
-    rep["sweep"] = fcs.sweep(phis, progress=prog)
-    rep["sweep"]["step_deg_crank"] = math.degrees(step)
+
+    def sweep():
+        rest = TL.ring_follow(np.eye(4), CFG)[0]     # rotor at rest, rollers back in their fits,
+        seat = TL.roller_seat(CFG)                   # turned to centre its teeth in their
+        lag0 = TL.ring_lag(np.eye(4), rest, CFG)     # backlash (it is free to turn)
+        fcs = FC.FastChecker(CFG, builder=lambda phi, lag=None: A.build(
+            phi, CFG, lag=lag0 if lag is None else lag, ring_delta=rest, roller_seat=seat)).share(fcheck())
+        phis = np.linspace(0.0, period, int(round(period / step)), endpoint=False)
+        prog = lambda k, n: (k % 150 == 0) and _log(f"    {k}/{n}")
+        r = fcs.sweep(phis, progress=prog)
+        r["step_deg_crank"] = math.degrees(step)
+        return r
+    rep["sweep"] = stage("sweep", sweep)
     g_ = CFG.gear
     r_mean = 0.5 * (g_.ring_a_in + g_.ring_a_out) * math.sin(g_.gamma_ring)
     half_b = 0.5 * math.radians(K.backlash(CFG)["mesh_rotor_deg"]) - BACKLASH_SHORT / r_mean
@@ -192,43 +208,62 @@ def cmd_validate(args) -> int:
     cstep = math.radians(30.0 if quick else 10.0)
     coarse = np.linspace(0.0, period, int(round(period / cstep)), endpoint=False)
     import multiprocessing as mp
-    from concurrent.futures import ProcessPoolExecutor
-    jobs = [(name, kw, coarse) for name, kw in cases.items()]
-    with ProcessPoolExecutor(3, mp_context=mp.get_context("spawn")) as ex:
-        for name, r in zip(cases, ex.map(_tolerance_sweep, jobs)):
-            rep["tolerance_cases"][name] = r
-            _log(f"    {name:24s} free min {r['global_min']:.3f}  fits {r['fit_min']:.3f}  "
-                 f"guards {r['guard_min']:.3f}  collisions {r['collisions']}  "
-                 f"penetrations {len(r['mating_hits'])}"
-                 + (f"  joints {r['joint_min']:.3f}" if r["joint_min"] is not None else ""))
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    done = {}
+    for name in cases:                               # cases saved one by one (checkpoint)
+        found, r = CK.load(f"case tolerance {name}")
+        if found:
+            done[name] = r
+    todo = [name for name in cases if name not in done]
+    if todo:
+        with ProcessPoolExecutor(3, mp_context=mp.get_context("spawn")) as ex:
+            futs = {ex.submit(_tolerance_sweep, (name, cases[name], coarse)): name for name in todo}
+            for f in as_completed(futs):
+                done[futs[f]] = f.result()
+                CK.save(f"case tolerance {futs[f]}", done[futs[f]])
+    for name in cases:
+        r = rep["tolerance_cases"][name] = done[name]
+        _log(f"    {name:24s} free min {r['global_min']:.3f}  fits {r['fit_min']:.3f}  "
+             f"guards {r['guard_min']:.3f}  collisions {r['collisions']}  "
+             f"penetrations {len(r['mating_hits'])}"
+             + (f"  joints {r['joint_min']:.3f}" if r["joint_min"] is not None else ""))
     _log("[validate] band segment play about the tenons")
-    rep["segment_play"] = AN.segment_play(fc, CFG)
+    rep["segment_play"] = stage("segment_play", lambda: AN.segment_play(fcheck(), CFG))
     sp_ = rep["segment_play"]
     _log(f"    yaw: a segment touches a neighbour at {sp_['min_touch_yaw_deg']:.2f} deg; its seat "
          f"holds it to {sp_['fit_yaw_deg']:.2f} deg (required {sp_['required_deg']:.2f})")
     _log(f"    tilt: touches at {sp_['min_touch_tilt_deg']:.2f} deg; seat holds it to "
          f"{sp_['fit_tilt_deg']:.2f} deg (required {sp_['required_tilt_deg']:.2f})")
     _log("[validate] assembly paths")
-    rep["assembly_paths"] = FC.assembly_paths(fc, CFG)
+    rep["assembly_paths"] = stage("assembly_paths", lambda: FC.assembly_paths(fcheck(), CFG))
     _log("[validate] rig sweep")
-    fr = FC.FastChecker(CFG, builder=lambda phi, lag=None: RG.build(phi, CFG))
-    span = math.radians(RG.TRAVEL_DEG) * CFG.gear.ratio
-    r = fr.sweep(np.arange(-span, span + 1e-9, math.radians(4.0)))
-    rep["rig_sweep"] = dict(n_poses=r["n_poses"], global_min=r["global_min"],
-                            pair=r["global_min_pair"], collisions=len(r["collisions"]),
-                            mating_hits=len(r["mating_hits"]), fit_min=r["fits"]["min"],
-                            guard_min=r["guards"]["min"])
+
+    def rig_sweep():
+        fr = FC.FastChecker(CFG, builder=lambda phi, lag=None: RG.build(phi, CFG))
+        span = math.radians(RG.TRAVEL_DEG) * CFG.gear.ratio
+        r = fr.sweep(np.arange(-span, span + 1e-9, math.radians(4.0)))
+        return dict(n_poses=r["n_poses"], global_min=r["global_min"],
+                    pair=r["global_min_pair"], collisions=len(r["collisions"]),
+                    mating_hits=len(r["mating_hits"]), fit_min=r["fits"]["min"],
+                    guard_min=r["guards"]["min"])
+    rep["rig_sweep"] = stage("rig_sweep", rig_sweep)
     _log("[validate] printability of the exported STLs (support-free, layer on layer, overhangs)")
-    rep["printability"] = printability_report(0.2 if quick else 0.12)
+    rep["printability"] = stage("printability", lambda: printability_report(0.2 if quick else 0.12))
     _log("[validate] envelope / mass / stability / torque / fidelity")
-    rep["envelope"] = M.envelope(CFG, step_deg=12.0 if quick else 4.0)
+    rep["envelope"] = stage("envelope", lambda: M.envelope(CFG, step_deg=12.0 if quick else 4.0))
     rep["mass"] = M.mass_properties(CFG)
     rep["stability"] = M.stability(CFG)
     rep["torque"] = M.torque_estimate(CFG)
     rep["tooth_strength"] = M.tooth_strength(CFG)
-    rep["fidelity"] = M.orientation_fidelity(CFG)
-    rep["min_features"] = M.min_features(CFG)
+    rep["fidelity"] = stage("fidelity", lambda: M.orientation_fidelity(CFG))
+    rep["min_features"] = stage("min_features", lambda: M.min_features(CFG))
     rep["seconds"] = time.time() - t0
+    ck = CK.summary()
+    if ck:                                           # assembled from several runs of the same code
+        ck["seconds_this_run"] = rep["seconds"]
+        rep["checkpoint"] = ck
+        rep["seconds"] = ck["seconds_all_runs"]
+        CK.close()
     rep["verdict"] = verdict(rep)
     (rep_dir / "validation.json").write_text(json.dumps(rep, indent=1, default=float))
     (ROOT / "docs" / "VALIDATION_RESULTS.md").write_text(results_markdown(rep))
@@ -395,6 +430,12 @@ def results_markdown(rep: dict) -> str:
          + f" for version {rep['version']}.  Do not edit by hand; see `docs/VALIDATION.md` "
          "for method, limits and interpretation.", "",
          f"**Status: {v['status']}**", "", "| Check | Result |", "|---|---|"]
+    ck = rep.get("checkpoint")
+    if ck and ck["runs"] > 1:
+        L[4:4] = [f"Assembled from {ck['runs']} runs of the same source code and configuration "
+                  f"(checkpoint `{ck['fingerprint']}`, `ouroboros validate --checkpoint`): "
+                  f"{len(ck['reused_stages'])} stages and {ck['reused_cases']} cases of the mesh and "
+                  "tolerance checks were carried over from the earlier runs.", ""]
     L += [f"| {k} | {'PASS' if ok else 'FAIL'} |" for k, ok in v["checks"].items()]
     L += ["", "## Gear mesh (exact tooth solids, nominal pose)", "",
           f"- interference at nominal pose: {m['max_interference_mm3']:.4f} mm^3 (max over phases)",
@@ -750,7 +791,10 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("build")
     v = sub.add_parser("validate")
-    v.add_argument("--quick", action="store_true", help="coarser sampling (minutes instead of ~20)")
+    v.add_argument("--quick", action="store_true",
+                   help="coarser sampling (minutes instead of about three hours)")
+    v.add_argument("--checkpoint", metavar="DIR", help="save each stage and case under DIR as it "
+                   "finishes; a stopped run continues with the same code (see checkpoint.py)")
     r = sub.add_parser("render")
     # 144 frames per repeat: 2.5 deg of rotor per frame, under half the 6 deg slat
     # pitch, so the seams read as moving forwards (no wagon-wheel effect); every
@@ -759,6 +803,7 @@ def main(argv=None) -> int:
     r.add_argument("--no-video", action="store_true")
     a = sub.add_parser("all")
     a.add_argument("--quick", action="store_true")
+    a.add_argument("--checkpoint", metavar="DIR")
     a.add_argument("--frames", type=int, default=144)
     a.add_argument("--no-video", action="store_true")
     args = ap.parse_args(argv)

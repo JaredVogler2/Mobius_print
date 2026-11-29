@@ -367,15 +367,35 @@ def mesh_tolerance_check(cfg: Config = CFG, n_phase: int = 3, play: bool = True,
     and the case with the least play of all is re-run at ``REFINE_PHASES``
     mesh phases.  Cases run in ``workers`` spawned processes (default
     configuration only)."""
-    from . import tolerance as TL
+    from . import checkpoint as CK, tolerance as TL
 
     def run(jobs):
-        if workers > 1 and cfg is CFG:
+        # each case is saved as it finishes when a checkpoint is open (default configuration)
+        keep = cfg is CFG and CK.active()
+        out = [None] * len(jobs)
+        todo = []
+        for i, j in enumerate(jobs):
+            found, v = CK.load(f"case mesh {j!r}") if keep else (False, None)
+            if found:
+                out[i] = v
+            else:
+                todo.append(i)
+        if todo and workers > 1 and cfg is CFG:
             import multiprocessing as mp
-            from concurrent.futures import ProcessPoolExecutor
+            from concurrent.futures import ProcessPoolExecutor, as_completed
             with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
-                return list(ex.map(_mesh_case_default, jobs))
-        return [_mesh_case(j[0], cfg, *j[1:]) for j in jobs]
+                futs = {ex.submit(_mesh_case_default, jobs[i]): i for i in todo}
+                for f in as_completed(futs):
+                    i = futs[f]
+                    out[i] = f.result()
+                    if keep:
+                        CK.save(f"case mesh {jobs[i]!r}", out[i])
+        else:
+            for i in todo:
+                out[i] = _mesh_case(jobs[i][0], cfg, *jobs[i][1:])
+                if keep:
+                    CK.save(f"case mesh {jobs[i]!r}", out[i])
+        return out
     names = list(TL.crank_cases(cfg, margin=-envelope))
     cases = dict(zip(names, run([(n, n_phase, play, envelope) for n in names])))
     refined = {}

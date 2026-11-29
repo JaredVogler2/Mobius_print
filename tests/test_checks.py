@@ -488,3 +488,30 @@ def test_hood_free_play_without_preload_is_bounded():
         assert all(v is not None for v in r[p].values()), r[p]
         assert max(r[p].values()) < 0.5, r[p]
         assert r[p]["into_mesh"] < 0.05 and r[p]["front"] < 0.01, r[p]
+
+
+def test_checkpoint_resumes_with_the_same_code_only(tmp_path):
+    """``validate --checkpoint``: a saved stage is reused by a run of the same code and
+    configuration, and a run with another fingerprint starts afresh."""
+    from ouroboros import checkpoint as CK
+    calls = []
+
+    def work():
+        calls.append(1)
+        return {"value": (1.5, 2)}
+    try:
+        d = CK.open_dir(tmp_path, CFG, extra="test")
+        assert CK.stage("stage", work) == {"value": (1.5, 2)} and len(calls) == 1
+        CK.save("case mesh ('a', 3)", [0.25])
+        CK.open_dir(tmp_path, CFG, extra="test")               # a second run of the same code
+        assert CK.stage("stage", work) == {"value": (1.5, 2)} and len(calls) == 1
+        assert CK.load("case mesh ('a', 3)") == (True, [0.25])
+        s = CK.summary()
+        assert s["runs"] == 2 and s["reused_stages"] == ["stage"] and s["reused_cases"] == 1
+        assert len(json.loads((d / "sessions.json").read_text())) == 2
+        CK.open_dir(tmp_path, CFG, extra="other")              # another fingerprint
+        assert CK.load("case mesh ('a', 3)") == (False, None)
+        assert CK.stage("stage", work) and len(calls) == 2
+    finally:
+        CK.close()
+    assert not CK.active() and CK.load("stage") == (False, None)
