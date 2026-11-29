@@ -31,12 +31,16 @@ write "not measured" rather than guessing. Note the uncertainty of each measurem
 
 | Item | Result | Uncertainty |
 |---|---|---|
-| hood slides in by hand and closes flush; play between the jaws (none / slight / rattles) | | |
-| cap pin drops in and can be pulled again | | |
-| crank shaft rattle in the tower with the hood pinned | | |
+| hood slides in by hand and meets both jaws | | |
+| hood key: how far its head stands above the roof after a firm thumb push (mm; model about 4) | | |
+| hood key pulls out again (paper clip through the head) | | |
+| crank shaft rattle in the tower with the key in | | |
 | push / pull the knob along the shaft: does the mesh feel change? | | |
 | rim clear of the tower notch while cranking (gap each side, mm or "by eye") | | |
-| hood: how far it moves when pushed to the rear with the crank in (mm) | | |
+| hood with its key in: does it move when pushed to the rear at each end, or when the knob is pushed sideways (it must not) | | |
+| rim clear of the catcher (model about 0.6 mm) | | |
+| crank free play at four ring positions 30° apart (deg; a spread over 0.3° points to the lip terrace) | | |
+| a rig segment with its key in: does it move at all? (it must not: rib and pads clamped) | | |
 | underside of the slat steps on segments 11, 12, 01 (clean / drooped) | | |
 | ring sector turns freely over its travel, both ways | | |
 | crank free play with the ring held (deg) | | |

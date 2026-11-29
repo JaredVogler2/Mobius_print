@@ -11,6 +11,8 @@ from . import frames as F
 from . import gears as G
 from . import kinematics as K
 from . import printplan as PP
+from . import stand as S
+from . import track as T
 from .config import CFG, Config
 
 _VERTS: dict = {}
@@ -132,8 +134,8 @@ def tooth_strength(cfg: Config = CFG, sigma_allow: float = 20.0) -> dict:
     g = cfg.gear
     m_mean = g.m_outer * (g.r_ring - 0.5 * g.face) / g.r_ring
     y_pinion, y_ring = 0.30, 0.45                      # form factors (virtual teeth 16 / ~400)
-    f_p = sigma_allow * g.face * m_mean * y_pinion
-    return dict(m_mean=m_mean, tooth_force_limit_N=f_p,
+    f_p = sigma_allow * g.face_eff * m_mean * y_pinion  # the ring's trimmed teeth set the face
+    return dict(m_mean=m_mean, face_mm=g.face_eff, tooth_force_limit_N=f_p,
                 crank_torque_limit_Nmm=f_p * (g.r_pinion - 0.5 * g.face * math.sin(g.gamma_pinion)),
                 assumed_allowable_MPa=sigma_allow,
                 note="the 16T pinion is the designated replaceable weak link")
@@ -229,4 +231,6 @@ def min_features(cfg: Config = CFG) -> dict:
         - (0.5 * c.shaft_af + cfg.fits.snug) / math.cos(math.pi / 6),
         spigot_wall_at_hex_corner_mm=c.spigot_r
         - (0.5 * c.shaft_af + cfg.fits.snug) / math.cos(math.pi / 6),
+        hood_key_bearing_band_mm=S.KEY_BAND,
+        ring_lip_contact_print_z_mm=list(T.lip_contact_print_z(cfg)),
         nozzle_mm=cfg.prn.nozzle)

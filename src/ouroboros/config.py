@@ -26,6 +26,8 @@ class Fits:
     sliding: float = 0.25         # (unused since the rollers replaced the sliding shoes)
     snug: float = 0.10            # locating fit, hand press (tenons, keys)
     press: float = 0.05           # light tap fit
+    hex: float = 0.05             # pinion and sleeve on the hex shaft: the closest hand fit (the
+                                  # pinion is cross-pinned; any play here tilts the pinion)
     axial_play: float = 0.15      # per side axial float of a rotating part
     elephant_foot: float = 0.40   # bed-side chamfer on precision faces
     source: str = "ASSUMED baseline (no coupon measurements yet)"
@@ -61,7 +63,9 @@ class Band:
     n_slats: int = 60             # visual slats (must be a multiple of n_seg)
     groove_w: float = 1.0         # slat seam grooves
     groove_d: float = 0.8
-    joint_gap: float = 0.40       # constant gap between neighbouring segments (offset planes)
+    joint_gap: float = 1.00       # constant gap between neighbouring segments (offset planes): as
+                                  # wide as a slat seam, so the 60 seams read alike and a joint
+                                  # stays open at twice the tilt a seat print error gives
 
     @property
     def alpha0(self) -> float:
@@ -79,10 +83,12 @@ class Strut:
     plate_t: float = 3.0          # web thickness (first layers of the print)
     web_span: float = 24.0        # length of slat the web grows out of
     shoulder_w: float = 15.0      # shoulder bearing on the ring front face
-    foot_t: float = 9.0           # tangential width of the clamped foot on the ring face
+    foot_t: float = 12.0          # tangential length of the clamped foot on the ring face: the
+                                  # seat pads at its joint end and the V rib at its far end are
+                                  # ~10 mm apart, so a rib seat error tilts it little
     foot_h: float = 2.0           # its height off the ring face (inside the 4 mm gap)
     tenon_w: float = 7.0          # radial width of the tenon
-    tenon_r: float = 48.2         # tenon centre radius on the ring
+    tenon_r: float = 48.6         # tenon centre radius on the ring (leaves a seat pad inside the slot)
     tenon_out: float = 5.4        # projection behind the ring rear land
     key_h: float = 3.0            # tusk key height (radial)
     key_w0: float = 2.6           # tusk key width, thin end
@@ -101,8 +107,16 @@ class Gear:
     ha_ring: float = 0.90         # addendum coefficients (stub ring: no
     ha_pinion: float = 1.00       # involute interference at z_pinion = 16)
     clearance: float = 0.25       # tip clearance coefficient
-    backlash: float = 0.20        # circular backlash at the outer pitch circle
-    toe_relief: float = 0.15      # pinion teeth thinned towards the toe (mm at the inner end)
+    backlash: float = 0.25        # circular backlash at the outer pitch circle (1.2 deg at the crank)
+    toe_relief: float = 0.15      # pinion teeth crowned: thinned towards the toe (mm at the inner end)
+    heel_relief: float = 0.10     # ... and towards the heel (mm at the outer end), full thickness at
+                                  # the middle of the ring's face: the teeth tolerate the crank's yaw
+    toe_tip_relief: float = 0.15  # both gears' tips lowered at the toe (mm), nothing at mid-face:
+                                  # a crank tilted towards the toe keeps its tip clearance
+    ring_trim_heel: float = 0.35  # ring teeth end this far (cone distance) inside the face at the
+    ring_trim_toe: float = 0.25   # heel and at the toe: the pinion's teeth run on past both ends,
+                                  # so the crank's float and tilt never bring a ring tooth end onto
+                                  # the pinion's bearer step or root cone
 
     @property
     def pressure(self) -> float:
@@ -136,6 +150,21 @@ class Gear:
     def cone_dist_inner(self) -> float:
         return (self.r_ring - self.face) / math.sin(self.gamma_ring)
 
+    @property
+    def ring_a_in(self) -> float:
+        """Cone distance where the ring's (trimmed) teeth start, at the toe."""
+        return self.cone_dist_inner + self.ring_trim_toe
+
+    @property
+    def ring_a_out(self) -> float:
+        """Cone distance where the ring's (trimmed) teeth end, at the heel."""
+        return self.cone_dist - self.ring_trim_heel
+
+    @property
+    def face_eff(self) -> float:
+        """Working face width (on the ring pitch radius) of the trimmed teeth."""
+        return (self.ring_a_out - self.ring_a_in) * math.sin(self.gamma_ring)
+
 
 @dataclass(frozen=True)
 class Bearer:
@@ -145,10 +174,11 @@ class Bearer:
     without slip, so the ring can rest on the pinion: the mesh depth is set
     by the two gears themselves, not by the stack of bearing clearances.
     Cone distances (mm from the common apex)."""
-    pinion_a0: float = 61.5       # pinion teeth run to here, bearer starts (0.31 past the ring heel)
+    pinion_a0: float = 61.45      # pinion teeth run to here, bearer starts (0.61 past the ring's
+                                  # trimmed heel)
     pinion_a1: float = 63.6
-    ring_a0: float = 62.1         # ring lip contact starts 0.6 past the pinion tooth ends: the
-                                  # crank's end float and tilt slide the bearer up to 0.48 under it
+    ring_a0: float = 62.35        # ring lip contact starts 0.9 past the pinion tooth ends: the
+                                  # crank's end float and tilt slide the bearer up to 0.7 under it
     ring_a1: float = 63.2
     collar_r: float = 11.0        # pinion collar radius below the 45 deg cone
     collar_len: float = 1.0
@@ -158,8 +188,12 @@ class Bearer:
 class Roller:
     """Two V rollers carry the rotor (rolling instead of sliding): with the
     bearer they are an exact five-point constraint of the ring."""
-    angles_deg: tuple = (-45.0, 45.0)   # from the bottom
-    r_wheel: float = 12.0         # flange radius
+    angles_deg: tuple = (-40.0, 40.0)   # from the bottom: low enough that the bearer carries
+                                        # ~0.3 of the axial weight, high enough that the far
+                                        # roller's front flank stays loaded (statics.seating)
+    r_wheel: float = 16.0         # flange radius (large: pin and thrust friction act on a short lever;
+                                  # with tooth friction along the profile the rotor stays seated to
+                                  # mu 0.53, not 0.50 as with 14 mm)
     flange_clear: float = 0.30    # flange edge to the ring's outer cylinder
     tip_relief: float = 0.35      # groove bottom beyond the rim tip
     width: float = 7.0
@@ -179,13 +213,16 @@ class Track:
     r_in: float = 43.0
     r_out: float = 61.0           # rim base radius
     rim_h: float = 2.2            # V rim height
-    rim_w: float = 5.0            # V rim base width
+    rim_w: float = 4.2            # V rim base width: an 88 deg V, so a roller can take as much
+                                  # axial load as radial load
     catcher_deg: float = 0.0      # safety catcher on the bottom post (from the bottom)
-    catcher_clear: float = 0.50   # normal clearance: never touches in service
-    notch_clear: float = 0.75     # tower notch at the mesh: normal clearance per flank.  A
-                                  # safety stop only: in service the hood settles down its ramp
-                                  # and the pinion sits up to 0.68 mm low; the rotor must follow
-                                  # it on the bearer without touching the notch
+    catcher_clear: float = 1.00   # normal clearance: never touches in service, even with both
+                                  # rollers back in their fits (ring 0.4-0.5 mm lower)
+    notch_clear: float = 0.75     # tower notch at the mesh: normal clearance of its front flank
+                                  # and inner face.  A safety stop only
+    notch_clear_rear: float = 1.40  # ... and of its rear flank: in service the hood settles down
+                                  # its ramp and turns on its pin, the pinion sits up to 1 mm low
+                                  # and the rotor follows it on the bearer, tipping its rim here
     shoe_arc_deg: float = 14.0
     shoe_wall: float = 3.2
 
@@ -207,7 +244,10 @@ class Crank:
     knob_d: float = 10.0
     knob_len: float = 15.0
     xpin_d: float = 2.2           # cross pin pinion <-> shaft
-    cap_pin_d: float = 3.0
+    key_w: float = 4.8            # hood key (wedge): width along the crank axis (its slot in the
+                                  # hood is a 5.0 mm bridge in print)
+    key_t: float = 4.5            # ... thickness (front to rear) above its taper
+    key_taper: float = 1.0 / 12.0 # ... taper of its front face (self-locking: < mu 0.15)
 
 
 @dataclass(frozen=True)
@@ -252,7 +292,7 @@ class Config:
     colors: Colors = field(default_factory=Colors)
     envelope_target: float = 195.0
     envelope_limit: float = 203.2
-    version: str = "0.4.0"
+    version: str = "0.4.2"
     # DIGITAL PROTOTYPE | PRINT-READY PROVISIONAL | PHYSICALLY VERIFIED (only after the owner's G5)
     release_label: str = "DIGITAL PROTOTYPE"
 

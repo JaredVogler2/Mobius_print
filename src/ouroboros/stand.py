@@ -1,9 +1,9 @@
 """Fixed parts (world frame): plinth, two A-frame roller forks, the bottom
 catcher post, the crank tower, the crank hood (rear bearing half + pinion
-guard), the cap pin, and the two V rollers with their pins.
+guard), the hood key, and the two V rollers with their pins.
 
 How the rotor is held (exact constraint, nothing slides in service):
-  * two V rollers at +/-45 deg from the bottom take the rim: each fixes the
+  * two V rollers at +/-40 deg from the bottom take the rim: each fixes the
     rim radially and axially at its contact (four constraints);
   * the fifth constraint is the pinion's bearer cone, on which the ring's
     bearer lip rests (gravity tips the rotor back onto it);
@@ -116,17 +116,21 @@ def roller(cfg: Config = CFG) -> cq.Shape:
 
 
 def roller_pin_len(cfg: Config = CFG) -> float:
-    """Rear cheek + inner span + front cheek down to 0.2 mm short of the floor."""
+    """From the floor of the blind hole in the rear cheek, through the inner
+    span, to 0.2 mm inside the front cheek's face."""
     ro = cfg.roller
     return ro.width + 2 * (ro.side_play + ro.boss_h) + ro.cheek_t + (ro.cheek_t - PIN_FLOOR - 0.2)
 
 
-def roller_pin_pose(k: int, cfg: Config = CFG) -> np.ndarray:
-    """Pin k (part frame: axis X from its rear end).  It enters from behind
-    through the rear cheek and stops in a blind hole in the front cheek."""
+def roller_pin_pose(k: int, cfg: Config = CFG, shift: float = 0.0) -> np.ndarray:
+    """Pin k (part frame: axis X from its lower end).  It enters from the
+    front through the front cheek and rests on the floor of a blind hole in
+    the rear cheek: the rotor axis leans back, so the pin's own weight
+    keeps it home (no head, no press fit to wear out).  ``shift`` moves it
+    radially outwards in its holes (``tolerance.roller_seat``)."""
     ro = cfg.roller
-    z_rear = -(0.5 * ro.width + ro.side_play + ro.boss_h + ro.cheek_t)
-    return roller_pose(k, cfg) @ F.frame([0, 0, z_rear], [0, 0, 1], [1, 0, 0])
+    z_floor = -(0.5 * ro.width + ro.side_play + ro.boss_h + ro.cheek_t) + PIN_FLOOR
+    return roller_pose(k, cfg) @ F.frame([shift, 0, z_floor], [0, 0, 1], [1, 0, 0])
 
 
 def _fork(k: int, cfg: Config) -> tuple[cq.Shape, cq.Shape, list]:
@@ -152,20 +156,30 @@ def _fork(k: int, cfg: Config) -> tuple[cq.Shape, cq.Shape, list]:
     return block.moved(F.to_location(m)), pocket.moved(F.to_location(m)), bosses
 
 
-PIN_FLOOR = 0.8           # front cheek left under the blind roller-pin hole (the pin's stop)
+PIN_FLOOR = 0.8           # rear cheek left under the blind roller-pin hole (the pin's stop)
+
+
+PIN_FLAT = 0.25          # print flat of a printed pin (drive.pin)
 
 
 def _roller_pin_hole(k: int, cfg: Config) -> cq.Shape:
-    """Snug hole: through the rear cheek, blind in the front cheek with a
-    ``PIN_FLOOR`` floor."""
+    """Snug D hole: through the front cheek, blind in the rear cheek with a
+    ``PIN_FLOOR`` floor.  Its flat keys the pin's print flat so that it faces
+    along the ring (``-e_t``): the roller's load is radial, so it bears on
+    the pin's round part only and the flat never sets the ring's height."""
     ro = cfg.roller
     th = roller_polar(k, cfg)
     rc = roller_radius_rt(cfg)
     zi = 0.5 * ro.width + ro.side_play + ro.boss_h
-    z0, z1 = -(zi + ro.cheek_t + 1.0), zi + ro.cheek_t - PIN_FLOOR
+    z0, z1 = -(zi + ro.cheek_t - PIN_FLOOR), zi + ro.cheek_t + 1.0
     c = rc * F.e_r(th) + cfg.rim_z * F.E_Z
-    return cq.Solid.makeCylinder(0.5 * ro.pin_d + cfg.fits.snug, z1 - z0,
-                                 V(*(c + z0 * F.E_Z)), V(0, 0, 1))
+    rh = 0.5 * ro.pin_d + cfg.fits.snug
+    hole = cq.Solid.makeCylinder(rh, z1 - z0, V(*(c + z0 * F.E_Z)), V(0, 0, 1))
+    d_flat = 0.5 * ro.pin_d - PIN_FLAT + cfg.fits.snug          # flat of the hole, off the axis
+    slab = (cq.Workplane("XY").box(4.0 * rh, 2.0 * rh, z1 - z0 + 2.0)
+            .translate((0.0, -(d_flat + rh), 0.5 * (z0 + z1))).val())     # local: X = e_r, Y = e_t
+    m = F.frame(c, F.e_r(th), F.e_t(th))
+    return hole.cut(slab.moved(F.to_location(m)))
 
 
 # ---------------------------------------------------- catcher and notch
@@ -181,12 +195,15 @@ def shoe_center_world(cfg: Config = CFG) -> np.ndarray:
 
 
 def _groove_block(polar: float, clear: float, arc_deg: float, cfg: Config,
-                  grow: float = 0.0) -> cq.Shape:
-    """Envelope of a V-groove block at ``polar`` (rotor frame), optionally
+                  grow: float = 0.0, clear_out: float | None = None) -> cq.Shape:
+    """Envelope of a V-groove block at ``polar`` (rotor frame): its inner
+    face ``clear`` off the ring's outer cylinder, its outer face a wall
+    beyond the groove bottom (``clear_out``, default ``clear``), optionally
     grown by ``grow`` on every side (to select its surfaces for checks)."""
     t = cfg.track
+    clear_out = clear if clear_out is None else clear_out
     hz = 0.5 * t.rim_w + 2.4
-    r0, r1 = t.r_out + clear - grow, t.r_out + t.rim_h + t.shoe_wall + clear + grow
+    r0, r1 = t.r_out + clear - grow, t.r_out + t.rim_h + t.shoe_wall + clear_out + grow
     z_rear = max(cfg.rim_z - hz, cfg.ring_land_z + 0.5) - grow   # clear of the bearer lip
     block = (cq.Workplane("XZ")
              .polyline([(r0, z_rear), (r1, z_rear), (r1, cfg.rim_z + hz + grow),
@@ -197,30 +214,47 @@ def _groove_block(polar: float, clear: float, arc_deg: float, cfg: Config,
     return block.rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(polar) - a_now)
 
 
-def _groove_shoe(polar: float, clear: float, arc_deg: float, cfg: Config) -> cq.Shape:
-    """V-groove block at ``polar`` (rotor frame) standing ``clear`` off the
-    rim on every face, trimmed behind so it stays clear of the bearer lip."""
-    groove = (cq.Workplane("XZ").polyline(T.rim_profile(cfg, clear)).close()
-              .revolve(360, (0, 0, 0), (0, 1, 0)).val())
-    return _groove_block(polar, clear, arc_deg, cfg).cut(groove)
+def _groove_shoe(polar: float, clears: tuple, arc_deg: float, cfg: Config) -> cq.Shape:
+    """V-groove block at ``polar`` (rotor frame) standing ``clears`` =
+    (inner face, rear flank, front flank) off the rim, trimmed behind so it
+    stays clear of the bearer lip."""
+    inner, rear, front = clears
+    prof = T.rim_offset_profile(cfg, rear, front, rho_lo=cfg.track.r_out - 1.0)
+    groove = (cq.Workplane("XZ").polyline(prof).close().revolve(360, (0, 0, 0), (0, 1, 0)).val())
+    return _groove_block(polar, inner, arc_deg, cfg, clear_out=max(rear, front)).cut(groove)
 
 
-@lru_cache(maxsize=None)
+def notch_clears(cfg: Config = CFG) -> tuple:
+    """(inner face, rear flank, front flank) clearances of the tower notch."""
+    t = cfg.track
+    return (t.notch_clear, t.notch_clear_rear, t.notch_clear)
+
+
+def catcher_clears(cfg: Config = CFG) -> tuple:
+    t = cfg.track
+    return (t.catcher_clear,) * 3
+
+
+def notch_block(cfg: Config = CFG, grow: float = 0.0) -> cq.Shape:
+    t = cfg.track
+    return _groove_block(0.0, t.notch_clear, 2.0 * t.shoe_arc_deg, cfg, grow,
+                         clear_out=max(notch_clears(cfg)[1:]))
+
+
 def guard_region(cfg: Config = CFG) -> cq.Shape:
     """World region holding the catcher and the notch (grown 0.6 mm): the
     stand surfaces that are MEANT to stand close to the rim.  Clearance
     checks treat the stand inside it separately (``stand@guards``)."""
     t = cfg.track
     return to_world(_groove_block(shoe_polar(cfg), t.catcher_clear, t.shoe_arc_deg, cfg, 0.6)
-                    .fuse(_groove_block(0.0, t.notch_clear, 2.0 * t.shoe_arc_deg, cfg, 0.6)), cfg)
+                    .fuse(notch_block(cfg, 0.6)), cfg)
 
 
 @lru_cache(maxsize=None)
 def catcher(cfg: Config = CFG) -> cq.Shape:
     """Safety V groove on the bottom post (rotor frame): never touches the
     rim in service; catches the ring if it is knocked off a roller."""
-    t = cfg.track
-    return _groove_shoe(shoe_polar(cfg), t.catcher_clear, t.shoe_arc_deg, cfg)
+    return _groove_shoe(shoe_polar(cfg), catcher_clears(cfg), cfg.track.shoe_arc_deg, cfg)
 
 
 @lru_cache(maxsize=None)
@@ -229,8 +263,7 @@ def notch(cfg: Config = CFG) -> cq.Shape:
     tower closest to the ring: running clearance on both flanks.  It stops
     the ring from tipping forward off the bearer and holds it close to its
     seat while the crank is out."""
-    t = cfg.track
-    return _groove_shoe(0.0, t.notch_clear, 2.0 * t.shoe_arc_deg, cfg)
+    return _groove_shoe(0.0, notch_clears(cfg), 2.0 * cfg.track.shoe_arc_deg, cfg)
 
 
 def _leg(foot, top, foot_size, top_size) -> cq.Shape:
@@ -278,7 +311,7 @@ def crank_explode_offset(cfg: Config = CFG) -> np.ndarray:
 
 
 def tower_box(cfg: Config = CFG) -> dict:
-    """World extents of the crank tower (stand part + hood) and the cap pin."""
+    """World extents of the crank tower (stand part + hood)."""
     c, f = cfg.crank, cfg.fits
     st = D.stations(cfg)
     ax = F.crank_axis_world(cfg)
@@ -286,20 +319,114 @@ def tower_box(cfg: Config = CFG) -> dict:
     rs = c.spigot_r + f.rotating
     rp = D.pinion_max_radius(cfg) + 1.6
     z_top = ax[2] + rp + 3.0                      # 3 mm roof over the pinion
-    # The upper jaw (plane s = -rj) leaves the roof at y_jaw; the vertical
-    # cap pin sits just behind it, through hood and ramp.
-    y_jaw = ax[1] + (z_top - ax[2]) - rj * math.sqrt(2.0)
-    pin_y = y_jaw + 0.5 * c.cap_pin_d + 1.8
-    pin_z = ax[2] - (pin_y - ax[1]) - rj * math.sqrt(2.0)        # ramp height under the pin
     return dict(x0=st["cheek0"], x1=st["tower1"], xc=st["cheek1"], xt=st["tower0"],
-                y0=ax[1] - rp - 3.0, y1=ax[1] + rp + 3.0, yc=ax[1], zc=ax[2],
-                z_top=z_top, rj=rj, rs=rs, rp=rp,
-                pin_x=0.5 * (st["tower0"] + st["tower1"]), pin_y=pin_y, pin_z=pin_z)
+                y0=ax[1] - rp - 3.0, y1=ax[1] + rp + TOWER_REAR, yc=ax[1], zc=ax[2],
+                z_top=z_top, rj=rj, rs=rs, rp=rp)
 
 
-PIN_BELOW = 12.0          # depth of the cap-pin hole in the stand, below the ramp
-PIN_PROUD = 4.0           # cap pin stands this far above the roof (grip)
-HOOD_FIT = 0.15           # hood to jaw / ramp, per face
+TOWER_REAR = 5.1          # tower (and hood) behind the pinion tray: room for the hood key
+HOOD_FIT = 0.15           # hood to the tower's steps along the crank axis, per face
+HOOD_PAD = 0.02           # hood to both jaws at its two seat pads (a CAD offset: they touch)
+HOOD_RELIEF = 0.5         # hood to the jaws everywhere else: it never bears there
+
+# The hood key.  A wedge driven down through the hood and into the stand
+# behind it: its rear face bears on the stand below the ramp, its tapered
+# front face on a band of the hood just above it, so driving it pushes the
+# hood forward into the tower's 90 deg V.  The hood then sits on two seat
+# pads -- the spigot cheek, and the outer end of the journal wall, beyond
+# the key -- with the key's preload shared between them (the cheek pad
+# takes a fifth of it).  Self-locking (1:12), it takes up every clearance,
+# so neither the crank load nor the hood's weight can move the hood.
+KEY_SLACK = 0.6           # clearance round the key wherever it does not bear
+KEY_BELOW = 8.5           # the key's tip sits this far below the ramp under its rear face
+KEY_TRAVEL = 5.0          # the stand's slot runs on below the tip (room to drive it home)
+KEY_BAND = 4.0            # height of the hood's bearing band above the hood's bottom face
+KEY_TAPER_LEN = 18.0      # the key's front face tapers over its lower 18 mm
+KEY_PROUD = 4.0           # key head above the roof (a 2 mm hole through it to pull it)
+
+
+def key_geom(cfg: Config = CFG) -> dict:
+    """Where the hood key sits (world): x of its centre plane, y of its rear
+    face, z of its tip, its thickness law and the hood's bearing band."""
+    c, f = cfg.crank, cfg.fits
+    tb = tower_box(cfg)
+    ax = F.crank_axis_world(cfg)
+    rj, r2 = tb["rj"], math.sqrt(2.0)
+    # the hood's front face (relieved off the upper jaw) leaves the roof at y_front
+    y_front = ax[1] + (tb["z_top"] - ax[2]) - rj * r2 + HOOD_RELIEF * r2
+    y_r = y_front + 1.2 + KEY_SLACK + c.key_t
+    x = tb["xt"] + 1.5 + 0.5 * c.key_w + f.snug       # 1.5 mm of stand to the pinion tray
+
+    def z_ramp(y, gap=0.0):                           # journal-wall ramp (or the hood's
+        return ax[2] + ax[1] - y - (rj - gap) * r2    # bottom face, ``gap`` above it)
+    z0 = z_ramp(y_r) - KEY_BELOW
+    t_tip = c.key_t - c.key_taper * KEY_TAPER_LEN
+
+    def t(z):                                         # key thickness at world height z
+        return min(c.key_t, t_tip + c.key_taper * max(z - z0, 0.0))
+    yf = y_r - t(z_ramp(y_r - c.key_t, HOOD_RELIEF))
+    band0 = z_ramp(yf, HOOD_RELIEF)                   # the hood's bottom face at the key
+    return dict(x=x, y_r=y_r, z0=z0, t_tip=t_tip, t=t, band=(band0, band0 + KEY_BAND),
+                length=tb["z_top"] + KEY_PROUD - z0, z_ramp_rear=z_ramp(y_r),
+                x_pad=x + 0.5 * c.key_w + f.snug + 0.4)
+
+
+@lru_cache(maxsize=None)
+def hood_key(cfg: Config = CFG) -> cq.Shape:
+    """The hood key (wedge).  Local frame = world axes, origin at the middle
+    of its tip's rear edge: X across, rear face y = 0, front face tapering
+    from ``t_tip`` at the tip to ``key_t``, Z up.  Prints on its side."""
+    c = cfg.crank
+    kg = key_geom(cfg)
+    L = kg["length"]
+    prof = [(0.0, 0.0), (0.0, L), (-c.key_t, L), (-c.key_t, KEY_TAPER_LEN), (-kg["t_tip"], 0.0)]
+    body = (cq.Workplane("YZ").polyline(prof).close().extrude(c.key_w)
+            .translate((-0.5 * c.key_w, 0.0, 0.0)).edges("|X").chamfer(0.3))
+    hole = (cq.Workplane("YZ").center(-0.5 * c.key_t, L - 0.5 * KEY_PROUD).circle(1.0)
+            .extrude(c.key_w + 2.0).translate((-0.5 * c.key_w - 1.0, 0.0, 0.0)))
+    return body.cut(hole).val()
+
+
+def _key_slot_stand(cfg: Config) -> cq.Shape:
+    """The key's slot in the stand, under the ramp: its rear wall carries the
+    key; the front stands ``KEY_SLACK`` off."""
+    c, f = cfg.crank, cfg.fits
+    kg = key_geom(cfg)
+    y0, y1 = kg["y_r"] - c.key_t - KEY_SLACK, kg["y_r"] + VSEAT_OFFSET
+    z0, z1 = kg["z0"] - KEY_TRAVEL, kg["z_ramp_rear"] + c.key_t + 2.0
+    return _box(kg["x"] - 0.5 * c.key_w - f.snug, kg["x"] + 0.5 * c.key_w + f.snug,
+                y0, y1, z0, z1).val()
+
+
+VSEAT_OFFSET = 0.02       # CAD offset of a bearing contact (no boolean contact)
+
+
+def _key_slot_hood(cfg: Config) -> cq.Shape:
+    """The key's slot through the hood: up to the top of the bearing band
+    its front wall follows the key's taper (the band bears); above it the
+    slot stands ``KEY_SLACK`` off the key all round."""
+    c, f = cfg.crank, cfg.fits
+    kg = key_geom(cfg)
+    tb = tower_box(cfg)
+    xa, xb = kg["x"] - 0.5 * c.key_w - f.snug, kg["x"] + 0.5 * c.key_w + f.snug
+    yr = kg["y_r"] + KEY_SLACK
+    zb, zt = kg["z0"] - KEY_TRAVEL, kg["band"][1]
+
+    def yw(z):
+        return kg["y_r"] - kg["t"](z) - VSEAT_OFFSET
+    lower = (cq.Workplane("YZ").polyline([(yw(zb), zb), (yr, zb), (yr, zt), (yw(zt), zt)]).close()
+             .extrude(xb - xa).translate((xa, 0.0, 0.0)).val())
+    upper = _box(xa, xb, kg["y_r"] - c.key_t - KEY_SLACK, yr, zt, tb["z_top"] + 5.0).val()
+    return lower.fuse(upper)
+
+
+def _hood_sections(cfg: Config):
+    """(x_from, x_to, seat radius, gap to the jaws) of the hood: seat pads at
+    the spigot cheek and at the outer end of the journal wall (beyond the
+    key), relieved in between."""
+    tb, kg = tower_box(cfg), key_geom(cfg)
+    return [(tb["x0"], tb["xc"], tb["rs"], HOOD_PAD), (tb["xc"], tb["xt"], tb["rp"], HOOD_RELIEF),
+            (tb["xt"], kg["x_pad"], tb["rj"], HOOD_RELIEF), (kg["x_pad"], tb["x1"], tb["rj"], HOOD_PAD)]
 
 
 def _sn_box(xa, xb, s0, s1, n0, n1, cfg: Config) -> cq.Shape:
@@ -323,15 +450,6 @@ def _sections(cfg: Config):
     tb = tower_box(cfg)
     return [(tb["x0"], tb["xc"], tb["rs"]), (tb["xc"], tb["xt"], tb["rp"]),
             (tb["xt"], tb["x1"], tb["rj"])]
-
-
-def _cap_pin_hole(cfg: Config, clearance: float) -> cq.Shape:
-    """Vertical hole for the cap pin: hood roof -> hood -> blind in the stand."""
-    tb = tower_box(cfg)
-    r = 0.5 * cfg.crank.cap_pin_d + clearance
-    z0 = tb["pin_z"] - PIN_BELOW
-    return cq.Solid.makeCylinder(r, tb["z_top"] - z0 + 5.0, V(tb["pin_x"], tb["pin_y"], z0),
-                                 V(0, 0, 1))
 
 
 def _seat_cuts(cfg: Config) -> list:
@@ -420,7 +538,7 @@ def stand(cfg: Config = CFG) -> cq.Shape:
     if corbel is not None:
         parts.append(corbel)
     body = plinth.fuse(*parts).clean()
-    body = body.cut(_cap_pin_hole(cfg, cfg.fits.snug))
+    body = body.cut(_key_slot_stand(cfg))
     body = body.cut(to_world(rotor_keepout(cfg), cfg))
     body = body.cut(to_world(rim_keepout(cfg), cfg))
     tower = _tower_block(cfg)
@@ -449,21 +567,24 @@ def crank_cap(cfg: Config = CFG) -> cq.Shape:
     It is the rear half of the spigot and journal bearings and the guard
     over the pinion; it carries the crank's load (the bearer and tooth
     forces push the pinion away from the ring, i.e. into the hood).  It
-    slides in level from the rear, is pinched between the two jaws and
-    locked by the vertical cap pin (snug in both parts).  Its cavities are
-    level slots, open to the front, so it passes over the seated crank."""
+    slides in level from the rear into the 90 deg V and the hood key drives
+    it home: it sits on two seat pads (``_hood_sections``) and is relieved
+    elsewhere, so its seat is defined, and the key's preload holds it there.
+    Its cavities are level slots, open to the front, so it passes over the
+    seated crank."""
     tb = tower_box(cfg)
-    L, c = 150.0, HOOD_FIT
+    L = 150.0
     secs = _sections(cfg)
+    hsecs = _hood_sections(cfg)
     regions = []
-    for i, (xa, xb, r) in enumerate(secs):
-        # a section wider than its neighbour stops c short of the step (the
-        # neighbour's ramp is higher); a narrower one runs on into it (fuse)
+    for i, (xa, xb, r, c) in enumerate(hsecs):
+        # a section wider than its neighbour stops HOOD_FIT short of the step
+        # (the neighbour's ramp is higher); a narrower one runs on into it (fuse)
         xa_, xb_ = xa, xb
         if i > 0:
-            xa_ = xa + c if r > secs[i - 1][2] else xa - c - 0.01
-        if i < len(secs) - 1:
-            xb_ = xb - c if r > secs[i + 1][2] else xb + c + 0.01
+            xa_ = xa + HOOD_FIT if r > hsecs[i - 1][2] else xa - HOOD_FIT - 0.01
+        if i < len(hsecs) - 1:
+            xb_ = xb - HOOD_FIT if r > hsecs[i + 1][2] else xb + HOOD_FIT + 0.01
         regions += [_sn_box(xa_, xb_, c, L, -r + c, L, cfg),          # behind the axis
                     _sn_box(xa_, xb_, -r + c, c, c, L, cfg)]          # above the seat
     body = _tower_block(cfg).intersect(regions[0].fuse(*regions[1:]))
@@ -472,7 +593,7 @@ def crank_cap(cfg: Config = CFG) -> cq.Shape:
     for xa, xb, r in secs:
         cuts.append(_box(xa - (1 if xa == tb["x0"] else 0), xb + (1 if xb == tb["x1"] else 0),
                          y_front, tb["yc"], tb["zc"] - r, tb["zc"] + r).val())
-    cuts.append(_cap_pin_hole(cfg, cfg.fits.snug))
+    cuts.append(_key_slot_hood(cfg))
     body = body.cut(*cuts)
     # blunt the 45 deg wedge tips that run forward past the crank axis (they
     # would end in knife edges); the tangent lines on the bearings stay
@@ -482,15 +603,8 @@ def crank_cap(cfg: Config = CFG) -> cq.Shape:
         body = body.cut(_box(xa - 0.2, xb + 0.2, y_front, y_tip, 0.0, z_hi).val())
     body = body.cut(to_world(rotor_keepout(cfg), cfg))
     body = body.cut(to_world(rim_keepout(cfg), cfg))
-    t = cfg.track                                # clear of the tower's notch block
-    body = body.cut(to_world(_groove_block(0.0, t.notch_clear, 2.0 * t.shoe_arc_deg, cfg, c),
-                             cfg)).clean()
+    body = body.cut(to_world(notch_block(cfg, HOOD_FIT), cfg)).clean()   # clear of the notch block
     solids = sorted(body.Solids(), key=lambda q: -q.Volume())
     if len(solids) > 1 and sum(q.Volume() for q in solids[1:]) > 0.02 * solids[0].Volume():
         raise ValueError("crank hood is split")
     return solids[0]
-
-
-def cap_pin_len(cfg: Config = CFG) -> float:
-    tb = tower_box(cfg)
-    return (tb["z_top"] - tb["pin_z"]) + PIN_BELOW - 0.5 + PIN_PROUD

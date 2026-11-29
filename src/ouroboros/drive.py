@@ -83,6 +83,11 @@ def pinion_max_radius(cfg: Config = CFG) -> float:
     return min(x * math.tan(g.gamma_a), pinion_tip_radius(cfg))
 
 
+BEARER_STEP = 0.5         # the pinion drops this far radially behind the bearer's end, so the
+                          # ring lip's outer edge never meets the cone behind it (a 0.5 mm ledge
+                          # in print: well inside what a perimeter bridges)
+
+
 def pinion_profile(cfg: Config = CFG) -> list[tuple[float, float]]:
     """(r, x) outline of the pinion body (teeth excluded), apex at x = 0."""
     c, br = cfg.crank, cfg.bearer
@@ -96,7 +101,8 @@ def pinion_profile(cfg: Config = CFG) -> list[tuple[float, float]]:
             (a0 * math.sin(g.gamma_f), a0 * math.cos(g.gamma_f)),                 # root cone
             (a0 * math.sin(g.gamma), st["bearer0"]),                              # bearer start
             (br.pinion_a1 * math.sin(g.gamma), st["bearer1"]),                    # bearer cone
-            (br.collar_r, st["collar0"]),                                         # 45 deg cone
+            (br.pinion_a1 * math.sin(g.gamma) - BEARER_STEP, st["bearer1"]),      # step behind it
+            (br.collar_r, st["collar0"]),                                         # cone to the collar
             (br.collar_r, st["hub1"] - 0.5), (br.collar_r - 0.5, st["hub1"]),     # bed chamfer
             (0.0, st["hub1"])]
 
@@ -114,18 +120,17 @@ def pinion(cfg: Config = CFG) -> cq.Shape:
     g = G.pinion_geom(cfg)
     body = (cq.Workplane("XZ").polyline(pinion_profile(cfg)).close()
             .revolve(360, (0, 0, 0), (0, 1, 0)).val())
-    solid = body.fuse(*G.bevel_teeth(g, math.pi / g.z, a_out=br.pinion_a0,
-                                     toe_relief=cfg.gear.toe_relief), glue=False).clean()
+    solid = body.fuse(*G.pinion_teeth(cfg), glue=False).clean()
     rb, xb = br.pinion_a0 * math.sin(g.gamma), st["bearer0"]
     relief = (cq.Workplane("XZ").polyline([(rb, xb), (rb + 6.0, xb - 6.0), (25.0, xb - 6.0),
                                           (25.0, xb)]).close()
               .revolve(360, (0, 0, 0), (0, 1, 0)).val())
     solid = solid.cut(relief).clean()
     solid = solid.rotate(V(0, 0, 0), V(0, 1, 0), 90.0)          # gear Z -> +X
-    bore = _hex_prism(c.shaft_af, st["spig0"] - 1, st["hub1"] + 1, f.snug).val()
+    bore = _hex_prism(c.shaft_af, st["spig0"] - 1, st["hub1"] + 1, f.hex).val()
     xpin = (cq.Workplane("XY", origin=(st["xpin"], 0, -15))
             .circle(0.5 * c.xpin_d + f.press).extrude(30).val())
-    sink = _hex_chamfer(c.shaft_af, f.snug, st["hub1"], -1.0, f.elephant_foot)   # collar = bed
+    sink = _hex_chamfer(c.shaft_af, f.hex, st["hub1"], -1.0, f.elephant_foot)    # collar = bed
     return solid.cut(bore).cut(xpin).cut(sink).clean()
 
 
@@ -141,8 +146,8 @@ def crank_sleeve(cfg: Config = CFG) -> cq.Shape:
             (x1 + (rf - rj), rf), (st["sleeve1"], rf), (st["sleeve1"], 0)]
     body = (cq.Workplane("XY").polyline(prof).close()
             .revolve(360, (0, 0, 0), (1, 0, 0)))
-    bore = _hex_prism(c.shaft_af, st["sleeve0"] - 1, st["sleeve1"] + 1, f.snug)
-    sink = _hex_chamfer(c.shaft_af, f.snug, st["sleeve0"], +1.0, f.elephant_foot)  # flat flange = bed
+    bore = _hex_prism(c.shaft_af, st["sleeve0"] - 1, st["sleeve1"] + 1, f.hex)
+    sink = _hex_chamfer(c.shaft_af, f.hex, st["sleeve0"], +1.0, f.elephant_foot)   # flat flange = bed
     return body.cut(bore).val().cut(sink)
 
 

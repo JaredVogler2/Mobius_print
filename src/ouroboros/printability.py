@@ -41,6 +41,7 @@ REACH_OK = 1.0          # covered by ordinary perimeters
 REACH_LIMIT = 3.0       # short bridge (<= 6 mm span) / short ledge: printable, may sag
 MIN_AREA = 0.5          # mm^2: ignore specks smaller than this per layer
 OVERHANG_MAX_DEG = 60.0 # steepest cantilevered slope accepted, from vertical
+ANGLE_TOL_DEG = 0.5     # a facet modelled at exactly the limit (a hex flat at 60 deg) is not steeper
 ROOF_DEG = 85.0         # flatter down-facing facets are roofs / bridges (reach test)
 CANTILEVER_MAX_MM2 = 3.0  # largest cantilever region accepted (small step undersides only)
 
@@ -129,7 +130,7 @@ def overhangs(mesh: trimesh.Trimesh, layer: float = 0.2, top: int = 6) -> dict:
     cz = mesh.triangles_center[:, 2]
     area = mesh.area_faces
     ov = 90.0 - np.degrees(np.arccos(np.clip(-nz, -1.0, 1.0)))     # 0 = wall, 90 = ceiling
-    steep = (nz < 0) & (cz > layer) & (ov > OVERHANG_MAX_DEG)
+    steep = (nz < 0) & (cz > layer) & (ov > OVERHANG_MAX_DEG + ANGLE_TOL_DEG)
     slope = steep & (ov <= ROOF_DEG)
     bins = {f"{a}-{b}": float(area[(nz < 0) & (cz > layer) & (ov > a) & (ov <= b)].sum())
             for a, b in ((45, 55), (55, 60), (60, 75), (75, 85), (85, 90))}

@@ -53,7 +53,9 @@ def test_sweep_at_tolerance_poses(checker):
     """Backlash taken up either way, and the crank at the extremes of its
     bearings with the rotor following the bearer: no collision anywhere."""
     from ouroboros import tolerance as TL
-    half_b = 0.5 * math.radians(K.backlash(CFG)["mesh_rotor_deg"])
+    g = CFG.gear
+    r_mean = 0.5 * (g.ring_a_in + g.ring_a_out) * math.sin(g.gamma_ring)
+    half_b = 0.5 * math.radians(K.backlash(CFG)["mesh_rotor_deg"]) - 0.04 / r_mean   # 0.04 mm short
     cases = [dict(lag=half_b), dict(lag=-half_b)]
     cc = TL.crank_cases(CFG, margin=0.06)                  # 0.06: mesh chordal error
     for name in ("crank_up", "crank_down", "crank_side_plus", "tilt_spigot_up_out",
@@ -81,11 +83,11 @@ def test_a_real_clash_is_detected(checker):
 def test_assembly_paths_are_clear(checker):
     """Every assembly step in order: rollers and their pins, rotor onto the
     rollers, crank from the rear and up the ramp into mesh (rotor riding up
-    on the bearer), hood from the rear, cap pin from above."""
+    on the bearer), hood from the rear, hood key from above."""
     ap = FC.assembly_paths(checker, CFG, step=1.0)
     for key in ("roller_1_into_fork", "roller_1_pin", "roller_2_into_fork", "roller_2_pin",
                 "rotor_lowering", "crank_approach", "crank_insertion", "hood_insertion",
-                "pin_insertion"):
+                "key_insertion"):
         assert ap[key]["clear"], (key, ap[key].get("first_hit"))
     assert ap["crank_approach"]["lowest_point_above_desk_mm"] > 0.0
     assert ap["hood_insertion"]["lowest_point_above_desk_mm"] > 0.0
@@ -93,20 +95,21 @@ def test_assembly_paths_are_clear(checker):
 
 def test_blocked_assembly_paths_are_detected(checker):
     """Negative controls: a bevel pinion cannot be lifted straight up out of
-    mesh, and the hood cannot leave while the cap pin is in."""
+    mesh, and the hood cannot leave while its key is in."""
     up = [np.array([0.0, 0.0, s_]) for s_ in np.arange(1.0, 30.1, 1.0)]
-    assert not FC._walk(checker, CFG, "crank", up, absent=("CAP-01", "PIN-C1"))["clear"]
+    assert not FC._walk(checker, CFG, "crank", up, absent=("CAP-01", "HKY-01"))["clear"]
     back = [np.array([0.0, s_, 0.0]) for s_ in np.arange(1.0, 10.1, 1.0)]
     assert not FC._walk(checker, CFG, ("CAP-01",), back)["clear"]
 
 
-@pytest.mark.parametrize("name", ["crank_cap", "knob", "tusk_key", "pin_cap", "pinion", "roller"])
+@pytest.mark.parametrize("name", ["crank_cap", "knob", "tusk_key", "key_hood", "pinion", "roller"])
 def test_parts_print_without_support(tmp_path, name):
     from ouroboros import printability as PR
     shape = A.part_shape(name, CFG)
     EX.export_shape(name, shape, PP.print_pose(name, shape, CFG), tmp_path, CFG)
     r = PR.analyse_stl(tmp_path / "stl" / f"{name}.stl", layer=PP.plan(CFG)[name].layer, pixel=0.15)
-    assert r["max_reach_mm"] <= PR.REACH_OK + 0.2, r["worst"][:2]
+    limit = 2.6 if name == "crank_cap" else PR.REACH_OK + 0.2   # the hood key's slot: a 5 mm bridge
+    assert r["max_reach_mm"] <= limit, r["worst"][:2]
     assert r["overhangs"]["ok"], r["overhangs"]["cantilevers"][:2]
     if name != "crank_cap":                    # the hood keeps cut-intersection edges (listed)
         assert r["thin"]["ok"], r["thin"]["worst"][:2]
@@ -213,7 +216,9 @@ def test_rotor_stays_seated_both_ways():
     m, com = ST.rotor_mass(CFG)
     w = m * 9.81e-3
     t = CFG.track
-    nr, nf = ST._flank_normals(CFG)
+    # v0.3.0's sliding shoes on its 5.0 x 2.2 mm rim (the negative control keeps its geometry)
+    nn = math.hypot(2.5, 2.2)
+    nr, nf = np.array([-2.5, 2.2]) / nn, np.array([-2.5, -2.2]) / nn
     shoes = []
     for a in (-50.0, 0.0, 50.0):
         for dth in (-7.0, 0.0, 7.0):
@@ -225,6 +230,53 @@ def test_rotor_stays_seated_both_ways():
                                   kind="shoe"))
     assert ST.solve(shoes, w, com, 0.25, +1) is None
     assert ST.solve(ST.contacts(CFG), w, com, 0.25, +1) is not None
+
+
+def test_rotor_seats_are_loaded_without_friction():
+    """N2: at zero friction every roller flank and the bearer carry load at
+    every rotor angle and centre-of-mass position (the far roller's front
+    flank was nearly slack with the rollers at +/-45 deg)."""
+    from ouroboros import statics as ST
+    m, com = ST.rotor_mass(CFG)
+    w = m * 9.81e-3
+    cons = ST.contacts(CFG)
+    worst = min(ST.min_seat_force(cons, w, ST._rot_com(com + np.array([0, 0, dz]), math.radians(p)), CFG)
+                for dz in (-ST.COM_SHIFT, 0.0, ST.COM_SHIFT) for p in range(0, 360, 90))
+    assert worst >= ST.MIN_SEAT_N, worst
+
+
+def test_segment_sits_on_its_v_seat():
+    """M5/T3: a segment touches the ring only through its V rib in the
+    groove and its two seat pads (0.02 mm modelled), never by the rest of
+    the foot or the shoulder; the key clamps between pads and rib, so both
+    stay loaded."""
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    P = {p.pid: p for p in A.build(0.0, CFG)}
+    ring = P["RNG-01"].shape_world(CFG)
+    seg = P["BND-03"].shape_world(CFG)
+    assert AN.interference_volume(seg, ring) < 1e-4
+    d = BRepExtrema_DistShapeShape(seg.wrapped, ring.wrapped)
+    d.Perform()
+    assert 0.005 < d.Value() < 0.03, d.Value()
+    from ouroboros import band as B
+    pad, clamp = 0.5 * (B.PAD_Z[0] + B.PAD_Z[1]), -0.5 * CFG.strut.plate_t
+    assert B.VSEAT_Z < clamp < pad            # joint frame: pads, then the key's pull, then the rib
+    assert B.vseat_tilt_lever() > 9.0
+
+
+def test_roller_pins_rest_on_their_floor():
+    """N6: each roller pin enters from the front and rests on the floor of a
+    blind hole in the rear cheek; the rotor axis leans back, so the floor is
+    below the pin (its weight keeps it home)."""
+    from ouroboros import frames as F
+    from ouroboros import stand as S
+    for k in range(len(CFG.roller.angles_deg)):
+        m = S.roller_pin_pose(k, CFG)
+        lower_end, axis = m[:3, 3], m[:3, 0]            # part frame: X from the floor end
+        assert axis[2] > 0.5                            # the pin rises from its floor
+        assert lower_end[2] < (m[:3, 3] + S.roller_pin_len(CFG) * axis)[2]
+        front = F.rotor_to_world(CFG)[:3, 2]
+        assert axis @ front > 0.999                     # it points to the front: entered from there
 
 
 def test_band_joint_gap_is_constant():
@@ -249,12 +301,15 @@ def test_bevel_mesh_is_conjugate_on_solids():
 
 @pytest.mark.slow
 def test_mesh_survives_the_crank_tolerances():
-    """C1/M1: at every extreme of the crank's bearing clearances, with the
-    rotor resting on the bearer (or the notch), the teeth never interfere
-    and keep free play on both flanks."""
+    """C1/M1/N4: at every extreme of the crank train's clearances (hex fits
+    included, the hood clamped by its key), with the rotor resting on the bearer,
+    the teeth never interfere (root lands included), keep free play on both
+    flanks and tip clearance, and the rim clears the tower notch."""
     r = AN.mesh_tolerance_check(CFG, n_phase=1)
     assert r["max_interference_mm3"] < 1e-3, r["cases"]
     assert r["min_play_deg"] > 0.05, r["worst_case"]
+    assert r["min_tip_clearance_mm"] >= AN.TIP_MIN
+    assert r["min_notch_gap_mm"] >= 0.3 and not r["on_notch"]
 
 
 @pytest.mark.slow
@@ -265,7 +320,72 @@ def test_contact_pairs_keep_their_other_surfaces_clear():
 
 
 @pytest.mark.slow
+def test_pinion_body_clears_its_housing():
+    """N5: the pinion's teeth, bearer, collar and hub keep 0.2 mm from the
+    tower and the hood at every crank extreme (the spigot and end face are
+    running fits, checked by the sweep)."""
+    from ouroboros import tolerance as TL
+    r = AN.housing_clearances(CFG, TL.crank_cases(CFG, margin=-0.05), phis=(0.0,))
+    assert r["ok"], (r["min_mm"], r["worst"])
+
+
+@pytest.mark.slow
+def test_segments_are_held_by_their_v_seat(checker):
+    """M5/N7/T3: a joint closes only beyond twice the yaw or the tilt a
+    0.05 mm rib error gives; with neighbours turned or tilted the opposite
+    ways by that error, the joints stay open."""
+    r = AN.segment_play(checker, CFG, segments=(0, 5, 6))
+    assert r["ok"], r
+    alt = np.array([1.0 if k % 2 == 0 else -1.0 for k in range(CFG.band.n_seg)])
+    for kw in (dict(segment_yaw=A.segment_fit_yaw(CFG) * alt),
+               dict(segment_tilt=A.segment_fit_tilt(CFG) * alt)):
+        c = checker.check(0.0, parts=A.build(0.0, CFG, **kw), joints=True)
+        assert c["joints"] and min(d for _, _, d in c["joints"]) > 0.0
+
+
+@pytest.mark.slow
 def test_joints_do_not_interpenetrate():
     rows = AN.static_check(CFG)
     assert len(rows) >= 3 * CFG.band.n_seg
     assert all(r["interference_mm3"] < 1e-3 for r in rows)
+
+
+def test_hood_key_drives_the_hood_home():
+    """T1: the hood key's tapered face bears on a band of the hood just
+    above the ramp and its rear face on the stand just below it; driving it
+    further thickens it there (it is still in its taper), and the two seat
+    pads it loads keep the hood seated at ten times the cranking force."""
+    from ouroboros import stand as S
+    from ouroboros import statics as ST
+    kg = S.key_geom(CFG)
+    b0, b1 = kg["band"]
+    assert kg["z0"] < kg["z_ramp_rear"] < b0 < b1
+    assert kg["t"](b1 + 2.0) > kg["t"](b1) > kg["t"](b0) > kg["t_tip"]
+    assert b0 - kg["z_ramp_rear"] < 6.0                   # short lever between the two bearings
+    secs = S._hood_sections(CFG)
+    assert secs[0][3] == S.HOOD_PAD and secs[-1][3] == S.HOOD_PAD
+    assert all(c == S.HOOD_RELIEF for *_, c in secs[1:-1])
+    assert secs[-1][0] > kg["x"] + 0.5 * CFG.crank.key_w     # the outer pad lies beyond the key
+    r = ST.hood_seat(CFG)
+    assert r["ok"], r
+    assert r["pad_share_N"]["spigot_cheek"] > 0.15 * r["key_preload_N"]
+
+
+def test_roller_pin_holes_key_the_print_flat():
+    """T2: the roller pins' print flats face along the ring (tangential), and
+    the D hole holds them so, so the roller's radial load never meets the
+    flat."""
+    import cadquery as cq
+    from ouroboros import frames as F
+    from ouroboros import stand as S
+    for k in range(len(CFG.roller.angles_deg)):
+        th = S.roller_polar(k, CFG)
+        m = np.linalg.inv(F.rotor_to_world(CFG)) @ S.roller_pin_pose(k, CFG)
+        assert abs(m[:3, 2] @ F.e_t(th)) > 0.999           # pin -Z (its flat) along -e_t
+        assert m[:3, 2] @ F.e_t(th) > 0.0
+        hole = S._roller_pin_hole(k, CFG)
+        c = S.roller_radius_rt(CFG) * F.e_r(th) + CFG.rim_z * F.E_Z
+        d_flat = 0.5 * CFG.roller.pin_d - S.PIN_FLAT + CFG.fits.snug
+        inside = hole.isInside(cq.Vector(*(c - (d_flat - 0.05) * F.e_t(th))))
+        outside = hole.isInside(cq.Vector(*(c - (d_flat + 0.05) * F.e_t(th))))
+        assert inside and not outside

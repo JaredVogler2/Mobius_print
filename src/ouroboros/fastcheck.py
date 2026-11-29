@@ -68,12 +68,15 @@ class FastChecker:
         c = self.corners[p.part] @ p.pose[:3, :3].T + p.pose[:3, 3]
         return c.min(axis=0), c.max(axis=0)
 
-    def check(self, phi: float, lag=None, margin: float = 4.0, parts=None) -> dict:
+    def check(self, phi: float, lag=None, margin: float = 4.0, parts=None,
+              joints: bool = False) -> dict:
         """One pose.  Every pair of parts from different rigid groups whose
         boxes come within ``margin`` is measured and filed by its class
         (``analysis.classify``): contact pairs may touch but not penetrate;
         fit and guard pairs must keep their designed minimum; all others
-        are free and go into ``pairs`` (the clearance minima)."""
+        are free and go into ``pairs`` (the clearance minima).  With
+        ``joints`` the band segments, which share the rotor's rigid group,
+        are also measured against each other (``joints``)."""
         cfg = self.cfg
         parts = self.builder(phi, lag=lag) if parts is None else parts
         parts = AN.expand_for_check(parts)
@@ -85,7 +88,7 @@ class FastChecker:
         lo = np.array([b[0] for b in boxes])
         hi = np.array([b[1] for b in boxes])
         out = {"phi": phi, "pairs": [], "collisions": [], "mating_hits": [], "fits": [],
-               "guards": [], "contacts": []}
+               "guards": [], "contacts": [], "joints": []}
         n = len(parts)
         for i in range(n):
             gap = np.maximum(np.maximum(lo[i] - hi[i + 1:], lo[i + 1:] - hi[i]), 0.0)
@@ -96,6 +99,11 @@ class FastChecker:
                     continue
                 cls = AN.classify(p, q, cfg)
                 if cls == "rigid":
+                    if joints and p.part.startswith("band_") and q.part.startswith("band_"):
+                        hit = fcl.collide(objs[i], objs[j], self._creq, fcl.CollisionResult()) > 0
+                        d = 0.0 if hit else float(fcl.distance(objs[i], objs[j], self._dreq,
+                                                               fcl.DistanceResult()))
+                        out["joints"].append((p.pid, q.pid, d))
                     continue                      # same rigid group: static_check
                 hit = fcl.collide(objs[i], objs[j], self._creq, fcl.CollisionResult()) > 0
                 if cls == "contact":
@@ -115,15 +123,20 @@ class FastChecker:
                 out["pairs"].append((p.pid, q.pid, d))
         return out
 
-    def sweep(self, phis, lag=None, margin: float = 4.0, progress=None) -> dict:
+    def sweep(self, phis, lag=None, margin: float = 4.0, progress=None,
+              joints: bool = False) -> dict:
         t0 = time.time()
+        joint_min = None
         inst_min: dict = {}
         type_min: dict = {}
         cls_min: dict = {"fits": {}, "guards": {}}
         collisions, mating = [], []
         parts0 = {p.pid: p.part for p in AN.expand_for_check(self.builder(0.0))}
         for k, phi in enumerate(phis):
-            r = self.check(float(phi), lag=lag, margin=margin)
+            r = self.check(float(phi), lag=lag, margin=margin, joints=joints)
+            for a, b, d in r["joints"]:
+                if joint_min is None or d < joint_min[0]:
+                    joint_min = (d, f"{a}|{b}", math.degrees(phi))
             for a, b, d in r["pairs"]:
                 key = f"{a}|{b}"
                 if key not in inst_min or d < inst_min[key][0]:
@@ -157,6 +170,8 @@ class FastChecker:
             closest_instances=[dict(pair=k, min_distance=v[0], phi_deg=math.degrees(v[1]))
                                for k, v in sorted(inst_min.items(), key=lambda kv: kv[1][0])[:40]],
             fits=_cls("fits"), guards=_cls("guards"),
+            joints=(None if joint_min is None else
+                    dict(min=joint_min[0], pair=joint_min[1], phi_deg=joint_min[2])),
             collisions=collisions, mating_hits=mating)
 
 
@@ -165,14 +180,19 @@ def _walk(fc: "FastChecker", cfg: Config, who, offsets, absent=(), ring_follows:
     through ``offsets`` (world vectors, mm) and check every pose against
     everything else.  Stops at the first collision.  With ``ring_follows``
     the rotor rests where it really would at each step: on the bearer of
-    the moving pinion, or on the tower notch once the pinion has gone."""
+    the moving pinion, or on the tower notch once the pinion has gone; it
+    is free to turn, so its teeth stay centred in the backlash."""
     from . import frames as F
     from . import tolerance as TL
     who = (who,) if isinstance(who, str) else tuple(who)
     worst, lowest = None, None
     for off in offsets:
-        rd = TL.ring_follow(F.trans(off), cfg)[0] if ring_follows else None
-        parts = [p for p in A.build(0.0, cfg, ring_delta=rd)
+        rd = lag = None
+        if ring_follows:                          # the rotor rests where it would and, being
+            rd = TL.ring_follow(F.trans(off), cfg)[0]     # free to turn, keeps its teeth
+            lag = TL.ring_lag(F.trans(off), rd, cfg)      # centred between the pinion's
+        seat = TL.roller_seat(cfg) if ring_follows else None
+        parts = [p for p in A.build(0.0, cfg, ring_delta=rd, lag=lag, roller_seat=seat)
                  if p.pid not in absent and p.group not in absent]
         walked = [p for p in parts if p.pid in who or p.group in who]
         for p in walked:
@@ -196,7 +216,7 @@ def assembly_paths(fc: "FastChecker", cfg: Config = CFG, reach: float = 40.0,
     """Assembly access, checked on the meshes, in assembly order.
 
     1. Rollers: each slides into its fork from the rotor side; its pin goes
-       in from behind (rotor, crank, hood absent).
+       in from the front (rotor, crank, hood absent).
     2. Rotor: with the crank, hood and pin absent, the assembled rotor is
        lowered in its own plane onto the rollers, coming from the upper
        side away from the crank tower (``stand.rotor_path_dir``).
@@ -206,7 +226,7 @@ def assembly_paths(fc: "FastChecker", cfg: Config = CFG, reach: float = 40.0,
        ``stand.CRANK_SLOT_TRAVEL``; the rotor rests on the notch until the
        bearer cone meets its lip and lifts it onto the pinion.
     5. Hood: slides in level from behind over the seated crank.
-    6. Cap pin: drops in from above through hood and ramp.
+    6. Hood key: drops in from above through the hood into the stand.
     A path is clear when no pose along it shows a collision."""
     from . import frames as F
     from . import stand as S
@@ -215,7 +235,7 @@ def assembly_paths(fc: "FastChecker", cfg: Config = CFG, reach: float = 40.0,
     y_hat, z_hat = np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0])
     RW = F.rotor_to_world(cfg)
     up = S.rotor_path_dir(cfg)
-    later = ("rotor", "crank", "CAP-01", "PIN-C1")
+    later = ("rotor", "crank", "CAP-01", "HKY-01")
 
     def entry(r, **kw):
         e = dict(clear=r["clear"], min_clearance_mm=r["min_clearance_mm"], **kw)
@@ -228,25 +248,25 @@ def assembly_paths(fc: "FastChecker", cfg: Config = CFG, reach: float = 40.0,
         r = _walk(fc, cfg, (f"ROL-{k + 1:02d}",), [s_ * inward for s_ in np.arange(step, 16.0 + 1e-9, step)],
                   absent=later + (f"PIN-R{k + 1}",))
         out[f"roller_{k + 1}_into_fork"] = entry(r, travel_mm=16.0)
-        back = RW[:3, :3] @ (-F.E_Z)
+        fwd = RW[:3, :3] @ F.E_Z                  # the pin enters from the front
         lpin = S.roller_pin_len(cfg) + 3.0
-        r = _walk(fc, cfg, (f"PIN-R{k + 1}",), [s_ * back for s_ in np.arange(step, lpin + 1e-9, step)],
+        r = _walk(fc, cfg, (f"PIN-R{k + 1}",), [s_ * fwd for s_ in np.arange(step, lpin + 1e-9, step)],
                   absent=later)
         out[f"roller_{k + 1}_pin"] = entry(r, travel_mm=lpin)
-    r = _walk(fc, cfg, "rotor", [s_ * up for s_ in steps], absent=("crank", "CAP-01", "PIN-C1"))
+    r = _walk(fc, cfg, "rotor", [s_ * up for s_ in steps], absent=("crank", "CAP-01", "HKY-01"))
     out["rotor_lowering"] = entry(r, travel_mm=reach)
     d_load, slot = S.load_dir(cfg), S.CRANK_SLOT_TRAVEL
     r = _walk(fc, cfg, "crank", [s_ * d_load for s_ in np.arange(step, slot + 1e-9, step)],
-              absent=("CAP-01", "PIN-C1"), ring_follows=True)
+              absent=("CAP-01", "HKY-01"), ring_follows=True)
     out["crank_insertion"] = entry(r, travel_mm=slot)
     back = 80.0
     r = _walk(fc, cfg, "crank", [slot * d_load + t * y_hat for t in np.arange(0.0, back + 1e-9, step)],
-              absent=("CAP-01", "PIN-C1"), ring_follows=True)
+              absent=("CAP-01", "HKY-01"), ring_follows=True)
     out["crank_approach"] = entry(r, slot_travel_mm=slot, straight_back_mm=back,
                                   lowest_point_above_desk_mm=r["lowest_point_mm"])
-    r = _walk(fc, cfg, ("CAP-01",), [s_ * y_hat for s_ in steps], absent=("PIN-C1",))
+    r = _walk(fc, cfg, ("CAP-01",), [s_ * y_hat for s_ in steps], absent=("HKY-01",))
     out["hood_insertion"] = entry(r, travel_mm=reach, lowest_point_above_desk_mm=r["lowest_point_mm"])
-    lift = S.cap_pin_len(cfg) + 5.0
-    r = _walk(fc, cfg, ("PIN-C1",), [s_ * z_hat for s_ in np.arange(step, lift + 1e-9, step)])
-    out["pin_insertion"] = entry(r, travel_mm=lift)
+    lift = S.key_geom(cfg)["length"] + 5.0
+    r = _walk(fc, cfg, ("HKY-01",), [s_ * z_hat for s_ in np.arange(step, lift + 1e-9, step)])
+    out["key_insertion"] = entry(r, travel_mm=lift)
     return out

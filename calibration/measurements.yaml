@@ -23,18 +23,23 @@ coupons:
     tusk_key_locks: null                  # true / false
     key_seats_how_far_mm: null            # how much of the 11 mm key goes through
   hex_bore:
-    tightest_hand_fit_label: null
+    tightest_hand_fit_label: null         # sets Fits.hex (pinion and sleeve): take the tightest
   hex_stub_across_flats_mm: null          # nominal 6.00
-  roller_pin_in_fork: null                # snug / loose / will not enter
+  roller_pin_in_fork: null                # snug / loose / will not enter (D hole: flat to flat)
   roller_turns_on_pin: null               # freely / drags / jams
   rim_rolls_in_roller: null               # smooth / tight / ticking
 rig:
   hood_slides_in_by_hand: null            # true / false (never force it against the pinion)
-  hood_play_between_jaws: null            # none / slight / rattles
-  cap_pin_drops_in_and_pulls_out: null    # true / false
+  hood_key_proud_mm: null                 # key head above the roof after a firm thumb push (model: about 4)
+  hood_moves_with_key_in: null            # no / yes (push it rearwards at each end, and the knob sideways)
+  hood_key_pulls_out: null                # true / false (paper clip through the head)
   crank_shaft_rattle_in_tower: null       # none / slight / clear
   crank_end_float_changes_mesh: null      # no / describe (push and pull the knob along the shaft)
-  rim_clear_of_notch_while_cranking: null # true / touches (which side)
+  rim_clear_of_notch_while_cranking: null # true / touches (which side; model: >= 0.3 mm both sides)
+  rim_clear_of_catcher: null              # true / touches (model: about 0.6 mm)
+  free_play_at_four_positions_deg: null   # [a, b, c, d] 30 deg apart (lip terrace: spread > 0.3 deg?)
+  segment_moves_with_key_in: null         # no / yes (it must not: rib and pads clamped)
+  roller_pin_stays_home: null             # true / walks out
   band_steps_underside_clean: null        # true / describe (segments 11, 12, 01)
   turns_freely_both_ways: null
   crank_free_play_deg: null

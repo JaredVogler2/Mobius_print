@@ -65,8 +65,9 @@ ax.add_patch(Polygon(T.ring_profile(c), fc="#555b63", ec="k", lw=0.8, label="tra
 ax.add_patch(Polygon(T.lip_profile(c), fc="#7d848c", ec="k", lw=0.8, label="ring lip (on the ring pitch cone)"))
 gr, gp = G.ring_geom(c), G.pinion_geom(c)
 def pol(a, t): return (a * math.sin(t), c.apex_z + a * math.cos(t))
-ax.add_patch(Polygon([pol(gr.a_inner, gr.gamma_f), pol(gr.a_outer, gr.gamma_f),
-                      pol(gr.a_outer, gr.gamma_a), pol(gr.a_inner, gr.gamma_a)],
+ra_in, ra_out = c.gear.ring_a_in, c.gear.ring_a_out          # trimmed short of the pinion's ends
+ax.add_patch(Polygon([pol(ra_in, gr.gamma_f), pol(ra_out, gr.gamma_f),
+                      pol(ra_out, gr.gamma_a), pol(ra_in, gr.gamma_a)],
                      fc="#9aa0a8", ec="k", lw=0.8, label="ring gear teeth (80)"))
 # pinion: axis is the horizontal line z = apex_z in this view (radius along +r)
 st = D.stations(c)
@@ -138,14 +139,15 @@ def cut(pid, x):
 
 style = {"STD-01": ("#22252a", 1.6, "stand (tower, ramp, upper jaw)"),
          "CAP-01": ("#c9742f", 1.6, "crank hood"),
-         "PIN-C1": ("#c9a53f", 1.2, "cap pin"),
+         "HKY-01": ("#c9a53f", 1.2, "hood key"),
          "SLV-01": ("#6f7782", 1.2, "journal sleeve"),
          "CRK-01": ("#9aa0a8", 1.0, "hex crank shaft"),
          "PNN-01": ("#6f7782", 1.0, "pinion"),
          "RNG-01": ("#3b62e0", 1.0, "track ring (teeth, rim)")}
 fig, axes = plt.subplots(1, 2, figsize=(12.5, 6.4))
-panels = [(tb["pin_x"], "journal wall, through the cap pin  (x = %.0f mm)" % tb["pin_x"],
-           ("STD-01", "CAP-01", "PIN-C1", "SLV-01", "CRK-01")),
+kx = S.key_geom(c)["x"]
+panels = [(kx, "journal wall, through the hood key  (x = %.0f mm)" % kx,
+           ("STD-01", "CAP-01", "HKY-01", "SLV-01", "CRK-01")),
           (0.5 * (tb["xc"] + tb["xt"]), "pinion tray  (x = %.0f mm)"
            % (0.5 * (tb["xc"] + tb["xt"])), ("STD-01", "CAP-01", "PNN-01", "RNG-01"))]
 d = S.load_dir(c)
@@ -170,8 +172,9 @@ for ax, (x, title, pids) in zip(axes, panels):
     ax.set_title(title, fontsize=10); ax.legend(fontsize=7.5, loc="upper left")
 axes[0].annotate("", xy=(tb["pin_y"], tb["z_top"] + 1.5), xytext=(tb["pin_y"], tb["z_top"] + 13.0),
                  arrowprops=dict(arrowstyle="->", color="#8a6d1a", lw=1.6))
-axes[0].text(tb["pin_y"] + 1.5, tb["z_top"] + 11.0, "cap pin: from above", color="#8a6d1a", fontsize=8)
+kg_ = S.key_geom(c)
+axes[0].text(kg_["y_r"] + 1.5, tb["z_top"] + 2.0, "hood key: from above", color="#8a6d1a", fontsize=8)
 fig.suptitle("Crank tower, seen from the crank side: sections of the CAD solids. "
-             "The V-mouth opens to the rear; the hood fills it from behind and is held by the vertical cap pin.", fontsize=10)
+             "The V-mouth opens to the rear; the hood fills it from behind and the wedge key drives it home.", fontsize=10)
 fig.tight_layout(); fig.savefig(OUT / "fig_tower_section.png", dpi=120); plt.close(fig)
 print("figures written to", OUT)
