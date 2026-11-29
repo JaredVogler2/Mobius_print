@@ -50,15 +50,20 @@ _STEP_TOKEN = re.compile(r"'(?:[^']|'')*'|#\d+")
 _STEP_ENTITY = re.compile(r"#(\d+)\s*=\s*((?:[^;']|'(?:[^']|'')*')*);", re.S)
 
 
-def canonicalize_step(path: Path) -> None:
+def canonicalize_step(path: Path, product: str | None = None) -> None:
     """Make a STEP file byte-for-byte reproducible.  OpenCascade writes the
-    colour-style records of an assembly in a memory-dependent order and puts
-    the clock in FILE_NAME.  The entities are renumbered top-down from the
-    roots, taken in the order of a content hash of each root and everything
-    it references (a Merkle hash), and the time stamp is fixed.  Same
-    geometry, same bytes."""
+    colour-style records of an assembly in a memory-dependent order, puts
+    the clock in FILE_NAME and names a single part's PRODUCT after a
+    session counter ("Open CASCADE STEP translator 7.9 <n>").  The entities
+    are renumbered top-down from the roots, taken in the order of a content
+    hash of each root and everything it references (a Merkle hash), the
+    time stamp is fixed, and the PRODUCT takes the name ``product`` (else
+    the counter is dropped).  Same geometry, same bytes, in any export
+    order."""
     path = Path(path)
-    text = path.read_text()
+    text = re.sub(r"'Open CASCADE STEP translator ([\d.]+) \d+'",
+                  (lambda m: f"'{product}'") if product else (lambda m: f"'Open CASCADE STEP translator {m.group(1)}'"),
+                  path.read_text())
     head, data = text.split("DATA;", 1)
     data, tail = data.rsplit("ENDSEC;", 1)
     head = re.sub(r"(FILE_NAME\('(?:[^']|'')*',\s*)'[^']*'", r"\1'2000-01-01T00:00:00'", head, count=1)
@@ -121,7 +126,7 @@ def export_shape(name: str, shape: cq.Shape, pose: np.ndarray, outdir: Path,
     (outdir / "stl").mkdir(parents=True, exist_ok=True)
     step = outdir / "step" / f"{name}.step"
     cq.exporters.export(cq.Workplane("XY").add(shape), str(step))
-    canonicalize_step(step)
+    canonicalize_step(step, product=name)
     oriented = shape.moved(F.to_location(pose))
     stl = outdir / "stl" / f"{name}.stl"
     export_stl(oriented, stl, cfg)

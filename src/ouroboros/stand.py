@@ -328,6 +328,7 @@ TOWER_REAR = 9.0          # tower (and hood) behind the pinion tray: room for th
                           # stand behind it, and long ramp pads (v0.4.3: was 5.1)
 HOOD_FIT = 0.15           # hood to the tower's steps along the crank axis, per face
 HOOD_PAD = 0.02           # hood to both jaws at its two seat pads (a CAD offset: they touch)
+HOOD_FLOOR_CLEAR = 0.3    # hood above the plinth's top (it slides out level over it)
 HOOD_RELIEF = 0.5         # hood to the jaws everywhere else: it never bears there
 
 # The hood key (v0.4.3).  A wedge pushed down through the hood into a slot in
@@ -348,17 +349,27 @@ KEY_SLACK = 0.6           # clearance round the key wherever it does not bear (f
 KEY_ROOF_GAP = 1.5        # the key's back to the hood's slot: it never leans on the hood
 KEY_T_TAIL = 4.2          # tail thickness (front face vertical, below the taper)
 KEY_TAIL_CLEAR = 0.10     # tail to the channel's front wall
-KEY_STROKE = 7.0          # design stroke below the drawn position (compliance + print scatter)
+KEY_STROKE = 7.5          # design stroke below the drawn position (compliance + print scatter)
 KEY_BAND = 4.0            # height of the hood's bearing band
-KEY_BAND_LIFT = 0.6       # the band starts this far above the hood's bottom face (no knife edge
-                          # on a bearing face)
+KEY_BAND_LIFT = 0.9       # the band starts this far above the hood's bottom face: its lowest
+                          # edge has 0.64 mm of hood behind it, square to that face (no knife
+                          # edge on a bearing face)
 KEY_TAPER_BELOW = 2.3     # the taper starts this far below the band (drawn position)
-KEY_TAIL_IN = 7.0         # tail engaged in the narrow channel at the drawn position
+KEY_TAIL_IN = 8.0         # tail engaged in the narrow channel at the drawn position (the longer
+                          # the tail's lever below the edge, the stiffer the seat)
 KEY_HEAD_H = 2.5          # T-head height
 KEY_HEAD_W = 8.0          # T-head width (front to back)
 KEY_HEAD_GAP = 3.0        # the head's underside above the roof at the end of the stroke
 KEY_HOLE_D = 1.8          # pull hole through the body just under the head (a paper clip)
-KEY_EDGE_CHAMFER = 0.4    # the ramp's edge behind the key (it carries the key's push)
+KEY_EDGE_LAND = 0.65      # the ramp's edge behind the key is cut to a level land this far down:
+                          # the key's back bears on the land's front edge, a square corner with
+                          # 0.65 mm of stand behind it at its level and more below (no wall
+                          # under 0.6 mm; a 45 deg knife edge otherwise)
+HOOD_EDGE_RELIEF = 0.3    # the hood's seat pads stand this far off (square to the face) over
+HOOD_BED_RELIEF = 0.5     # the last 0.5 mm of the bottom face before the rear face (the first
+HOOD_ROOF_RELIEF = 0.45   # layers in print: elephant's foot, a 45 deg feather edge) and the
+                          # top 0.45 mm of the front face (where the stand's jaw is a knife
+                          # edge thinner than 0.6 mm)
 KEY_WALL = 1.0            # stand between the key's slot and the pinion tray (the key sits as
                           # close to the cheek as it can: the cheek pad's share grows)
 HOOD_PAD_W = 2.0          # the hood's outer seat pad: the last 2 mm of the journal wall (as far
@@ -447,12 +458,45 @@ def _key_slot_stand(cfg: Config) -> cq.Shape:
     prof = [(yn, zf), (yb, zf), (yb, zt), (yw, zt), (yw, zw + lead), (yn, zw)]
     slot = (cq.Workplane("YZ").polyline(prof).close().extrude(xb - xa)
             .translate((xa, 0.0, 0.0)).val())
-    ch = KEY_EDGE_CHAMFER                             # the ramp's edge behind the key
+    ch = KEY_EDGE_LAND                                # level land under the ramp's edge
     ze = kg["z_edge"]
-    bevel = (cq.Workplane("YZ").polyline([(yb - 0.01, ze - ch), (yb + ch, ze + 0.01),
-                                          (yb - 0.01, ze + 0.01)]).close()
-             .extrude(xb - xa).translate((xa, 0.0, 0.0)).val())
-    return slot.fuse(bevel)
+    land = (cq.Workplane("YZ").polyline([(yb - 0.01, ze - ch), (yb + ch + 1.0, ze - ch),
+                                         (yb + ch + 1.0, ze + 1.0), (yb - 0.01, ze + 1.0)]).close()
+            .extrude(xb - xa).translate((xa, 0.0, 0.0)).val())
+    return slot.fuse(land)
+
+
+def _pad_edge_reliefs(cfg: Config) -> list:
+    """Cuts that set the hood's two seat pads ``HOOD_EDGE_RELIEF`` back
+    (square to the face) over the last ``HOOD_BED_RELIEF`` of the bottom
+    face before the rear face and the top ``HOOD_ROOF_RELIEF`` of the front
+    face under the roof, so no bearing rests on a first-layer edge or on the
+    stand jaw's knife edge.  The cheek pad's cuts stop at the tray section
+    (whose faces lie much further out)."""
+    tb = tower_box(cfg)
+    ax = F.crank_axis_world(cfg)
+    ay, az = ax[1], ax[2]
+    r2 = math.sqrt(2.0)
+    secs = _hood_sections(cfg)
+    out = []
+    for i, (xa, xb, r, c) in enumerate(secs):
+        if c != HOOD_PAD:
+            continue
+        x0, x1 = (xa - 1.0, xb) if i == 0 else (xa - 0.2, xb + 1.0)
+        d = (-r + c + HOOD_EDGE_RELIEF) * r2
+
+        def zr(y, d=d):                       # bottom face moved HOOD_EDGE_RELIEF into the hood
+            return az + ay - y + d
+
+        def yr(z, d=d):                       # front face moved HOOD_EDGE_RELIEF into the hood
+            return ay + (z - az) + d
+        ya, yb_ = tb["y1"] - HOOD_BED_RELIEF, tb["y1"] + 1.0
+        za, zb_ = tb["z_top"] - HOOD_ROOF_RELIEF, tb["z_top"] + 1.0
+        for poly in ([(ya, zr(ya)), (yb_, zr(yb_)), (yb_, zr(yb_) - 6.0), (ya, zr(ya) - 6.0)],
+                     [(yr(za) - 6.0, za), (yr(za), za), (yr(zb_), zb_), (yr(zb_) - 6.0, zb_)]):
+            out.append(cq.Workplane("YZ").polyline(poly).close().extrude(x1 - x0)
+                       .translate((x0, 0.0, 0.0)).val())
+    return out
 
 
 VSEAT_OFFSET = 0.02       # CAD offset of a bearing contact (no boolean contact)
@@ -476,8 +520,11 @@ def _key_slot_hood(cfg: Config) -> cq.Shape:
         return kg["y_r"] - kg["t"](z) - VSEAT_OFFSET
     y_lo = kg["y_r"] - KEY_T_TAIL - KEY_SLACK         # below the band: well clear
     y_hi = kg["y_r"] - c.key_t - KEY_SLACK            # above it
-    prof = [(y_lo, zb), (yr, zb), (yr, ztop), (y_hi, ztop), (y_hi, b1 + 0.6), (yw(b1), b1),
-            (yw(b0), b0), (y_lo + 0.0, b0 - (yw(b0) - y_lo))]
+    # under the band a 45 deg lead runs down and forward, square to the hood's
+    # bottom face, until it is below it (no knife edge at the slot's mouth)
+    y_m = y_lo - 1.0
+    prof = [(y_m, zb), (yr, zb), (yr, ztop), (y_hi, ztop), (y_hi, b1 + 0.6), (yw(b1), b1),
+            (yw(b0), b0), (y_m, b0 - (yw(b0) - y_m))]
     return (cq.Workplane("YZ").polyline(prof).close().extrude(xb - xa)
             .translate((xa, 0.0, 0.0)).val())
 
@@ -660,12 +707,19 @@ def crank_cap(cfg: Config = CFG) -> cq.Shape:
         regions += [_sn_box(xa_, xb_, c, L, -r + c, L, cfg),          # behind the axis
                     _sn_box(xa_, xb_, -r + c, c, c, L, cfg)]          # above the seat
     body = _tower_block(cfg).intersect(regions[0].fuse(*regions[1:]))
+    # the tray section's bottom runs down the ramp below the plinth's top at
+    # the tower's rear: keep the hood HOOD_FLOOR_CLEAR above the plinth so it
+    # slides out level over it (that corner carries nothing)
+    lay = cfg.layout
+    body = body.cut(_box(tb["x0"] - 5.0, tb["x1"] + 5.0, tb["y0"] - 5.0, tb["y1"] + 5.0, -1.0,
+                         lay.plinth_h + HOOD_FLOOR_CLEAR).val())
     y_front = tb["y0"] - 5.0
     cuts = _seat_cuts(cfg)
     for xa, xb, r in secs:
         cuts.append(_box(xa - (1 if xa == tb["x0"] else 0), xb + (1 if xb == tb["x1"] else 0),
                          y_front, tb["yc"], tb["zc"] - r, tb["zc"] + r).val())
     cuts.append(_key_slot_hood(cfg))
+    cuts += _pad_edge_reliefs(cfg)
     body = body.cut(*cuts)
     # blunt the 45 deg wedge tips that run forward past the crank axis (they
     # would end in knife edges); the tangent lines on the bearings stay

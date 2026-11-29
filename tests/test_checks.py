@@ -1,6 +1,7 @@
 """Collision, gear-mesh, joint and export round-trip tests."""
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -455,3 +456,18 @@ def test_roller_pin_holes_key_the_print_flat():
         inside = hole.isInside(cq.Vector(*(c - (d_flat - 0.05) * F.e_t(th))))
         outside = hole.isInside(cq.Vector(*(c - (d_flat + 0.05) * F.e_t(th))))
         assert inside and not outside
+
+
+def test_step_export_does_not_depend_on_the_export_order(tmp_path):
+    """U8: OpenCascade names a single part's PRODUCT after a session
+    counter; the canonical STEP names it after the part, so a part exported
+    alone or twice in one session gives the same bytes."""
+    shape = A.part_shape("key_hood", CFG)
+    files = []
+    for k in range(2):
+        EX.export_shape("key_hood", shape, EX.drop_pose(shape), tmp_path / str(k), CFG)
+        files.append((tmp_path / str(k) / "step" / "key_hood.step").read_bytes())
+    assert files[0] == files[1]
+    text = files[0].decode()
+    assert "STEP translator" not in text
+    assert re.search(r"PRODUCT\('key_hood',\s*'key_hood'", text)

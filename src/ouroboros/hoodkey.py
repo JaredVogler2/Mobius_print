@@ -40,8 +40,9 @@ REST_MU_MAX = 0.10             # at rest the seat must stand with friction this 
 STAND_ARC_DEG = 45.0           # the stand's half of each crank bearing: +-45 deg about forward
 AXIAL_HOOD_SHARE = 0.75        # the hood's share of the crank's end stops (270 of 360 deg)
 E_PLA = (2.5e3, 3.5e3)         # MPa, printed PLA+ (assumed range) for the stroke estimate
-COMPLIANCE = dict(band=2.0e-4, edge=1.0e-3, tail=1.0e-3)   # mm/N, assumed: the band is a face,
-                               # the chamfered edge and the tail's tip bear on narrow lines
+COMPLIANCE = dict(band=1.0e-3, edge=1.0e-3, tail=1.0e-3)   # mm/N, assumed: the band is the underside
+                               # of the hood slot's 5 mm bridge (strands), the land's edge and the
+                               # tail's tip bear on narrow lines: all counted as yielding lines
 PRINT_SCATTER = 0.10           # mm, slot and key thickness error the stroke must absorb
 N_PYR = 8                      # friction pyramid sides
 
@@ -53,7 +54,7 @@ def _key_points(cfg: Config) -> dict:
     kg = S.key_geom(cfg)
     zb = 0.5 * (kg["band"][0] + kg["band"][1])
     return dict(kg=kg, alpha=math.atan(c.key_taper), z_band=zb, t_band=kg["t"](zb),
-                z_edge=kg["z_edge"] - S.KEY_EDGE_CHAMFER, z_tail=kg["z_tip"],
+                z_edge=kg["z_edge"] - S.KEY_EDGE_LAND, z_tail=kg["z_tip"],
                 z_head=kg["z_head"], y_r=kg["y_r"])
 
 
@@ -80,10 +81,13 @@ def key_push(cfg: Config = CFG, push: float = KEY_PUSH_N, mu: float = 0.3) -> di
     n_e_r = n_b * ca + n_t_r
     sigma = 6.0 * n_b * ca * hb / (c.key_w * tt ** 2)  # bending at the edge (tail section)
     lock = mu * (n_b * ca + n_e_r + n_t_r) / (n_b * sa)
+    # breakaway pull to draw the key out (friction reversed, the released
+    # normal forces): an estimate for the rig's pull test
+    pull = mu * (n_b * ca + n_e_r + n_t_r) - n_b * sa
     return dict(push_N=push, mu=mu, band_N=float(n_b), clamp_N=float(n_b * ca),
                 edge_N=float(n_e_r), tail_N=float(n_t_r), edge_N_pushing=float(n_e),
                 tail_N_pushing=float(n_t), lift_on_hood_N=float(n_b * sa),
-                bending_MPa=float(sigma), lock_factor=float(lock),
+                bending_MPa=float(sigma), lock_factor=float(lock), pull_N=float(pull),
                 band_above_edge_mm=hb, tail_below_edge_mm=ht)
 
 
@@ -140,10 +144,12 @@ def contacts(cfg: Config = CFG) -> list:
             (secs[-1][0], secs[-1][1], secs[-1][2], secs[-1][3])]
     for i, (xa, xb, r, gap) in enumerate(pads):
         off = (r - gap) * r2
-        # bottom face on the ramp: z = zc + yc - y - off, from the tip to the rear
-        ramp = [(y, zc + yc - y - off) for y in (y_tip, tb["y1"])]
-        # front face on the upper jaw: z = zc - yc + y + off, from the tip to the roof
-        y_roof = tb["z_top"] - zc + yc - off
+        # bottom face on the ramp: z = zc + yc - y - off, from the tip to the
+        # relief before the rear face
+        ramp = [(y, zc + yc - y - off) for y in (y_tip, tb["y1"] - S.HOOD_BED_RELIEF)]
+        # front face on the upper jaw: z = zc - yc + y + off, from the tip to the
+        # relief under the roof
+        y_roof = tb["z_top"] - S.HOOD_ROOF_RELIEF - zc + yc - off
         jaw = [(y, zc - yc + y + off) for y in (y_tip, y_roof)]
         for name, pts, n in (("ramp", ramp, (0.0, 1.0, 1.0)), ("jaw", jaw, (0.0, 1.0, -1.0))):
             nn = np.array(n) / r2
@@ -163,7 +169,7 @@ def contacts(cfg: Config = CFG) -> list:
     # faces with clearance between them cannot bear at once, so the opposite
     # pair, the key's side fits and the second axial step are not supports
     # here: as LP supports they would squeeze a body and give friction for free.)
-    ze = kg["z_edge"] - S.KEY_EDGE_CHAMFER
+    ze = kg["z_edge"] - S.KEY_EDGE_LAND
     for x in (kg["x"] - hw, kg["x"] + hw):
         out.append(("back", "K", "S", np.array([x, kg["y_r"], ze]), np.array([0.0, -1.0, 0.0])))
         out.append(("tail", "K", "S", np.array([x, kg["y_r"] - S.KEY_T_TAIL, kg["z_tip"]]),

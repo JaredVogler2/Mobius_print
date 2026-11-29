@@ -11,8 +11,8 @@ DATA;
 #2 = PRODUCT_DEFINITION_SHAPE('','',#3);
 #3 = PRODUCT_DEFINITION('design','',#4,#8);
 #4 = PRODUCT_DEFINITION_FORMATION('','',#5);
-#5 = PRODUCT('Open CASCADE STEP translator 7.9 7',
-  'Open CASCADE STEP translator 7.9 7','',(#6));
+#5 = PRODUCT('coupon_gauge_pin',
+  'coupon_gauge_pin','',(#6));
 #6 = PRODUCT_CONTEXT('',#7,'mechanical');
 #7 = APPLICATION_CONTEXT(
   'core data for automotive mechanical design processes');

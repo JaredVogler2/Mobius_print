@@ -76,8 +76,28 @@ def cmd_build(args) -> int:
     EX.write_json(dict(status="PROTOTYPE (calibration coupons)", parts=cm), cal / "manifest.json")
     bad = [n for m in (manifest, rig_manifest, cm) for n, e in m.items()
            if not (e["mesh"]["watertight"] and e["valid_solid"] and e["solids"] == 1)]
+    gone = (_prune(rel, manifest, ("OUROBOROS_assembly.step",))
+            + _prune(rig, rig_manifest, ("OUROBOROS_rig_assembly.step",)) + _prune(cal, cm))
+    if gone:
+        _log(f"[build] removed files this build did not write: {', '.join(gone)}")
     _log(f"[build] done in {time.time() - t0:.0f} s; parts with problems: {bad or 'none'}")
     return 1 if bad else 0
+
+
+def _prune(outdir: Path, names, keep=()) -> list:
+    """Delete the part files in ``outdir``/stl and ``outdir``/step that this
+    build did not write (parts since removed or renamed)."""
+    gone = []
+    for sub in ("stl", "step"):
+        d = outdir / sub
+        if not d.is_dir():
+            continue
+        own = {f"{n}.{sub}" for n in names} | set(keep)
+        for f in sorted(d.iterdir()):
+            if f.is_file() and f.name not in own:
+                f.unlink()
+                gone.append(str(f.relative_to(ROOT)))
+    return gone
 
 
 # ------------------------------------------------------------- validate
