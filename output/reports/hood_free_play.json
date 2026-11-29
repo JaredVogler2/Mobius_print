@@ -1,0 +1,42 @@
+{
+ "points_mm": {
+  "spigot": {
+   "rear": 0.2088,
+   "front": -0.0,
+   "up": 0.2553,
+   "down": 0.1429,
+   "rear_up": 0.3281,
+   "rear_down": 0.202,
+   "out": 0.1614,
+   "in": 0.1553,
+   "out_of_mesh": 0.202,
+   "into_mesh": 0.033
+  },
+  "journal": {
+   "rear": 0.2086,
+   "front": -0.0,
+   "up": 0.2573,
+   "down": 0.0549,
+   "rear_up": 0.3294,
+   "rear_down": 0.0777,
+   "out": 0.1614,
+   "in": 0.1553,
+   "out_of_mesh": 0.0777,
+   "into_mesh": 0.0345
+  },
+  "roof_at_key": {
+   "rear": 0.3628,
+   "front": 0.011,
+   "up": 0.0848,
+   "down": 0.054,
+   "rear_up": 0.3165,
+   "rear_down": 0.1966,
+   "out": 0.2875,
+   "in": 0.2163,
+   "out_of_mesh": 0.1966,
+   "into_mesh": 0.0115
+  }
+ },
+ "n_contacts": 68,
+ "note": "no preload; rigid hood and key; key does not rise (self-locking); linear in small motions; drawn gaps"
+}

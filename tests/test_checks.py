@@ -471,3 +471,20 @@ def test_step_export_does_not_depend_on_the_export_order(tmp_path):
     text = files[0].decode()
     assert "STEP translator" not in text
     assert re.search(r"PRODUCT\('key_hood',\s*'key_hood'", text)
+
+
+def test_hood_free_play_without_preload_is_bounded():
+    """U1: with no preload (the key resting at first touch and self-locking)
+    the hood can move its bearings only within its relieved faces, the key's
+    clearances and its steps: a few tenths of a millimetre, and less into
+    the mesh than the 0.05 mm envelope the mesh checks allow."""
+    import importlib.util
+    path = Path(__file__).resolve().parents[1] / "scripts" / "hood_free_play.py"
+    spec = importlib.util.spec_from_file_location("hood_free_play", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    r = mod.free_play(CFG)["points_mm"]
+    for p in ("spigot", "journal"):
+        assert all(v is not None for v in r[p].values()), r[p]
+        assert max(r[p].values()) < 0.5, r[p]
+        assert r[p]["into_mesh"] < 0.05 and r[p]["front"] < 0.01, r[p]

@@ -437,7 +437,7 @@ def hood_seat(cfg: Config = CFG, statics: dict | None = None) -> dict:
                         and lock_min >= KEY_LOCK_MIN and stroke["ok"]),
                 method="rigid hood and key, six equilibrium equations each; contacts as corner "
                        "points of their faces with 8-sided friction pyramids (seat pads' two V "
-                       "faces, band, the stand's edge and channel on the key, the key's side fits, "
-                       "the hood's axial steps); band normal force fixed at the preload; knob force "
-                       "in 74 directions incl. along the crank, service loads aligned with it, "
+                       "faces, band, the stand's edge land and channel on the key, the hood's "
+                       "axial steps one at a time); band normal force fixed at the preload; knob force "
+                       f"in {len(dirs)} directions incl. along the crank, service loads aligned with it, "
                        "weights; push, friction and compliance ASSUMED")
