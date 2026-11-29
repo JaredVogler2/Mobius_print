@@ -38,7 +38,7 @@ It exercises every interface of the design:
 | Rim and roller | V rim 4.2 × 2.2 (88°); V wheel r 16 on a Ø2.5 pin in D holes, in from the front |
 | Tower notch | 0.75 off the rim's front flank, 1.40 off its rear flank |
 | Tenon and seat | 7 × 3 in a 7.2 × 3.5 slot at r 48.6; two seat pads at the joint end of a 12 mm foot, V rib at its far end in a V groove in the ring; key 2.8 high, 2.6 → 3.4 wide, 11 long; joints 1.0 |
-| Hood key | wedge 4.8 × 4.5, front face tapered 1:12 over its lower 18 mm; drives the hood onto its two seat pads |
+| Hood key | wedge 4.8 × 4.5, front face tapered 1:12 over its lower 18 mm; pushed home with about 3 kg, it drives the hood onto its two seat pads |
 
 A dimensioned section through the drive is in `images/fig_drive_section.png`.
 
