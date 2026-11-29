@@ -494,9 +494,9 @@ def _feature(x: float, nx: float, body: int, st: dict) -> str:
 #   pinion on the shaft: shift (uy, uz), rock (py, pz) about its bore centre, inside the hex play
 #   sleeve on the shaft: shift (vy, vz), rock (qy, qz) about its bore centre, slide s along it
 # (the hood does not move: its key drives it into the tower's V and holds it there)
-IX = dict(t=0, wy=3, wz=4, u=5, p=7, v=9, q=11, s=13)
-NVAR = 14
-_W = np.array([1.0, 1.0, 1.0, 20.0, 20.0, 1.0, 1.0, 20.0, 20.0, 1.0, 1.0, 20.0, 20.0, 1.0])
+IX = dict(t=0, wy=3, wz=4, u=5, p=7, v=9, q=11, s=13, h=14)   # h: the hood's axial shift
+NVAR = 15
+_W = np.array([1.0, 1.0, 1.0, 20.0, 20.0, 1.0, 1.0, 20.0, 20.0, 1.0, 1.0, 20.0, 20.0, 1.0, 1.0])
                                                           # rad weighted by a 20 mm lever
 
 
@@ -576,24 +576,19 @@ _CASES: dict = {}
 COMB_DEG = (30, 60, 120, 150, 210, 240, 300, 330)   # tilt/yaw mixes between the pure ones
 
 
-def crank_cases(cfg: Config = CFG, margin: float = 0.0) -> dict:
-    """Extreme positions of the crank train inside its clearances.
+_LP: dict = {}
 
-    Bodies: the hex shaft (three translations, tilt, yaw: its turning is
-    the drive); the pinion on it, free to shift and rock inside its hex
-    bore's play; the sleeve, free to shift, rock and slide along the shaft
-    between the pinion hub and the crank arm.  The stand and the hood hold
-    them; the hood itself is clamped in the tower by its key.  Each case
-    extremises one motion of the pinion -- its pitch point, a tilt, a yaw,
-    a mix of tilt and yaw every 30 deg (``COMB_DEG``), the end float, or
-    the end float and then a tilt or a tilt/yaw mix -- subject to every gap
-    staying >= ``margin`` (linearised gap constraints from the meshes, see
-    ``bearing_probes``; hex plays analytically; second order error < 0.01
-    mm), then takes the smallest motion that reaches it.  Returns name ->
-    CrankPose."""
+
+def _crank_lp(cfg: Config, margin: float) -> dict:
+    """The crank-extreme linear programme's constraints (cached): gap rows
+    from the probes, the hex plays, the sleeve's slide, the hood's axial
+    play between its steps (the hood is clamped in the tower by its key but
+    sits anywhere within ``stand.HOOD_FIT`` along the crank, so every gap to
+    the hood moves with it), and the objective vectors."""
     key = (id(cfg), round(margin, 6))
-    if key in _CASES:
-        return _CASES[key]
+    if key in _LP:
+        return _LP[key]
+    from . import stand as S
     pr = bearing_probes(cfg)
     st, f = D.stations(cfg), cfg.fits
     L = crank_frame(cfg)
@@ -602,6 +597,8 @@ def crank_cases(cfg: Config = CFG, margin: float = 0.0) -> dict:
     cp = np.array([0.5 * (st["spig0"] + st["hub1"]) - lx, 0.0, 0.0])      # pinion bore centre
     cq = np.array([0.5 * (st["sleeve0"] + st["sleeve1"]) - lx, 0.0, 0.0])  # sleeve bore centre
     Ab = _rows_moving(pr["P"], pr["N"], pr["body"].astype(int), cp, cq)
+    hood = pr["fixed"].astype(int) == _FIXED.index("crank_cap")
+    Ab[hood, IX["h"]] = -pr["N"][hood, 0]             # the hood moving +x closes gaps with N_x < 0
     bb = pr["G"] - margin
     tags = ["probe"] * len(pr["G"])
     # hex plays: internal fits are not seen by the mesh sweeps, so a positive
@@ -618,16 +615,143 @@ def crank_cases(cfg: Config = CFG, margin: float = 0.0) -> dict:
         tags += [tag] * len(rhs)
     bounds = [(None, None)] * NVAR
     bounds[IX["s"]] = (margin - (st["sleeve0"] - st["hub1"]), (st["arm0"] - st["sleeve1"]) - margin)
-    # objectives: motions of the pinion
+    hp = max(S.HOOD_FIT - margin, 0.0)
+    bounds[IX["h"]] = (-hp, hp)
     g = G.pinion_geom(cfg)
     a_mid = 0.5 * (g.a_inner + g.a_outer)
     pm = np.array([a_mid * math.cos(g.gamma) - lx, 0.0, a_mid * math.sin(g.gamma)])
-
     UZ = np.zeros(NVAR); UZ[2] = 1; UZ[IX["wy"]] = -pm[0]; UZ[IX["u"] + 1] = 1; UZ[IX["p"]] = -(pm[0] - cp[0])
     UY = np.zeros(NVAR); UY[1] = 1; UY[IX["wz"]] = pm[0]; UY[IX["u"]] = 1; UY[IX["p"] + 1] = pm[0] - cp[0]
     WY = np.zeros(NVAR); WY[IX["wy"]] = 1; WY[IX["p"]] = 1         # tilt: spigot towards the ring
     WZ = np.zeros(NVAR); WZ[IX["wz"]] = 1; WZ[IX["p"] + 1] = 1     # yaw
     TX = np.zeros(NVAR); TX[0] = 1                                 # end float, outwards
+    out = dict(pr=pr, st=st, L=L, Li=Li, lx=lx, cp=cp, cq=cq, Ab=Ab, bb=bb, tags=tags,
+               bounds=bounds, pm=pm, UZ=UZ, UY=UY, WY=WY, WZ=WZ, TX=TX)
+    _LP[key] = out
+    return out
+
+
+def _mix(lp: dict, a_deg: float) -> np.ndarray:
+    """Objective: a tilt/yaw mix ``a_deg`` (0 = tilt, spigot towards the
+    ring; 90 = yaw)."""
+    a = math.radians(a_deg)
+    return math.cos(a) * lp["WY"] + math.sin(a) * lp["WZ"]
+
+
+def _pose_case(lp: dict, stages, cfg: Config) -> CrankPose:
+    """Solve one case and turn the solution into a CrankPose."""
+    v, _ = _solve_pose(stages, lp["Ab"], lp["bb"], lp["bounds"], cfg)
+    L, Li, cp, cq, st, pr = lp["L"], lp["Li"], lp["cp"], lp["cq"], lp["st"], lp["pr"]
+
+    def pose(T, W):
+        ang = float(np.linalg.norm(W))
+        R = F.rot(W / ang, ang) if ang > 1e-12 else np.eye(4)
+        return L @ F.trans(T) @ R @ Li
+    t = v[0:3]
+    w = np.array([0.0, v[IX["wy"]], v[IX["wz"]]])
+    u = np.array([0.0, v[IX["u"]], v[IX["u"] + 1]])
+    ph = np.array([0.0, v[IX["p"]], v[IX["p"] + 1]])
+    vv = np.array([v[IX["s"]], v[IX["v"]], v[IX["v"] + 1]])
+    ps = np.array([0.0, v[IX["q"]], v[IX["q"] + 1]])
+    hx = float(v[IX["h"]])
+    shaft = pose(t, w)
+    pinion = pose(t + u - np.cross(ph, cp), w + ph)
+    sleeve = pose(t + vv - np.cross(ps, cq), w + ps)
+    hood = L @ F.trans([hx, 0.0, 0.0]) @ Li
+    slack = lp["Ab"] @ v - lp["bb"]
+    act = np.nonzero(slack > -2e-3)[0]
+    limits = set()
+    n_pr = len(pr["G"])
+    lx = lp["lx"]
+    for i in act:
+        if i < n_pr:
+            limits.add(f"{_feature(pr['P'][i, 0] + lx, pr['N'][i, 0], int(pr['body'][i]), st)}"
+                       f" ({_FIXED[int(pr['fixed'][i])].split('@')[0].replace('crank_cap', 'hood')})")
+        else:
+            limits.add(lp["tags"][i])
+    b = lp["bounds"]
+    s = v[IX["s"]]
+    if abs(s - b[IX["s"]][0]) < 2e-3:
+        limits.add("pinion hub on the sleeve flange")
+    if abs(s - b[IX["s"]][1]) < 2e-3:
+        limits.add("crank arm on the sleeve")
+    if b[IX["h"]][1] > 0 and abs(abs(hx) - b[IX["h"]][1]) < 2e-3:
+        limits.add("hood against its step")
+    pm = lp["pm"]
+    u_pm = np.array([t[0] + w[1] * pm[2] + ph[1] * pm[2],
+                     t[1] + w[2] * pm[0] + u[1] + ph[2] * (pm[0] - cp[0]),
+                     t[2] - w[1] * pm[0] + u[2] - ph[1] * (pm[0] - cp[0])])
+    return CrankPose(pinion, sleeve, hood, dict(
+        pitch_point_mm=[round(float(x), 4) for x in u_pm], end_float_mm=round(float(t[0]), 4),
+        tilt_deg=round(math.degrees(w[1] + ph[1]), 4), yaw_deg=round(math.degrees(w[2] + ph[2]), 4),
+        pinion_rock_deg=round(math.degrees(float(np.hypot(ph[1], ph[2]))), 4),
+        sleeve_rock_deg=round(math.degrees(float(np.hypot(ps[1], ps[2]))), 4),
+        sleeve_slide_mm=round(float(s), 4), hood_shift_mm=round(hx, 4),
+        limited_by=sorted(limits)), shaft)
+
+
+def mix_case(cfg: Config, a_deg: float, margin: float, out: bool = False) -> CrankPose:
+    """One tilt/yaw mix extreme at ``a_deg`` (free float, or full outward
+    float first), with the same programme as ``crank_cases``."""
+    lp = _crank_lp(cfg, margin)
+    stages = [(lp["TX"], .999), (_mix(lp, a_deg), .999)] if out else [(_mix(lp, a_deg), .999)]
+    return _pose_case(lp, stages, cfg)
+
+
+def crank_pose(name: str, cfg: Config = CFG, margin: float = 0.0) -> CrankPose:
+    """A crank extreme by name: one of ``crank_cases``, or ``dir_<a>`` /
+    ``dir_<a>_out`` for a tilt/yaw mix at ``a`` degrees (``mix_case``), as
+    the direction refinement of the mesh check uses them."""
+    cc = crank_cases(cfg, margin)
+    if name in cc:
+        return cc[name]
+    if not name.startswith("dir_"):
+        raise KeyError(name)
+    key = (id(cfg), round(margin, 6), name)
+    if key not in _DIRS:
+        a = name[4:].removesuffix("_out")
+        _DIRS[key] = mix_case(cfg, float(a), margin, out=name.endswith("_out"))
+    return _DIRS[key]
+
+
+_DIRS: dict = {}
+
+
+def direction_of(name: str):
+    """(family, angle in degrees) of a tilt/yaw extreme -- family "free"
+    (free float) or "out" (full outward float first) -- or None."""
+    pure = {"tilt_spigot_up": ("free", 0), "yaw_plus": ("free", 90), "tilt_spigot_down": ("free", 180),
+            "yaw_minus": ("free", 270), "float_out_tilt_up": ("out", 0), "float_out_tilt_down": ("out", 180)}
+    if name in pure:
+        return pure[name]
+    for pre in ("comb_", "dir_"):
+        if name.startswith(pre):
+            a = name[len(pre):]
+            return ("out", float(a[:-4])) if a.endswith("_out") else ("free", float(a))
+    return None
+
+
+def crank_cases(cfg: Config = CFG, margin: float = 0.0) -> dict:
+    """Extreme positions of the crank train inside its clearances.
+
+    Bodies: the hex shaft (three translations, tilt, yaw: its turning is
+    the drive); the pinion on it, free to shift and rock inside its hex
+    bore's play; the sleeve, free to shift, rock and slide along the shaft
+    between the pinion hub and the crank arm.  The stand and the hood hold
+    them; the hood itself is clamped in the tower by its key, but may sit
+    anywhere within its steps' play along the crank.  Each case extremises
+    one motion of the pinion -- its pitch point, a tilt, a yaw, a mix of
+    tilt and yaw every 30 deg (``COMB_DEG``), the end float, or the end
+    float and then a tilt or a tilt/yaw mix -- subject to every gap staying
+    >= ``margin`` (linearised gap constraints from the meshes, see
+    ``bearing_probes``; hex plays analytically; second order error < 0.01
+    mm), then takes the smallest motion that reaches it.  Returns name ->
+    CrankPose."""
+    key = (id(cfg), round(margin, 6))
+    if key in _CASES:
+        return _CASES[key]
+    lp = _crank_lp(cfg, margin)
+    UZ, UY, WY, WZ, TX = lp["UZ"], lp["UY"], lp["WY"], lp["WZ"], lp["TX"]
     spec = {"crank_up": [(UZ, .999)], "crank_down": [(-UZ, .999)],
             "crank_side_plus": [(UY, .999)], "crank_side_minus": [(-UY, .999)],
             "tilt_spigot_up": [(WY, .999)], "tilt_spigot_down": [(-WY, .999)],
@@ -640,51 +764,9 @@ def crank_cases(cfg: Config = CFG, margin: float = 0.0) -> dict:
         spec[fn + "_tilt_up"] = [(fc, .999), (WY, .999)]
         spec[fn + "_tilt_down"] = [(fc, .999), (-WY, .999)]
     for a in COMB_DEG:                                             # tilt and yaw together
-        cw = math.cos(math.radians(a)) * WY + math.sin(math.radians(a)) * WZ
-        spec[f"comb_{a:03d}"] = [(cw, .999)]
-        spec[f"comb_{a:03d}_out"] = [(TX, .999), (cw, .999)]
-    out = {}
-
-    def pose(T, W):
-        ang = float(np.linalg.norm(W))
-        R = F.rot(W / ang, ang) if ang > 1e-12 else np.eye(4)
-        return L @ F.trans(T) @ R @ Li
-    for name, stages in spec.items():
-        v, _ = _solve_pose(stages, Ab, bb, bounds, cfg)
-        t = v[0:3]
-        w = np.array([0.0, v[IX["wy"]], v[IX["wz"]]])
-        u = np.array([0.0, v[IX["u"]], v[IX["u"] + 1]])
-        ph = np.array([0.0, v[IX["p"]], v[IX["p"] + 1]])
-        vv = np.array([v[IX["s"]], v[IX["v"]], v[IX["v"] + 1]])
-        ps = np.array([0.0, v[IX["q"]], v[IX["q"] + 1]])
-        shaft = pose(t, w)
-        pinion = pose(t + u - np.cross(ph, cp), w + ph)
-        sleeve = pose(t + vv - np.cross(ps, cq), w + ps)
-        slack = Ab @ v - bb
-        act = np.nonzero(slack > -2e-3)[0]
-        limits = set()
-        n_pr = len(pr["G"])
-        for i in act:
-            if i < n_pr:
-                limits.add(f"{_feature(pr['P'][i, 0] + lx, pr['N'][i, 0], int(pr['body'][i]), st)}"
-                           f" ({_FIXED[int(pr['fixed'][i])].split('@')[0].replace('crank_cap', 'hood')})")
-            else:
-                limits.add(tags[i])
-        s = v[IX["s"]]
-        if abs(s - bounds[IX["s"]][0]) < 2e-3:
-            limits.add("pinion hub on the sleeve flange")
-        if abs(s - bounds[IX["s"]][1]) < 2e-3:
-            limits.add("crank arm on the sleeve")
-        u_pm = np.array([t[0] + w[1] * pm[2] + ph[1] * pm[2],
-                         t[1] + w[2] * pm[0] + u[1] + ph[2] * (pm[0] - cp[0]),
-                         t[2] - w[1] * pm[0] + u[2] - ph[1] * (pm[0] - cp[0])])
-        out[name] = CrankPose(pinion, sleeve, np.eye(4), dict(
-            pitch_point_mm=[round(float(x), 4) for x in u_pm], end_float_mm=round(float(t[0]), 4),
-            tilt_deg=round(math.degrees(w[1] + ph[1]), 4), yaw_deg=round(math.degrees(w[2] + ph[2]), 4),
-            pinion_rock_deg=round(math.degrees(float(np.hypot(ph[1], ph[2]))), 4),
-            sleeve_rock_deg=round(math.degrees(float(np.hypot(ps[1], ps[2]))), 4),
-            sleeve_slide_mm=round(float(s), 4),
-            limited_by=sorted(limits)), shaft)
+        spec[f"comb_{a:03d}"] = [(_mix(lp, a), .999)]
+        spec[f"comb_{a:03d}_out"] = [(TX, .999), (_mix(lp, a), .999)]
+    out = {name: _pose_case(lp, stages, cfg) for name, stages in spec.items()}
     _CASES[key] = out
     return out
 

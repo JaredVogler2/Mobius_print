@@ -105,7 +105,7 @@ def cmd_validate(args) -> int:
     _log("[validate] bearer cone on the ring lip")
     rep["bearer"] = AN.bearer_check(CFG)
     _log("[validate] mesh over the crank's tolerance poses (rotor follows the bearer)")
-    rep["mesh_tolerance"] = AN.mesh_tolerance_check(CFG, n_phase=1 if quick else 3)
+    rep["mesh_tolerance"] = AN.mesh_tolerance_check(CFG, n_phase=1 if quick else 3, refine=not quick)
     for k, c in rep["mesh_tolerance"]["cases"].items():
         _log(f"    {k:24s} interference {c['max_interference_mm3']:.4f}  "
              f"min play {c['min_play_deg']:.3f} deg  rotor tip {c['tip_deg']:+.3f} deg")
@@ -135,9 +135,10 @@ def cmd_validate(args) -> int:
     _log("[validate] hood key: seat pads loaded")
     rep["hood_seat"] = ST.hood_seat(CFG, rep["statics"])
     hs = rep["hood_seat"]
-    _log(f"    worst mu {hs['worst_mu']}: clamp {hs['clamp_N']:.1f} N, pads "
-         f"{hs['pad_share_N']['spigot_cheek']:.1f} / {hs['pad_share_N']['journal_wall']:.1f} N; knob force "
-         f"limit {hs['knob_force_limit_N']:.2f} N (required {hs['required_N']:.2f})")
+    _log(f"    worst mu {hs['worst_mu']}: clamp {hs['clamp_N']:.1f} N; stands at rest from mu "
+         f"{hs['rest_mu_max']:.3f}; knob force limit {hs['knob_force_limit_N']:.2f} N (frictionless "
+         f"pads {hs['knob_force_limit_no_pad_friction_N']:.2f}; required {hs['required_N']:.2f}); key "
+         f"stroke {hs['stroke']['travel_mm'][0]:.1f}-{hs['stroke']['travel_mm'][1]:.1f} mm")
     _log("[validate] joints (static)")
     rep["joints"] = AN.static_check(CFG)
     _log("[validate] collision sweep")
@@ -293,7 +294,7 @@ def _min_catcher(mt: dict) -> float:
 def verdict(rep: dict) -> dict:
     sw, ap, mt = rep["sweep"], rep["assembly_paths"], rep["mesh_tolerance"]
     tc = rep["tolerance_cases"].values()
-    from . import analysis as AN, statics as ST
+    from . import analysis as AN, hoodkey as HK, statics as ST
     checks = {
         "half-twist closure": rep["kinematics"]["closure"]["half_twist"]
         and rep["kinematics"]["closure"]["direction_reverses"],
@@ -320,9 +321,10 @@ def verdict(rep: dict) -> dict:
         "(nominal and envelope crank poses)": rep["housing"]["ok"],
         f"contact pairs: other surfaces >= {AN.SURFACE_MIN} mm (nominal and envelope crank poses)":
             rep["surfaces"]["min_mm"] >= AN.SURFACE_MIN,
-        f"hood key holds the hood on both seat pads at {ST.HOOD_MARGIN:.0f} x the cranking force, "
-        f"any direction, mu {ST.KEY_MU[0]}-{ST.KEY_MU[-1]} (assumed {ST.KEY_PUSH_N:.0f} N push); the key "
-        "self-locks": rep["hood_seat"]["ok"],
+        f"hood and key stand at rest with friction <= {HK.REST_MU_MAX}, hold {HK.HOOD_MARGIN:.0f} x the "
+        f"cranking force on the knob in every direction at mu {HK.KEY_MU[0]}-{HK.KEY_MU[-1]} (assumed "
+        f"{HK.KEY_PUSH_N:.0f} N push; complete rigid-body statics); the key self-locks and its stroke "
+        "keeps the head above the roof": rep["hood_seat"]["ok"],
         f"rotor stays seated both ways up to mu {rep['statics']['target_mu']} for teeth and rollers "
         "alike (worst case, bearer friction not relied on)": rep["statics"]["seated_to_target"],
         f"every seat (roller flanks, bearer) carries >= {rep['statics']['min_seat_required_N']} N "
@@ -390,10 +392,13 @@ def results_markdown(rep: dict) -> str:
           "Each case drives the crank train to one extreme inside its clearances: the pinion's "
           "pitch point up, down or sideways, a tilt, a yaw, a mix of tilt and yaw every 30 deg "
           "(`comb_*`), the end float, or the end float and then a tilt or a mix (`*_out`, "
-          "`float_*`).  Bodies: the hex shaft (three translations, tilt and yaw); the pinion on "
+          "`float_*`); round the direction with the least play in each of the two families (free "
+          "float, full outward float) the mixes are then taken every 5 deg over +-25 deg "
+          "(`dir_*`).  Bodies: the hex shaft (three translations, tilt and yaw); the pinion on "
           "it, shifting and rocking inside its hex bore's play; the sleeve, shifting, rocking and "
-          "sliding on the shaft between the pinion hub and the crank arm.  The hood does not "
-          "move: its key drives it into the tower's V and holds it there.  The extreme is the "
+          "sliding on the shaft between the pinion hub and the crank arm.  The hood is clamped "
+          "in the tower's V by its key, wherever it sits within its steps' axial play (a variable "
+          "of each case, +-0.15 mm drawn).  The extreme is the "
           "solution of a linear programme over every gap between these bodies and what holds "
           "them that is under 1.2 mm at the nominal pose (from the meshes, faces sampled every "
           f"1.5 mm), with every clearance {mt['envelope_mm']:.2f} mm larger than drawn.  The "
@@ -411,6 +416,14 @@ def results_markdown(rep: dict) -> str:
           f"{c['tip_clearance_mm']:.3f} | {c['notch_gap_mm']:.3f} | {c['catcher_gap_mm']:.3f} | "
           f"{'; '.join(c['limited_by'])} |"
           for k, c in mt["cases"].items()]
+    rf = mt.get("refinement", {})
+    if rf.get("phases"):
+        p = rf["phases"]
+        L += ["", f"Direction refinement: sampled worst direction {rf['free']['sampled_worst_deg']:.0f} deg "
+              f"(free float) and {rf['out']['sampled_worst_deg']:.0f} deg (outward float); "
+              f"{len(rf['added'])} mixes added.  The case with the least play, {p['case']}, re-run at "
+              f"{p['n_phase']} mesh phases: min play {p['min_play_deg']:.3f} deg, interference "
+              f"{p['max_interference_mm3']:.4f} mm^3, tip clearance {p['tip_clearance_mm']:.3f} mm."]
     L += ["", f"Worst case: {mt['worst_case']} (min play {mt['min_play_deg']:.3f} deg); smallest tip "
           f"clearance {mt['min_tip_clearance_mm']:.3f} mm (required {mt['tip_required_mm']}); "
           f"smallest gap between the rim and the tower notch {mt['min_notch_gap_mm']:.3f} mm "
@@ -477,32 +490,36 @@ def results_markdown(rep: dict) -> str:
           f"{stx['forces_at_mu_0_3']['cw']['forces']['bearer']:.2f} N"]
     hs = rep.get("hood_seat")
     if hs:
-        L += ["", "## Hood key (wedge and seat pads)", "",
+        stk = hs["stroke"]
+        L += ["", "## Hood key and hood seat", "",
               f"The key is pushed home with an assumed {hs['key_push_N']:.0f} N (about 3 kg). Its tapered "
-              "face bears on the hood's band just above the ramp, its back on the stand's edge just "
-              "below; the band is higher, so the key tips back onto the hood's slot at the roof, which "
-              "takes part of the clamp back. The hood sits on two pads (the spigot cheek and the outer "
-              "end of the journal wall); each must keep its reaction inside the friction cone of its "
-              "90 deg V. The friction coefficient is the same on the key and the pads, over "
-              f"{hs['mu_range'][0]}-{hs['mu_range'][-1]}. Method: {hs['method']}.", "",
-              "| mu | band force N | net clamp N | roof N | cheek pad N | journal pad N | key bending MPa | "
-              "self-locking x | knob limit N | (no pad friction) N |",
+              "face bears on the hood's band; its back bears on the stand at the ramp's edge and its tail "
+              "on a narrow channel in the stand lower down, so the stand carries the key's tipping moment "
+              "and the hood feels only the band. The hood and key are checked as rigid bodies with all six "
+              "equilibrium equations each, every contact face as corner points with a friction pyramid, "
+              "the band's normal force fixed at the preload (no gain from wedge jamming), and the knob "
+              f"force in {hs['n_directions']} directions (also along the crank). Friction is the same on "
+              f"the key and the pads, over {hs['mu_range'][0]}-{hs['mu_range'][-1]}. Method: {hs['method']}.",
+              "",
+              "| mu | band force N | edge N | tail N | key bending MPa | self-locking x | stands at rest from mu "
+              "| knob limit N | (frictionless pads) N | worst direction (x, y, z) |",
               "|---|---|---|---|---|---|---|---|---|---|"]
-        L += [f"| {m} | {c['key']['band_N']:.1f} | {c['key']['clamp_N']:.1f} | {c['key']['roof_N']:.1f} | "
-              f"{c['pad_share_N']['spigot_cheek']:.1f} | {c['pad_share_N']['journal_wall']:.1f} | "
-              f"{c['key']['bending_MPa']:.1f} | {c['key']['lock_factor']:.1f} | "
-              f"{c['knob_force_limit_N']:.2f} | {c['knob_force_limit_no_pad_friction_N']:.2f} |"
+        L += [f"| {m} | {c['key']['band_N']:.1f} | {c['key']['edge_N']:.1f} | {c['key']['tail_N']:.1f} | "
+              f"{c['key']['bending_MPa']:.1f} | {c['key']['lock_factor']:.1f} | {c['rest_mu']:.3f} | "
+              f"{c['knob_force_limit_N']:.2f} | {c['knob_force_limit_no_pad_friction_N']:.2f} | "
+              f"{', '.join(f'{v:+.2f}' for v in c['worst_direction'])} |"
               for m, c in hs["cases"].items()]
-        L += ["", f"- service loads (bearer + tooth force at mu 0.3, any direction): spigot "
+        L += ["", f"- required: {hs['required_N']:.2f} N on the knob ({hs['required_N'] / hs['cranking_force_N']:.0f} x "
+              f"the largest cranking force, {hs['cranking_force_N']:.2f} N); the seat must stand at rest with "
+              f"friction <= {hs['rest_mu_required']} (it needs {hs['rest_mu_max']:.3f}: only the wedge's "
+              "self-locking)",
+              f"- service loads (bearer + tooth force at mu 0.3, aligned with the knob's): spigot "
               f"{hs['service_load_N']['spigot']:.2f} N, journal {hs['service_load_N']['journal']:.2f} N",
-              f"- largest force on the knob, any direction square to the crank, with both pads holding: "
-              f"{hs['knob_force_limit_N']:.2f} N at mu {hs['worst_mu']} (required {hs['required_N']:.2f} N: "
-              f"{hs['required_N'] / hs['cranking_force_N']:.0f} x the largest cranking force, "
-              f"{hs['cranking_force_N']:.2f} N); without friction at the pads it would be "
-              f"{hs['knob_force_limit_no_pad_friction_N']:.2f} N (a bound: the pads are the same PLA as the key)",
-              f"- the key self-locks with at least {hs['key_lock_factor_min']:.1f} x the friction it needs; its "
-              f"largest bending stress is {hs['key_bending_max_MPa']:.1f} MPa (at the lowest mu, where the band "
-              "force is largest)"]
+              f"- the key's stroke from its drawn (first touch) position to the clamp: "
+              f"{stk['travel_mm'][0]:.1f}-{stk['travel_mm'][1]:.1f} mm (estimate: bending and bearing "
+              f"compliance, E 2.5-3.5 GPa), {stk['scatter_mm']:.1f} mm more for 0.1 mm of print scatter; "
+              f"budget {stk['budget_mm']:.1f} mm; at the deepest the T-head's underside stays "
+              f"{stk['head_gap_at_deepest_mm']:.1f} mm above the roof"]
     L += ["", "## Collision sweep (full repeat cycle)", "",
           f"- {sw['n_poses']} poses at {sw['step_deg_crank']:.1f} deg of crank over "
           f"{rep['kinematics']['repeat_period_crank_turns']:.0f} crank turns (one rotor turn), the "

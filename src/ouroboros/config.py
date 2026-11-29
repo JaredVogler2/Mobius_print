@@ -247,7 +247,8 @@ class Crank:
     xpin_d: float = 2.2           # cross pin pinion <-> shaft
     key_w: float = 4.8            # hood key (wedge): width along the crank axis (its slot in the
                                   # hood is a 5.0 mm bridge in print)
-    key_t: float = 4.5            # ... thickness (front to rear) above its taper
+    key_t: float = 5.35           # ... thickness (front to rear) above its taper (v0.4.3: the
+                                  # taper runs 13.8 mm from a 4.2 mm tail, over the band and its stroke)
     key_taper: float = 1.0 / 12.0 # ... taper of its front face (self-locking: < mu 0.15)
 
 

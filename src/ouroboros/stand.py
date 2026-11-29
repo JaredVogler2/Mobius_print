@@ -324,25 +324,41 @@ def tower_box(cfg: Config = CFG) -> dict:
                 z_top=z_top, rj=rj, rs=rs, rp=rp)
 
 
-TOWER_REAR = 5.1          # tower (and hood) behind the pinion tray: room for the hood key
+TOWER_REAR = 9.0          # tower (and hood) behind the pinion tray: room for the hood key, 6 mm of
+                          # stand behind it, and long ramp pads (v0.4.3: was 5.1)
 HOOD_FIT = 0.15           # hood to the tower's steps along the crank axis, per face
 HOOD_PAD = 0.02           # hood to both jaws at its two seat pads (a CAD offset: they touch)
 HOOD_RELIEF = 0.5         # hood to the jaws everywhere else: it never bears there
 
-# The hood key.  A wedge driven down through the hood and into the stand
-# behind it: its rear face bears on the stand below the ramp, its tapered
-# front face on a band of the hood just above it, so driving it pushes the
-# hood forward into the tower's 90 deg V.  The hood then sits on two seat
-# pads -- the spigot cheek, and the outer end of the journal wall, beyond
-# the key -- with the key's preload shared between them (the cheek pad
-# takes a fifth of it).  Self-locking (1:12), it takes up every clearance,
-# so neither the crank load nor the hood's weight can move the hood.
-KEY_SLACK = 0.6           # clearance round the key wherever it does not bear
-KEY_BELOW = 8.5           # the key's tip sits this far below the ramp under its rear face
-KEY_TRAVEL = 5.0          # the stand's slot runs on below the tip (room to drive it home)
-KEY_BAND = 4.0            # height of the hood's bearing band above the hood's bottom face
-KEY_TAPER_LEN = 18.0      # the key's front face tapers over its lower 18 mm
-KEY_PROUD = 4.0           # key head above the roof (a 2 mm hole through it to pull it)
+# The hood key (v0.4.3).  A wedge pushed down through the hood into a slot in
+# the stand under the ramp.  Its tapered front face bears on a band of the
+# hood just above the ramp, so pushing it drives the hood forward into the
+# tower's 90 deg V, onto its two seat pads (the spigot cheek, and the outer
+# end of the journal wall beyond the key).  The key's own tipping moment is
+# carried by the stand alone: its flat back bears on the stand at the
+# ramp's edge, and its tail (below the taper, a vertical front face) on the
+# front wall of a narrow channel lower down.  It never touches the hood's
+# slot behind it (``KEY_ROOF_GAP``), so the hood feels only the band's push,
+# which acts inside the band of lines the V's two faces can react without
+# friction.  Self-locking (1:12).  The key is drawn where it first touches
+# the band; pushing it home with about 3 kg takes it down by a stroke of up
+# to ``KEY_STROKE`` (compliance and print scatter, see ``hoodkey``), and its
+# T-head and pull hole stay above the roof down to the end of that stroke.
+KEY_SLACK = 0.6           # clearance round the key wherever it does not bear (front)
+KEY_ROOF_GAP = 1.5        # the key's back to the hood's slot: it never leans on the hood
+KEY_T_TAIL = 4.2          # tail thickness (front face vertical, below the taper)
+KEY_TAIL_CLEAR = 0.10     # tail to the channel's front wall
+KEY_STROKE = 7.0          # design stroke below the drawn position (compliance + print scatter)
+KEY_BAND = 4.0            # height of the hood's bearing band
+KEY_BAND_LIFT = 0.6       # the band starts this far above the hood's bottom face (no knife edge
+                          # on a bearing face)
+KEY_TAPER_BELOW = 2.3     # the taper starts this far below the band (drawn position)
+KEY_TAIL_IN = 7.0         # tail engaged in the narrow channel at the drawn position
+KEY_HEAD_H = 2.5          # T-head height
+KEY_HEAD_W = 8.0          # T-head width (front to back)
+KEY_HEAD_GAP = 3.0        # the head's underside above the roof at the end of the stroke
+KEY_HOLE_D = 1.8          # pull hole through the body just under the head (a paper clip)
+KEY_EDGE_CHAMFER = 0.4    # the ramp's edge behind the key (it carries the key's push)
 KEY_WALL = 1.0            # stand between the key's slot and the pinion tray (the key sits as
                           # close to the cheek as it can: the cheek pad's share grows)
 HOOD_PAD_W = 2.0          # the hood's outer seat pad: the last 2 mm of the journal wall (as far
@@ -350,8 +366,10 @@ HOOD_PAD_W = 2.0          # the hood's outer seat pad: the last 2 mm of the jour
 
 
 def key_geom(cfg: Config = CFG) -> dict:
-    """Where the hood key sits (world): x of its centre plane, y of its rear
-    face, z of its tip, its thickness law and the hood's bearing band."""
+    """Where the hood key sits (world, drawn at first touch): x of its centre
+    plane, y of its back, the heights of its tip, taper and head, its
+    thickness law, the hood's bearing band, the stand's ramp edge behind the
+    key and the narrow channel that holds its tail."""
     c, f = cfg.crank, cfg.fits
     tb = tower_box(cfg)
     ax = F.crank_axis_world(cfg)
@@ -363,65 +381,105 @@ def key_geom(cfg: Config = CFG) -> dict:
 
     def z_ramp(y, gap=0.0):                           # journal-wall ramp (or the hood's
         return ax[2] + ax[1] - y - (rj - gap) * r2    # bottom face, ``gap`` above it)
-    z0 = z_ramp(y_r) - KEY_BELOW
-    t_tip = c.key_t - c.key_taper * KEY_TAPER_LEN
+    taper_len = (c.key_t - KEY_T_TAIL) / c.key_taper
+    # the band: on the hood above its bottom face at the key's front; the key's
+    # front there is in its taper (fixed point: the band's height depends on t)
+    band0 = z_ramp(y_r - c.key_t, HOOD_RELIEF) + KEY_BAND_LIFT
+    for _ in range(4):
+        z_ts = band0 - KEY_TAPER_BELOW
 
-    def t(z):                                         # key thickness at world height z
-        return min(c.key_t, t_tip + c.key_taper * max(z - z0, 0.0))
-    yf = y_r - t(z_ramp(y_r - c.key_t, HOOD_RELIEF))
-    band0 = z_ramp(yf, HOOD_RELIEF)                   # the hood's bottom face at the key
-    return dict(x=x, y_r=y_r, z0=z0, t_tip=t_tip, t=t, band=(band0, band0 + KEY_BAND),
-                length=tb["z_top"] + KEY_PROUD - z0, z_ramp_rear=z_ramp(y_r),
-                x_pad=tb["x1"] - HOOD_PAD_W)
+        def t(z, z_ts=z_ts):                          # key thickness at world height z
+            return min(c.key_t, KEY_T_TAIL + c.key_taper * max(z - z_ts, 0.0))
+        band0 = z_ramp(y_r - t(band0), HOOD_RELIEF) + KEY_BAND_LIFT
+    z_ts = band0 - KEY_TAPER_BELOW
+    z_te = z_ts + taper_len
+
+    def t(z):
+        return min(c.key_t, KEY_T_TAIL + c.key_taper * max(z - z_ts, 0.0))
+    z_edge = z_ramp(y_r)                              # the ramp meets the slot's back wall
+    z_w = z_ts - KEY_STROKE - 0.5                     # top of the narrow channel (the taper
+    z_tip = z_w - KEY_TAIL_IN                         # never reaches it)
+    z_floor = z_tip - KEY_STROKE - 1.0
+    z_head = tb["z_top"] + KEY_STROKE + KEY_HEAD_GAP + KEY_HEAD_H
+    return dict(x=x, y_r=y_r, z0=z_tip, z_tip=z_tip, z_ts=z_ts, z_te=z_te, t_tail=KEY_T_TAIL,
+                t_tip=KEY_T_TAIL, t=t, band=(band0, band0 + KEY_BAND), z_edge=z_edge,
+                z_ramp_rear=z_edge, z_w=z_w, z_floor=z_floor, z_head=z_head,
+                length=z_head - z_tip, taper_len=taper_len, x_pad=tb["x1"] - HOOD_PAD_W)
 
 
 @lru_cache(maxsize=None)
 def hood_key(cfg: Config = CFG) -> cq.Shape:
-    """The hood key (wedge).  Local frame = world axes, origin at the middle
-    of its tip's rear edge: X across, rear face y = 0, front face tapering
-    from ``t_tip`` at the tip to ``key_t``, Z up.  Prints on its side."""
+    """The hood key.  Local frame = world axes, origin at the middle of its
+    tip's back edge: X across, back face y = 0, Z up.  Tail (front face
+    vertical), 1:12 taper, body, T-head; a pull hole through the body just
+    under the head.  Prints on its side."""
     c = cfg.crank
     kg = key_geom(cfg)
     L = kg["length"]
-    prof = [(0.0, 0.0), (0.0, L), (-c.key_t, L), (-c.key_t, KEY_TAPER_LEN), (-kg["t_tip"], 0.0)]
+    zs, ze = kg["z_ts"] - kg["z_tip"], kg["z_te"] - kg["z_tip"]
+    zh = L - KEY_HEAD_H
+    over = 0.5 * (KEY_HEAD_W - c.key_t)               # the head stands out this far each way
+    prof = [(0.0, 0.0), (0.0, zh), (over, zh), (over, L), (-c.key_t - over, L),
+            (-c.key_t - over, zh), (-c.key_t, zh), (-c.key_t, ze), (-KEY_T_TAIL, zs),
+            (-KEY_T_TAIL, 0.0)]
     body = (cq.Workplane("YZ").polyline(prof).close().extrude(c.key_w)
             .translate((-0.5 * c.key_w, 0.0, 0.0)).edges("|X").chamfer(0.3))
-    hole = (cq.Workplane("YZ").center(-0.5 * c.key_t, L - 0.5 * KEY_PROUD).circle(1.0)
+    z_hole = L - KEY_HEAD_H - 0.4 - 0.5 * KEY_HOLE_D   # through the body, just under the head
+    hole = (cq.Workplane("YZ").center(-0.5 * c.key_t, z_hole).circle(0.5 * KEY_HOLE_D)
             .extrude(c.key_w + 2.0).translate((-0.5 * c.key_w - 1.0, 0.0, 0.0)))
     return body.cut(hole).val()
 
 
 def _key_slot_stand(cfg: Config) -> cq.Shape:
-    """The key's slot in the stand, under the ramp: its rear wall carries the
-    key; the front stands ``KEY_SLACK`` off."""
+    """The key's slot in the stand, under the ramp: its back wall carries the
+    key (at the ramp's edge, chamfered); a narrow channel at the bottom holds
+    the tail ``KEY_TAIL_CLEAR`` off its front wall; above the channel the
+    front stands ``KEY_SLACK`` off the taper and body."""
     c, f = cfg.crank, cfg.fits
     kg = key_geom(cfg)
-    y0, y1 = kg["y_r"] - c.key_t - KEY_SLACK, kg["y_r"] + VSEAT_OFFSET
-    z0, z1 = kg["z0"] - KEY_TRAVEL, kg["z_ramp_rear"] + c.key_t + 2.0
-    return _box(kg["x"] - 0.5 * c.key_w - f.snug, kg["x"] + 0.5 * c.key_w + f.snug,
-                y0, y1, z0, z1).val()
+    xa, xb = kg["x"] - 0.5 * c.key_w - f.snug, kg["x"] + 0.5 * c.key_w + f.snug
+    yb = kg["y_r"] + VSEAT_OFFSET                     # back wall (bears)
+    yn = kg["y_r"] - KEY_T_TAIL - KEY_TAIL_CLEAR      # channel front wall (bears on the tail)
+    yw = kg["y_r"] - c.key_t - KEY_SLACK              # front above the channel
+    zf, zw = kg["z_floor"], kg["z_w"]
+    zt = kg["z_edge"] + c.key_t + 2.0
+    lead = yn - yw                                    # 45 deg lead-in from the channel up
+    prof = [(yn, zf), (yb, zf), (yb, zt), (yw, zt), (yw, zw + lead), (yn, zw)]
+    slot = (cq.Workplane("YZ").polyline(prof).close().extrude(xb - xa)
+            .translate((xa, 0.0, 0.0)).val())
+    ch = KEY_EDGE_CHAMFER                             # the ramp's edge behind the key
+    ze = kg["z_edge"]
+    bevel = (cq.Workplane("YZ").polyline([(yb - 0.01, ze - ch), (yb + ch, ze + 0.01),
+                                          (yb - 0.01, ze + 0.01)]).close()
+             .extrude(xb - xa).translate((xa, 0.0, 0.0)).val())
+    return slot.fuse(bevel)
 
 
 VSEAT_OFFSET = 0.02       # CAD offset of a bearing contact (no boolean contact)
 
 
 def _key_slot_hood(cfg: Config) -> cq.Shape:
-    """The key's slot through the hood: up to the top of the bearing band
-    its front wall follows the key's taper (the band bears); above it the
-    slot stands ``KEY_SLACK`` off the key all round."""
+    """The key's slot through the hood: over the bearing band its front wall
+    lies on the key's 1:12 taper (``VSEAT_OFFSET`` off); below the band and
+    above it the slot stands ``KEY_SLACK`` off the key's front; its back wall
+    stands ``KEY_ROOF_GAP`` off the key's back all the way up."""
     c, f = cfg.crank, cfg.fits
     kg = key_geom(cfg)
     tb = tower_box(cfg)
     xa, xb = kg["x"] - 0.5 * c.key_w - f.snug, kg["x"] + 0.5 * c.key_w + f.snug
-    yr = kg["y_r"] + KEY_SLACK
-    zb, zt = kg["z0"] - KEY_TRAVEL, kg["band"][1]
+    yr = kg["y_r"] + KEY_ROOF_GAP
+    b0, b1 = kg["band"]
+    zb = kg["z_floor"]
+    ztop = tb["z_top"] + 5.0
 
     def yw(z):
         return kg["y_r"] - kg["t"](z) - VSEAT_OFFSET
-    lower = (cq.Workplane("YZ").polyline([(yw(zb), zb), (yr, zb), (yr, zt), (yw(zt), zt)]).close()
-             .extrude(xb - xa).translate((xa, 0.0, 0.0)).val())
-    upper = _box(xa, xb, kg["y_r"] - c.key_t - KEY_SLACK, yr, zt, tb["z_top"] + 5.0).val()
-    return lower.fuse(upper)
+    y_lo = kg["y_r"] - KEY_T_TAIL - KEY_SLACK         # below the band: well clear
+    y_hi = kg["y_r"] - c.key_t - KEY_SLACK            # above it
+    prof = [(y_lo, zb), (yr, zb), (yr, ztop), (y_hi, ztop), (y_hi, b1 + 0.6), (yw(b1), b1),
+            (yw(b0), b0), (y_lo + 0.0, b0 - (yw(b0) - y_lo))]
+    return (cq.Workplane("YZ").polyline(prof).close().extrude(xb - xa)
+            .translate((xa, 0.0, 0.0)).val())
 
 
 def _hood_sections(cfg: Config):

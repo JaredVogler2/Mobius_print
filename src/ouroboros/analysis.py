@@ -311,20 +311,22 @@ def bearer_check(cfg: Config = CFG, phis=(0.0, 0.1, 0.2)) -> dict:
                 max_interference_mm3=max(r["interference_mm3"] for r in rows))
 
 
-def _mesh_case(name: str, cfg: Config, n_phase: int, play: bool, envelope: float) -> dict:
-    """One crank extreme of ``mesh_tolerance_check``."""
+def _mesh_case(name: str, cfg: Config, n_phase: int, play: bool, envelope: float,
+               phase0: float = 0.013) -> dict:
+    """One crank extreme of ``mesh_tolerance_check`` (``name`` as
+    ``tolerance.crank_pose`` takes it), at ``n_phase`` mesh phases a tooth
+    pitch apart / ``n_phase``, from ``phase0`` rad of crank."""
     from . import tolerance as TL
     pitch = 2 * math.pi / cfg.gear.z_pinion
     lip = zone_shapes(cfg)["track_ring"]["lip"]
     pin = A.part_shape("pinion", cfg)
-    cp = TL.crank_cases(cfg, margin=-envelope)[name]
+    cp = TL.crank_pose(name, cfg, margin=-envelope)
     cd = cp.crank
     rd, info = TL.ring_follow(cd, cfg, margin=0.0, envelope=envelope)
     off = TL.pinion_offset(cd, rd, cfg)
-    rows = [mesh_state(k * pitch / n_phase + 0.013, cfg, cd, rd, play=play, offset=off)
-            for k in range(n_phase)]
-    tips = [tip_clearance(k * pitch / n_phase + 0.013, cfg, cd, rd, offset=off)
-            for k in range(n_phase)]
+    ph = [k * pitch / n_phase + phase0 for k in range(n_phase)]
+    rows = [mesh_state(p, cfg, cd, rd, play=play, offset=off) for p in ph]
+    tips = [tip_clearance(p, cfg, cd, rd, offset=off) for p in ph]
     P = {p.pid: p for p in A.build(0.0, cfg, crank_delta=cd, ring_delta=rd)}
     lip_vol = interference_volume(lip.moved(F.to_location(P["RNG-01"].pose)),
                                   pin.moved(F.to_location(P["PNN-01"].pose)))
@@ -338,6 +340,8 @@ def _mesh_case(name: str, cfg: Config, n_phase: int, play: bool, envelope: float
         e["min_play_deg"] = min(min(r["play_plus_deg"], r["play_minus_deg"]) for r in rows)
         e["mean_total_play_deg"] = float(np.mean([r["play_plus_deg"] + r["play_minus_deg"]
                                                   for r in rows]))
+        e["play_by_phase_deg"] = [round(min(r["play_plus_deg"], r["play_minus_deg"]), 4) for r in rows]
+    e["phases_rad"] = [round(p, 5) for p in ph]
     return e
 
 
@@ -346,35 +350,72 @@ def _mesh_case_default(args):
     return _mesh_case(args[0], CFG, *args[1:])
 
 
+REFINE_DEG = (-25, -20, -15, -10, -5, 5, 10, 15, 20, 25)   # around each family's worst direction
+REFINE_PHASES = 9                                          # mesh phases at the worst case
+
+
 def mesh_tolerance_check(cfg: Config = CFG, n_phase: int = 3, play: bool = True,
-                         envelope: float = 0.05, workers: int = 3) -> dict:
+                         envelope: float = 0.05, workers: int = 3, refine: bool = True) -> dict:
     """Exact mesh at every extreme crank position inside its clearances,
     with the rotor where it then rests (on the bearer, or on the notch) and
     the teeth centred in their backlash.  The extremes are taken with every
     clearance ``envelope`` mm larger than drawn (print scatter, and the
     linearised contact model), so the check covers more than the drawing
-    allows.  Cases run in ``workers`` spawned processes (default
+    allows.  ``refine``: the tilt/yaw directions are sampled every 30 deg;
+    round the direction with the least play in each family (free float,
+    full outward float) the mixes are then taken every 5 deg over +-25 deg,
+    and the case with the least play of all is re-run at ``REFINE_PHASES``
+    mesh phases.  Cases run in ``workers`` spawned processes (default
     configuration only)."""
     from . import tolerance as TL
+
+    def run(jobs):
+        if workers > 1 and cfg is CFG:
+            import multiprocessing as mp
+            from concurrent.futures import ProcessPoolExecutor
+            with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
+                return list(ex.map(_mesh_case_default, jobs))
+        return [_mesh_case(j[0], cfg, *j[1:]) for j in jobs]
     names = list(TL.crank_cases(cfg, margin=-envelope))
-    if workers > 1 and cfg is CFG:
-        import multiprocessing as mp
-        from concurrent.futures import ProcessPoolExecutor
-        with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
-            res = list(ex.map(_mesh_case_default, [(n, n_phase, play, envelope) for n in names]))
-    else:
-        res = [_mesh_case(n, cfg, n_phase, play, envelope) for n in names]
-    cases = dict(zip(names, res))
+    cases = dict(zip(names, run([(n, n_phase, play, envelope) for n in names])))
+    refined = {}
+    if refine and play:
+        extra = []
+        for fam in ("free", "out"):
+            own = {TL.direction_of(n)[1]: n for n in cases
+                   if TL.direction_of(n) and TL.direction_of(n)[0] == fam}
+            a0 = TL.direction_of(min(own.values(), key=lambda n: cases[n]["min_play_deg"]))[1]
+            for d in REFINE_DEG:
+                a = (a0 + d) % 360
+                if a not in own:
+                    extra.append(f"dir_{a:03.0f}" + ("_out" if fam == "out" else ""))
+            refined[fam] = dict(sampled_worst_deg=a0, sampled=sorted(own))
+        cases.update(zip(extra, run([(n, n_phase, play, envelope) for n in extra])))
+        worst = min(cases, key=lambda n: cases[n]["min_play_deg"])
+        pitch = 2 * math.pi / cfg.gear.z_pinion
+        k = REFINE_PHASES // n_phase
+        more = run([(worst, n_phase, play, envelope, 0.013 + j * pitch / REFINE_PHASES)
+                    for j in range(1, k)])
+        allp = cases[worst]["play_by_phase_deg"] + [p for m in more for p in m["play_by_phase_deg"]]
+        refined.update(added=extra, phases=dict(
+            case=worst, n_phase=n_phase * k, min_play_deg=min(allp),
+            max_interference_mm3=max([cases[worst]["max_interference_mm3"]]
+                                     + [m["max_interference_mm3"] for m in more]),
+            tip_clearance_mm=min([cases[worst]["tip_clearance_mm"]] + [m["tip_clearance_mm"] for m in more])))
     worst = min(cases.items(), key=lambda kv: kv[1].get("min_play_deg", 0.0))
-    return dict(cases=cases, worst_case=worst[0], envelope_mm=envelope,
-                max_interference_mm3=max(c["max_interference_mm3"] for c in cases.values()),
+    ph = refined.get("phases", {})
+    return dict(cases=cases, worst_case=worst[0], envelope_mm=envelope, refinement=refined,
+                max_interference_mm3=max([c["max_interference_mm3"] for c in cases.values()]
+                                         + [ph.get("max_interference_mm3", 0.0)]),
                 max_lip_interference_mm3=max(c["lip_interference_mm3"] for c in cases.values()),
-                min_tip_clearance_mm=min(c["tip_clearance_mm"] for c in cases.values()),
+                min_tip_clearance_mm=min([c["tip_clearance_mm"] for c in cases.values()]
+                                         + [ph.get("tip_clearance_mm", math.inf)]),
                 min_notch_gap_mm=min(c["notch_gap_mm"] for c in cases.values()),
                 min_catcher_gap_mm=min(c["catcher_gap_mm"] for c in cases.values()),
                 tip_required_mm=TIP_MIN,
                 on_notch=[k for k, c in cases.items() if c["on_notch"]],
-                min_play_deg=min(c.get("min_play_deg", 0.0) for c in cases.values()))
+                min_play_deg=min([c.get("min_play_deg", 0.0) for c in cases.values()]
+                                 + [ph.get("min_play_deg", math.inf)]))
 
 
 def static_check(cfg: Config = CFG, margin: float = 1.5) -> list[dict]:
