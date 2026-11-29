@@ -88,6 +88,18 @@ How the constraints are made:
 - The second-order error of the linearisation is under 0.01 mm. The exact mesh check uses
   clearances 0.05 mm larger than drawn to cover it and print scatter.
 
+**Coverage between the sampled directions** (`scripts/crank_directions.py`, a check, not a
+gate). At the envelope the crank's reachable tilt and yaw fill nearly a disc, about 1.78° in
+every direction, and the gated cases sample its rim every 30°. The script solves the same
+programme for the twelve directions halfway between (15°, 45°, …, 345°), at free and at full
+outward float, and runs the same exact mesh check on all 24
+(`output/reports/crank_directions.json`):
+- no interference anywhere;
+- free play at least 0.225° per side, at 315° (the gated cases: 0.238° at 300°, so the 30°
+  sampling overstates the smallest play by about 6 %);
+- tip clearance at least 0.224 mm;
+- rim at least 0.604 mm from the notch and 0.406 mm from the catcher.
+
 **Rotor at rest** (`tolerance.rotor_rest`). For any crank pose, the rotor's pose is the least
 gravity potential subject to exact gaps on sampled surfaces:
 - the rim's flank lines in both rollers (≥ 0.001 mm), each roller sitting back in its own fits
