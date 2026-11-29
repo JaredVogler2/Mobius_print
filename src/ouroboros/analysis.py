@@ -371,6 +371,7 @@ def mesh_tolerance_check(cfg: Config = CFG, n_phase: int = 3, play: bool = True,
                 max_lip_interference_mm3=max(c["lip_interference_mm3"] for c in cases.values()),
                 min_tip_clearance_mm=min(c["tip_clearance_mm"] for c in cases.values()),
                 min_notch_gap_mm=min(c["notch_gap_mm"] for c in cases.values()),
+                min_catcher_gap_mm=min(c["catcher_gap_mm"] for c in cases.values()),
                 tip_required_mm=TIP_MIN,
                 on_notch=[k for k, c in cases.items() if c["on_notch"]],
                 min_play_deg=min(c.get("min_play_deg", 0.0) for c in cases.values()))

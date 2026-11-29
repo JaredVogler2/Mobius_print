@@ -24,11 +24,12 @@ Do not label the final design physically validated until a real printed assembly
 
 ## Project status (added by the build)
 
-**DIGITAL PROTOTYPE — version 0.4.1, never printed; third independent review pending (`docs/STATUS.md`, `docs/FINAL_REPORT.md`).** The sculpture built here is
+**DIGITAL PROTOTYPE — version 0.4.2, never printed; it answers the third independent review, and a fourth (re-review) is pending (`docs/STATUS.md`, `docs/FINAL_REPORT.md`).** The sculpture built here is
 the owner-selected **slatted Möbius knot band**: a 68 mm wide, 7 mm thick band of 60 flat
 slats (12 printable segments) that turns as one piece on a hidden bevel ring gear, driven by
 a side crank. The rotor rides on two V rollers and rests on the pinion through a pitch-cone
-bearer, so the gear mesh depth is set by the gears themselves. Why the band turns whole
+bearer, so the gear mesh depth is set by the gears themselves; a wedge key clamps the crank's
+hood in its tower. Why the band turns whole
 instead of each vane pivoting: `docs/ARCHITECTURE.md` §3.
 
 | I want to… | Go to |
@@ -46,4 +47,4 @@ Rebuild everything from source (needs [uv](https://docs.astral.sh/uv/), ffmpeg, 
 
     make all        # environment, build, validate, tests, renders, figures, release archive
     make build      # only the printable files
-    make validate   # only the digital validation (about an hour)
+    make validate   # only the digital validation (about an hour and a half)
