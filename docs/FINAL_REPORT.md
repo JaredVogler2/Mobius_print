@@ -383,7 +383,7 @@ Found while closing them:
   hash sort still depended on the order OpenCascade wrote identical entities, and one matrix
   inverse put a −5e−17 into a roller pin's placement on some runs.
 
-v0.4.2's full validation (`VALIDATION_RESULTS.md`): **DIGITAL CHECKS PASS** (37 of 37 checks, 107 minutes).
+v0.4.2's full validation (`VALIDATION_RESULTS.md`): **DIGITAL CHECKS PASS** (37 of 37 checks, 107 minutes). The complete test suite passes on the same code (`pytest --runslow`: 101 passed, 71 minutes).
 
 ### Fourth review (v0.4.2)
 

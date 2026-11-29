@@ -11,7 +11,7 @@ coupons now; the rig and the full set wait for the label decision after the four
 |---|---|---|---|
 | G1 | mathematical target, selected transmission, DOF/closure | **passed (digital)** | `ARCHITECTURE.md`, `tests/test_kinematics.py` |
 | G2 | coupons + sector rig pass digital checks; owner fit test | **digital part passed; physical part PENDING OWNER** | `calibration/`, `output/rig/`, `calibration/MEASUREMENT_SHEET.md` |
-| G3 | complete assembly valid over the full repeat cycle, including the tolerance extremes | **passed (digital)**, subject to the fourth review: full-cycle sweep, 32 tolerance cases and the exact mesh at 34 crank extremes clean; seating, notch, catcher, surface, housing, hood and segment margins met | `VALIDATION_RESULTS.md`, `FINAL_REPORT.md` |
+| G3 | complete assembly valid over the full repeat cycle, including the tolerance extremes | **passed (digital)**, subject to the fourth review: full-cycle sweep, 32 tolerance cases and the exact mesh at 34 crank extremes clean; seating, notch, catcher, surface, housing, hood and segment margins met; the complete test suite passes (101 tests with `--runslow`) | `VALIDATION_RESULTS.md`, `FINAL_REPORT.md` |
 | G4 | printable release, parts = BOM | **files and BOM complete; release for the full print decided by the fourth review** | `output/release/manifest.json`, `BOM.csv`, `PRINT_GUIDE.md` |
 | G5 | physical commissioning | **PENDING OWNER** | `COMMISSIONING.md`, `PHYSICAL_TEST_LOG.md` |
 
