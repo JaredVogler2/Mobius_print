@@ -142,10 +142,11 @@ def cmd_validate(args) -> int:
     rep["joints"] = AN.static_check(CFG)
     _log("[validate] collision sweep")
     fc = FC.FastChecker(CFG)
-    rest = TL.ring_follow(np.eye(4), CFG)[0]         # rotor at rest, rollers back in their fits
-    seat = TL.roller_seat(CFG)
+    rest = TL.ring_follow(np.eye(4), CFG)[0]         # rotor at rest, rollers back in their fits,
+    seat = TL.roller_seat(CFG)                       # turned to centre its teeth in their
+    lag0 = TL.ring_lag(np.eye(4), rest, CFG)         # backlash (it is free to turn)
     fcs = FC.FastChecker(CFG, builder=lambda phi, lag=None: A.build(
-        phi, CFG, lag=lag, ring_delta=rest, roller_seat=seat)).share(fc)
+        phi, CFG, lag=lag0 if lag is None else lag, ring_delta=rest, roller_seat=seat)).share(fc)
     period = K.repeat_period(CFG)
     step = math.radians(10.0 if quick else 2.0)
     phis = np.linspace(0.0, period, int(round(period / step)), endpoint=False)
@@ -505,7 +506,8 @@ def results_markdown(rep: dict) -> str:
     L += ["", "## Collision sweep (full repeat cycle)", "",
           f"- {sw['n_poses']} poses at {sw['step_deg_crank']:.1f} deg of crank over "
           f"{rep['kinematics']['repeat_period_crank_turns']:.0f} crank turns (one rotor turn), the "
-          "rotor at rest with both rollers back in their fits",
+          "rotor at rest with both rollers back in their fits and turned to centre its teeth in "
+          "their backlash",
           f"- method: {sw['method']}, surface tolerance {sw['tessellation_tol']} mm, "
           f"{sw['triangles']} triangles; the stand is measured as `stand@main` and "
           "`stand@guards` (notch and catcher)",
@@ -631,7 +633,8 @@ def results_markdown(rep: dict) -> str:
           f"{fd['facet_limit_deg']:.2f} deg)",
           f"- additional error from gear backlash: +/-{fd['backlash_error_deg']:.3f} deg",
           f"- method: {fd['method']}", "", "## Minimum features", ""]
-    L += [f"- {k}: {val:.2f}" for k, val in rep["min_features"].items()]
+    L += [f"- {k}: " + (" - ".join(f"{x:.2f}" for x in val) if isinstance(val, (list, tuple))
+                        else f"{val:.2f}") for k, val in rep["min_features"].items()]
     L += ["", f"Run time {rep['seconds']:.0f} s."]
     return "\n".join(L) + "\n"
 

@@ -231,7 +231,8 @@ def key_hole(cfg: Config = CFG) -> tuple[float, float, float, float]:
 # ``VSEAT_ERR`` off tilts the segment by only atan(0.05 / 9.5) = 0.3 deg.
 # The rest of the foot stands FOOT_LIFT off the ring face.
 VSEAT_Z = -10.3           # rib centre, joint frame (local Z = -e_t): the far end of the foot
-VSEAT_R = (43.6, 55.0)    # radial extent of the rib
+VSEAT_R = (44.6, 55.0)    # radial extent of the rib (its groove ends 0.3 short of it, leaving 0.7 mm
+                          # of full face beyond the ring's 0.6 mm inner chamfer: no knife edge)
 VSEAT_H = 0.9             # rib height below the foot
 VSEAT_W = 1.1             # rib half width at the foot; 45 deg flanks, 0.4 flat tip
 VSEAT_CLEAR = 0.02        # groove offset in the CAD (zero for printing purposes; no boolean contact)
@@ -275,7 +276,7 @@ def vseat_groove(cfg: Config = CFG) -> cq.Shape:
     zr = VSEAT_Z
     wg = (VSEAT_W - FOOT_LIFT) + VSEAT_CLEAR * math.sqrt(2.0)     # half width at the face
     v = [(zf + 1.0, zr - wg - 1.0), (zf, zr - wg), (zf - wg, zr), (zf, zr + wg), (zf + 1.0, zr + wg + 1.0)]
-    r0, r1 = cfg.track.r_in - 1.0, VSEAT_R[1] + 0.6
+    r0, r1 = VSEAT_R[0] - 0.3, VSEAT_R[1] + 0.6
     groove = (cq.Workplane("YZ", origin=(r0, 0, 0)).polyline(v).close().extrude(r1 - r0).val())
     relief = (cq.Workplane("XY").box(r1 - r0, 1.2, 2.3)
               .translate((0.5 * (r0 + r1), zf + 0.4, zr)).val())

@@ -8,7 +8,7 @@ those numbers mean and what they do not prove.
 
     uv sync --extra dev                          # locked environment (see uv.lock, Python 3.12)
     uv run ouroboros build                       # exports + manifest + BOM + rig + coupons
-    uv run ouroboros validate                    # about an hour (three worker processes); --quick for a coarse pass
+    uv run ouroboros validate                    # about two hours (three worker processes); --quick for a coarse pass
     xvfb-run -a uv run ouroboros render          # stills, contact sheet, looped MP4/GIF
     uv run pytest                                # fast suite
     uv run pytest --runslow                      # adds exact gear-mesh, surface and joint checks
@@ -27,7 +27,7 @@ those numbers mean and what they do not prove.
 | Pinion against its housing | the pinion minus its spigot and end face (which are running fits) against the tower part of the stand and the hood; FCL on 0.01 mm tessellations, nominal and at the 34 envelope extremes | ≥ 0.2 mm |
 | Hood key | the wedge's plane statics after an assumed 30 N push (band, stand edge, roof; friction μ on every face): net clamp, bending stress, self-locking; the hood rigid on its two seat pads (spigot cheek, last 2 mm of the journal wall), loads shared by the lever rule in y and z, each pad inside the friction cone of its 90° V; bearing loads (bearer and tooth forces, any direction; a force on the knob, any direction square to the crank) reach the hood only outside the stand's 90° arc; μ 0.2–0.4 for key and pads alike | both pads hold at ten times the cranking force in every direction, at every μ; the key self-locks by ≥ 2× |
 | Joints | exact boolean intersection of every pair inside one rigid group (tenon in slot, key in window, hex in bore, pins in holes, hood and stand) | 0 mm³ |
-| Collision sweep | every part of the full assembly at 2° of crank over the whole repeat (900 poses), the rotor at rest with both rollers back in their fits; bounding-box broad phase, then FCL triangle-mesh distance for every close pair, filed by class (below) | no collision; no penetration of a contact; fits ≥ 0.10, guards ≥ 0.15, free ≥ 1.0 mm |
+| Collision sweep | every part of the full assembly at 2° of crank over the whole repeat (900 poses), the rotor at rest with both rollers back in their fits and turned to centre its teeth in their backlash (it is free to turn); bounding-box broad phase, then FCL triangle-mesh distance for every close pair, filed by class (below) | no collision; no penetration of a contact; fits ≥ 0.10, guards ≥ 0.15, free ≥ 1.0 mm |
 | Tolerance cases | the sweep again (10° steps) at: the rotor turned through its backlash either way, stopping 0.04 mm short of tooth contact; every crank extreme 0.06 mm short of contact with the rotor at rest; every band segment turned about its tenon, or tilted about its seat pads, by its seat's print tolerance, neighbours in opposite senses, with the band joints measured | no collision, no penetration, free ≥ 0.5 mm, joints open |
 | Segment location | one band segment turned about its tenon (yaw) or tilted about the radial line through its seat pads (tilt), neighbours fixed, bisection on the meshes; against what a rib printed 0.05 mm off would leave once the key clamps the seat: across the groove at one end (yaw), or deeper or shallower over the 9.5 mm from the pads (tilt) | a joint closes only beyond twice each |
 | Assembly access | every step walked on the meshes in 0.5–1 mm steps, in order: rollers into forks, roller pins, rotor lowered in its plane, crank in level from behind, crank up the ramp into mesh (rotor resting on the notch, then lifted by the bearer), hood, hood key | no collision along any path; nothing dips below the desk |
@@ -87,6 +87,18 @@ How the constraints are made:
   for the meshes) leave the internal fits alone; the envelope widens every clearance.
 - The second-order error of the linearisation is under 0.01 mm. The exact mesh check uses
   clearances 0.05 mm larger than drawn to cover it and print scatter.
+
+**Coverage between the sampled directions** (`scripts/crank_directions.py`, a check, not a
+gate). At the envelope the crank's reachable tilt and yaw fill nearly a disc, about 1.78° in
+every direction, and the gated cases sample its rim every 30°. The script solves the same
+programme for the twelve directions halfway between (15°, 45°, …, 345°), at free and at full
+outward float, and runs the same exact mesh check on all 24
+(`output/reports/crank_directions.json`):
+- no interference anywhere;
+- free play at least 0.225° per side, at 315° (the gated cases: 0.238° at 300°, so the 30°
+  sampling overstates the smallest play by about 6 %);
+- tip clearance at least 0.224 mm;
+- rim at least 0.604 mm from the notch and 0.406 mm from the catcher.
 
 **Rotor at rest** (`tolerance.rotor_rest`). For any crank pose, the rotor's pose is the least
 gravity potential subject to exact gaps on sampled surfaces:

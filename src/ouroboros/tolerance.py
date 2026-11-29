@@ -500,17 +500,28 @@ _W = np.array([1.0, 1.0, 1.0, 20.0, 20.0, 1.0, 1.0, 20.0, 20.0, 1.0, 1.0, 20.0, 
                                                           # rad weighted by a 20 mm lever
 
 
+def _linprog(c, A_ub, b_ub, bounds):
+    """``scipy.optimize.linprog`` with HiGHS; if the default HiGHS driver
+    returns no solution (it can stop with an unset status on degenerate
+    problems), the dual simplex and then the interior-point driver are
+    tried on the same problem."""
+    from scipy.optimize import linprog
+    r = None
+    for method in ("highs", "highs-ds", "highs-ipm"):
+        r = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method=method)
+        if r.status == 0:
+            return r
+    raise RuntimeError(f"crank pose LP failed: {r.message}")
+
+
 def _solve_pose(stages, Ab, bb, bounds, cfg: Config) -> tuple[np.ndarray, float]:
     """Lexicographic LP: maximise each stage objective in turn, keeping the
     earlier ones at their given fraction of their optimum; then the
     smallest motion (weighted L1) that keeps them all."""
-    from scipy.optimize import linprog
     A_ub, b_ub = Ab.copy(), bb.copy()
     opt = None
     for c, frac in stages:
-        r = linprog(-c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
-        if r.status != 0:
-            raise RuntimeError(f"crank pose LP failed: {r.message}")
+        r = _linprog(-c, A_ub, b_ub, bounds)
         opt = float(c @ r.x)
         A_ub = np.vstack([A_ub, -c])
         b_ub = np.append(b_ub, -(opt - (1.0 - frac) * abs(opt)) + 1e-9)
@@ -518,10 +529,7 @@ def _solve_pose(stages, Ab, bb, bounds, cfg: Config) -> tuple[np.ndarray, float]
     A2 = np.block([[A_ub, np.zeros((len(A_ub), n))],
                    [np.eye(n), -np.eye(n)], [-np.eye(n), -np.eye(n)]])
     b2 = np.concatenate([b_ub, np.zeros(2 * n)])
-    r = linprog(np.concatenate([np.zeros(n), _W]), A_ub=A2, b_ub=b2,
-                bounds=list(bounds) + [(0, None)] * n, method="highs")
-    if r.status != 0:
-        raise RuntimeError(f"crank pose LP failed: {r.message}")
+    r = _linprog(np.concatenate([np.zeros(n), _W]), A2, b2, list(bounds) + [(0, None)] * n)
     return r.x[:n], opt
 
 
