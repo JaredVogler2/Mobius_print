@@ -1,5 +1,5 @@
 {
- "version": "0.4.1",
+ "version": "0.4.2",
  "quick": false,
  "config": {
   "band": {
@@ -12,16 +12,16 @@
    "n_slats": 60,
    "groove_w": 1.0,
    "groove_d": 0.8,
-   "joint_gap": 0.5
+   "joint_gap": 1.0
   },
   "strut": {
    "plate_t": 3.0,
    "web_span": 24.0,
    "shoulder_w": 15.0,
-   "foot_t": 9.0,
+   "foot_t": 12.0,
    "foot_h": 2.0,
    "tenon_w": 7.0,
-   "tenon_r": 48.2,
+   "tenon_r": 48.6,
    "tenon_out": 5.4,
    "key_h": 3.0,
    "key_w0": 2.6,
@@ -52,7 +52,7 @@
    "rim_h": 2.2,
    "rim_w": 4.2,
    "catcher_deg": 0.0,
-   "catcher_clear": 0.5,
+   "catcher_clear": 1.0,
    "notch_clear": 0.75,
    "notch_clear_rear": 1.4,
    "shoe_arc_deg": 14.0,
@@ -61,7 +61,7 @@
   "bearer": {
    "pinion_a0": 61.45,
    "pinion_a1": 63.6,
-   "ring_a0": 62.35,
+   "ring_a0": 62.55,
    "ring_a1": 63.2,
    "collar_r": 11.0,
    "collar_len": 1.0
@@ -71,7 +71,7 @@
     -40.0,
     40.0
    ],
-   "r_wheel": 14.0,
+   "r_wheel": 16.0,
    "flange_clear": 0.3,
    "tip_relief": 0.35,
    "width": 7.0,
@@ -97,7 +97,9 @@
    "knob_d": 10.0,
    "knob_len": 15.0,
    "xpin_d": 2.2,
-   "cap_pin_d": 3.0
+   "key_w": 4.8,
+   "key_t": 4.5,
+   "key_taper": 0.08333333333333333
   },
   "layout": {
    "tilt_deg": 45.0,
@@ -175,7 +177,7 @@
   },
   "envelope_target": 195.0,
   "envelope_limit": 203.2,
-  "version": "0.4.1",
+  "version": "0.4.2",
   "release_label": "DIGITAL PROTOTYPE"
  },
  "kinematics": {
@@ -286,13 +288,13 @@
    {
     "parent": "RING",
     "child": "ROLLER-1",
-    "ratio": 4.758620689655173,
+    "ratio": 4.1262458471760795,
     "kind": "rolling"
    },
    {
     "parent": "RING",
     "child": "ROLLER-2",
-    "ratio": 4.758620689655173,
+    "ratio": 4.1262458471760795,
     "kind": "rolling"
    }
   ]
@@ -301,22 +303,22 @@
   "stand": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 317695.3062327781
+   "volume_mm3": 317226.68020183407
   },
   "crank_cap": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 13564.667448510523
+   "volume_mm3": 15398.35179905613
   },
-  "pin_cap": {
+  "key_hood": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 368.8635413923856
+   "volume_mm3": 1114.364028701625
   },
   "track_ring": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 52028.251679611305
+   "volume_mm3": 51978.524857698816
   },
   "tusk_key": {
    "valid": true,
@@ -351,7 +353,7 @@
   "roller": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 3962.48881477748
+   "volume_mm3": 5237.084362218645
   },
   "pin_roller": {
    "valid": true,
@@ -361,62 +363,62 @@
   "band_01": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 13452.3156795328
+   "volume_mm3": 13284.243938973612
   },
   "band_02": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 14165.105519020575
+   "volume_mm3": 13990.207321479988
   },
   "band_03": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 14674.012915439765
+   "volume_mm3": 14505.601025664084
   },
   "band_04": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 14935.375562803461
+   "volume_mm3": 14772.12316121681
   },
   "band_05": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 15050.529185030391
+   "volume_mm3": 14890.960412873583
   },
   "band_06": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 15045.27096109664
+   "volume_mm3": 14889.914226360112
   },
   "band_07": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 14949.989517529682
+   "volume_mm3": 14796.10563935772
   },
   "band_08": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 14791.053215468773
+   "volume_mm3": 14643.587121306375
   },
   "band_09": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 14497.532055662989
+   "volume_mm3": 14351.721571037931
   },
   "band_10": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 14195.473806021411
+   "volume_mm3": 14051.921908278151
   },
   "band_11": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 13851.733742494556
+   "volume_mm3": 13710.74199764024
   },
   "band_12": {
    "valid": true,
    "solids": 1,
-   "volume_mm3": 13477.42443368008
+   "volume_mm3": 13337.812322838907
   }
  },
  "mesh": {
@@ -472,655 +474,475 @@
    },
    {
     "phi_deg": 5.729577951308233,
-    "distance_mm": 4.859021912314234e-11,
+    "distance_mm": 6.750217096119642e-11,
     "interference_mm3": 0.0
    },
    {
     "phi_deg": 11.459155902616466,
-    "distance_mm": 7.541281851531209e-11,
+    "distance_mm": 9.314777900504961e-11,
     "interference_mm3": 0.0
    }
   ],
-  "max_distance_mm": 7.541281851531209e-11,
+  "max_distance_mm": 9.314777900504961e-11,
   "max_interference_mm3": 0.0
  },
  "mesh_tolerance": {
   "cases": {
    "crank_up": {
-    "tip_deg": 0.5072052313422342,
+    "tip_deg": 0.7433100412335453,
     "on_notch": false,
-    "bearer_gap_mm": 0.002,
+    "bearer_gap_mm": 0.00208,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.3531,
-    "catcher_gap_mm": 0.4091,
+    "notch_gap_mm": 0.3933,
+    "catcher_gap_mm": 0.3584,
     "pitch_point_mm": [
-     -0.1641,
-     0.0569,
-     0.3092
+     -0.161,
+     0.0028,
+     0.3126
     ],
     "end_float_mm": -0.0,
-    "tilt_deg": -0.8248,
-    "yaw_deg": 0.5633,
+    "tilt_deg": -0.8093,
+    "yaw_deg": -0.0,
     "pinion_rock_deg": 0.6277,
     "sleeve_rock_deg": 0.0,
     "sleeve_slide_mm": -0.0,
-    "hood_shift_mm": [
-     0.0,
-     0.0436,
-     0.1307
-    ],
-    "hood_turn_deg": [
-     0.0,
-     0.0,
-     0.0
-    ],
     "limited_by": [
      "pinion rocks on the hex shaft",
-     "sleeve journal in the tower bearing (hood)",
      "sleeve journal in the tower bearing (stand)",
      "sleeve rocks on the hex shaft",
      "spigot in the cheek bearing (stand)"
     ],
-    "pinion_offset_deg": -0.06649492114614372,
-    "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.41583842676723426,
+    "pinion_offset_deg": 2.160493790384237,
+    "lip_interference_mm3": 4.696003851906688e-06,
+    "tip_clearance_mm": 0.4071632014166757,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.6812499999999999,
-    "mean_total_play_deg": 1.4104166666666667
+    "min_play_deg": 0.7,
+    "mean_total_play_deg": 1.4312500000000001
    },
    "crank_down": {
-    "tip_deg": -1.2419781126598324,
+    "tip_deg": -0.2458343360324605,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.4288,
-    "catcher_gap_mm": 0.2781,
+    "notch_gap_mm": 0.9259,
+    "catcher_gap_mm": 0.4758,
     "pitch_point_mm": [
-     -0.0042,
-     0.0127,
-     -1.0274
+     0.1585,
+     0.0,
+     -0.3158
     ],
     "end_float_mm": -0.0,
-    "tilt_deg": -0.0213,
-    "yaw_deg": -0.3739,
+    "tilt_deg": 0.7965,
+    "yaw_deg": -0.0,
     "pinion_rock_deg": 0.6277,
     "sleeve_rock_deg": 0.0,
-    "sleeve_slide_mm": -0.0378,
-    "hood_shift_mm": [
-     0.067,
-     0.25,
-     -0.457
-    ],
-    "hood_turn_deg": [
-     0.0,
-     -0.1763,
-     -0.9679
-    ],
+    "sleeve_slide_mm": -0.0,
     "limited_by": [
-     "hood on its cap pin",
-     "hood on the tower's jaws, ramp and notch block",
      "pinion rocks on the hex shaft",
-     "sleeve flange on the tower's inner face (hood)",
      "sleeve journal in the tower bearing (hood)",
      "sleeve rocks on the hex shaft",
      "spigot in the cheek bearing (hood)"
     ],
-    "pinion_offset_deg": 0.7203307679588783,
+    "pinion_offset_deg": 2.7840091991659284,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.3608488440586701,
+    "tip_clearance_mm": 0.2969592969416136,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.4625000000000001,
+    "mean_total_play_deg": 0.9958333333333332
+   },
+   "crank_side_plus": {
+    "tip_deg": 0.2331644632414272,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.7155,
+    "catcher_gap_mm": 0.4497,
+    "pitch_point_mm": [
+     -0.0,
+     0.3159,
+     0.0
+    ],
+    "end_float_mm": -0.0,
+    "tilt_deg": -0.0,
+    "yaw_deg": 0.7969,
+    "pinion_rock_deg": 0.6277,
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0,
+    "limited_by": [
+     "pinion rocks on the hex shaft",
+     "sleeve journal in the tower bearing (hood)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (hood)"
+    ],
+    "pinion_offset_deg": 4.083447839094353,
+    "lip_interference_mm3": 3.898372541528218e-05,
+    "tip_clearance_mm": 0.3623963506229139,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
     "min_play_deg": 0.5750000000000001,
-    "mean_total_play_deg": 1.2166666666666668
-   },
-   "crank_side_plus": {
-    "tip_deg": 0.009609754324094296,
-    "on_notch": false,
-    "bearer_gap_mm": 0.002,
-    "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.7423,
-    "catcher_gap_mm": 0.4995,
-    "pitch_point_mm": [
-     -0.1115,
-     1.0004,
-     -0.0651
-    ],
-    "end_float_mm": -0.0,
-    "tilt_deg": -0.5604,
-    "yaw_deg": 0.0539,
-    "pinion_rock_deg": 0.6277,
-    "sleeve_rock_deg": 0.0,
-    "sleeve_slide_mm": -0.0,
-    "hood_shift_mm": [
-     0.0658,
-     0.25,
-     0.4457
-    ],
-    "hood_turn_deg": [
-     0.0,
-     0.0017,
-     -1.0392
-    ],
-    "limited_by": [
-     "hood on its cap pin",
-     "hood on the tower's jaws, ramp and notch block",
-     "pinion rocks on the hex shaft",
-     "sleeve journal in the tower bearing (hood)",
-     "sleeve rocks on the hex shaft",
-     "spigot in the cheek bearing (hood)"
-    ],
-    "pinion_offset_deg": 5.012326054942757,
-    "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.40288894457536395,
-    "max_root_interference_mm3": 0.0,
-    "max_interference_mm3": 0.0,
-    "min_play_deg": 0.6250000000000001,
-    "mean_total_play_deg": 1.3104166666666666
+    "mean_total_play_deg": 1.2000000000000002
    },
    "crank_side_minus": {
-    "tip_deg": -0.043818693500780374,
+    "tip_deg": 0.1967847664365608,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.7685,
-    "catcher_gap_mm": 0.4932,
+    "notch_gap_mm": 0.731,
+    "catcher_gap_mm": 0.4562,
     "pitch_point_mm": [
      -0.0,
-     -0.308,
-     -0.0373
+     -0.3127,
+     -0.0368
     ],
     "end_float_mm": -0.0,
     "tilt_deg": -0.0,
-    "yaw_deg": -0.8223,
+    "yaw_deg": -0.8091,
     "pinion_rock_deg": 0.6277,
     "sleeve_rock_deg": 0.0,
     "sleeve_slide_mm": -0.0,
-    "hood_shift_mm": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "hood_turn_deg": [
-     0.0,
-     0.0,
-     0.0
-    ],
     "limited_by": [
      "pinion rocks on the hex shaft",
      "sleeve journal in the tower bearing (stand)",
      "sleeve rocks on the hex shaft",
      "spigot in the cheek bearing (stand)"
     ],
-    "pinion_offset_deg": -1.5308516698563035,
+    "pinion_offset_deg": 0.9504141744543296,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.36391359982252436,
+    "tip_clearance_mm": 0.3621518453882711,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.58125,
-    "mean_total_play_deg": 1.2020833333333334
+    "min_play_deg": 0.5750000000000001,
+    "mean_total_play_deg": 1.1895833333333334
    },
    "tilt_spigot_up": {
-    "tip_deg": -0.5281830631706229,
+    "tip_deg": 0.01551967666770161,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.9662,
-    "catcher_gap_mm": 0.4053,
+    "notch_gap_mm": 0.8109,
+    "catcher_gap_mm": 0.4745,
     "pitch_point_mm": [
-     0.6928,
-     -0.1561,
-     -0.1331
+     0.4283,
+     0.0,
+     0.0268
     ],
-    "end_float_mm": 0.1973,
-    "tilt_deg": 2.4904,
-    "yaw_deg": 0.1137,
+    "end_float_mm": 0.0794,
+    "tilt_deg": 1.7538,
+    "yaw_deg": -0.0,
     "pinion_rock_deg": 0.6277,
-    "sleeve_rock_deg": 0.3177,
-    "sleeve_slide_mm": -0.2,
-    "hood_shift_mm": [
-     -0.1078,
-     0.2264,
-     -0.3366
-    ],
-    "hood_turn_deg": [
-     -0.0345,
-     0.256,
-     0.3281
-    ],
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0268,
     "limited_by": [
-     "hood on its cap pin",
-     "hood on the tower's jaws, ramp and notch block",
      "pinion end face on the cheek (hood)",
-     "pinion hub on the sleeve flange",
      "pinion rocks on the hex shaft",
      "sleeve flange on the tower's inner face (stand)",
      "sleeve journal in the tower bearing (hood)",
      "sleeve rocks on the hex shaft",
-     "spigot in the cheek bearing (hood)",
      "spigot in the cheek bearing (stand)"
     ],
-    "pinion_offset_deg": -0.5085225298272185,
+    "pinion_offset_deg": 2.63187163631024,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.15750050226114634,
+    "tip_clearance_mm": 0.21659379722489208,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.13124999999999998,
-    "mean_total_play_deg": 0.4354166666666666
+    "min_play_deg": 0.31875000000000003,
+    "mean_total_play_deg": 0.6916666666666668
    },
    "tilt_spigot_down": {
-    "tip_deg": -0.19362090335130655,
+    "tip_deg": 0.48496900758748684,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.8307,
-    "catcher_gap_mm": 0.4655,
+    "notch_gap_mm": 0.5967,
+    "catcher_gap_mm": 0.4045,
     "pitch_point_mm": [
-     -0.3544,
-     0.1377,
-     -0.4895
+     -0.3354,
+     0.0,
+     -0.0267
     ],
-    "end_float_mm": 0.1941,
-    "tilt_deg": -2.7568,
-    "yaw_deg": -0.5701,
-    "pinion_rock_deg": 0.6498,
-    "sleeve_rock_deg": 0.7814,
-    "sleeve_slide_mm": -0.2,
-    "hood_shift_mm": [
-     0.1344,
-     0.2111,
-     -0.2192
-    ],
-    "hood_turn_deg": [
-     -0.0254,
-     -0.044,
-     -1.0143
-    ],
+    "end_float_mm": 0.0139,
+    "tilt_deg": -1.7556,
+    "yaw_deg": -0.0,
+    "pinion_rock_deg": 0.6277,
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0,
     "limited_by": [
-     "hood on its cap pin",
-     "hood on the tower's jaws, ramp and notch block",
      "pinion end face on the cheek (stand)",
-     "pinion hub on the sleeve flange",
      "pinion rocks on the hex shaft",
-     "sleeve flange on the tower's inner face (hood)",
-     "sleeve journal in the tower bearing (hood)",
      "sleeve journal in the tower bearing (stand)",
      "sleeve rocks on the hex shaft",
      "spigot in the cheek bearing (hood)"
     ],
-    "pinion_offset_deg": 0.8139560921279279,
+    "pinion_offset_deg": 2.3170205610805183,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.5014912736796265,
+    "tip_clearance_mm": 0.4567405535242097,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.825,
-    "mean_total_play_deg": 1.8499999999999999
+    "min_play_deg": 0.8125,
+    "mean_total_play_deg": 1.6854166666666668
    },
    "yaw_plus": {
-    "tip_deg": 0.12374448937484914,
+    "tip_deg": 0.21853291064754096,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.6541,
-    "catcher_gap_mm": 0.4784,
+    "notch_gap_mm": 0.7217,
+    "catcher_gap_mm": 0.4523,
     "pitch_point_mm": [
-     0.1435,
-     0.1166,
-     0.1326
+     0.0795,
+     -0.0269,
+     0.0
     ],
-    "end_float_mm": 0.1435,
+    "end_float_mm": 0.0795,
     "tilt_deg": -0.0,
-    "yaw_deg": 2.5918,
+    "yaw_deg": 1.7548,
     "pinion_rock_deg": 0.6277,
-    "sleeve_rock_deg": 0.0038,
-    "sleeve_slide_mm": -0.2,
-    "hood_shift_mm": [
-     0.0936,
-     0.2346,
-     0.409
-    ],
-    "hood_turn_deg": [
-     0.1722,
-     -0.4609,
-     0.4609
-    ],
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.027,
     "limited_by": [
-     "hood on its cap pin",
-     "hood on the tower's jaws, ramp and notch block",
      "pinion end face on the cheek (hood)",
-     "pinion end face on the cheek (stand)",
-     "pinion hub on the sleeve flange",
      "pinion rocks on the hex shaft",
      "sleeve flange on the tower's inner face (stand)",
      "sleeve journal in the tower bearing (hood)",
      "sleeve rocks on the hex shaft",
-     "spigot in the cheek bearing (hood)",
      "spigot in the cheek bearing (stand)"
     ],
-    "pinion_offset_deg": 0.5018073707344526,
+    "pinion_offset_deg": 2.3712379550788802,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.3584273336119076,
+    "tip_clearance_mm": 0.36168904506818766,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.26249999999999996,
-    "mean_total_play_deg": 0.61875
+    "min_play_deg": 0.5,
+    "mean_total_play_deg": 1.1500000000000001
    },
    "yaw_minus": {
-    "tip_deg": -0.08583785073948533,
+    "tip_deg": 0.21821171870308415,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.786,
-    "catcher_gap_mm": 0.4854,
+    "notch_gap_mm": 0.7219,
+    "catcher_gap_mm": 0.4524,
     "pitch_point_mm": [
-     0.1882,
-     0.5005,
-     -0.0641
+     0.0794,
+     0.0266,
+     0.0
     ],
-    "end_float_mm": 0.2536,
-    "tilt_deg": -0.3284,
-    "yaw_deg": -2.8284,
-    "pinion_rock_deg": 0.6433,
-    "sleeve_rock_deg": 0.7814,
-    "sleeve_slide_mm": -0.2,
-    "hood_shift_mm": [
-     0.0373,
-     0.25,
-     0.287
-    ],
-    "hood_turn_deg": [
-     0.268,
-     0.3115,
-     -0.9518
-    ],
+    "end_float_mm": 0.0794,
+    "tilt_deg": -0.0,
+    "yaw_deg": -1.754,
+    "pinion_rock_deg": 0.6277,
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0268,
     "limited_by": [
-     "hood on its cap pin",
-     "hood on the tower's jaws, ramp and notch block",
      "pinion end face on the cheek (stand)",
-     "pinion hub on the sleeve flange",
      "pinion rocks on the hex shaft",
      "sleeve flange on the tower's inner face (hood)",
-     "sleeve journal in the tower bearing (hood)",
      "sleeve journal in the tower bearing (stand)",
      "sleeve rocks on the hex shaft",
      "spigot in the cheek bearing (hood)"
     ],
-    "pinion_offset_deg": 2.5657335107978607,
-    "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.38693636058322517,
+    "pinion_offset_deg": 2.6403496177549117,
+    "lip_interference_mm3": 3.7390808869478585e-05,
+    "tip_clearance_mm": 0.3630258444165103,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.11875000000000002,
-    "mean_total_play_deg": 0.33958333333333335
+    "min_play_deg": 0.31250000000000006,
+    "mean_total_play_deg": 0.7395833333333334
    },
    "crank_in": {
-    "tip_deg": 0.0500019227447536,
+    "tip_deg": 0.2868267478007194,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.7111,
-    "catcher_gap_mm": 0.492,
+    "notch_gap_mm": 0.6928,
+    "catcher_gap_mm": 0.44,
     "pitch_point_mm": [
      -0.1998,
      0.0,
      0.0
     ],
     "end_float_mm": -0.1998,
-    "tilt_deg": -0.0,
-    "yaw_deg": -0.0,
+    "tilt_deg": 0.0,
+    "yaw_deg": 0.0,
     "pinion_rock_deg": 0.0,
     "sleeve_rock_deg": 0.0,
     "sleeve_slide_mm": -0.0,
-    "hood_shift_mm": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "hood_turn_deg": [
-     0.0,
-     0.0,
-     0.0
-    ],
     "limited_by": [
      "pinion end face on the cheek (hood)",
      "pinion end face on the cheek (stand)"
     ],
-    "pinion_offset_deg": -0.04012092109307606,
+    "pinion_offset_deg": 2.457594665129754,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.35819128699190045,
+    "tip_clearance_mm": 0.35532118605062013,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
     "min_play_deg": 0.55625,
-    "mean_total_play_deg": 1.1500000000000001
+    "mean_total_play_deg": 1.1604166666666667
    },
    "crank_out": {
-    "tip_deg": -0.09274098318331578,
+    "tip_deg": 0.1431971751417821,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.7889,
-    "catcher_gap_mm": 0.4841,
+    "notch_gap_mm": 0.7544,
+    "catcher_gap_mm": 0.466,
     "pitch_point_mm": [
      0.3996,
      0.0,
      0.0
     ],
     "end_float_mm": 0.3996,
-    "tilt_deg": -0.0,
-    "yaw_deg": -0.0,
+    "tilt_deg": 0.0,
+    "yaw_deg": 0.0,
     "pinion_rock_deg": 0.0,
     "sleeve_rock_deg": 0.0,
     "sleeve_slide_mm": -0.1996,
-    "hood_shift_mm": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "hood_turn_deg": [
-     0.0,
-     0.0,
-     0.0
-    ],
     "limited_by": [
      "pinion hub on the sleeve flange",
      "sleeve flange on the tower's inner face (hood)",
      "sleeve flange on the tower's inner face (stand)"
     ],
-    "pinion_offset_deg": 0.04708801328524141,
+    "pinion_offset_deg": 2.555875831333213,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.35255871943178685,
+    "tip_clearance_mm": 0.3543992752271946,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.56875,
-    "mean_total_play_deg": 1.1666666666666667
+    "min_play_deg": 0.55625,
+    "mean_total_play_deg": 1.15625
    },
    "tilt_spigot_up_in": {
-    "tip_deg": -0.2648357261064836,
+    "tip_deg": 0.1267055919410095,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.8595,
-    "catcher_gap_mm": 0.4527,
+    "notch_gap_mm": 0.7617,
+    "catcher_gap_mm": 0.4691,
     "pitch_point_mm": [
-     0.2788,
-     -0.0273,
-     -0.039
+     0.2403,
+     0.0,
+     0.0479
     ],
-    "end_float_mm": -0.0684,
-    "tilt_deg": 1.745,
-    "yaw_deg": 1.1343,
-    "pinion_rock_deg": 0.6498,
+    "end_float_mm": -0.0043,
+    "tilt_deg": 1.2289,
+    "yaw_deg": 0.0,
+    "pinion_rock_deg": 0.6277,
     "sleeve_rock_deg": 0.0,
     "sleeve_slide_mm": -0.0,
-    "hood_shift_mm": [
-     -0.1999,
-     0.1267,
-     -0.1267
-    ],
-    "hood_turn_deg": [
-     -0.0397,
-     0.0,
-     0.0
-    ],
     "limited_by": [
-     "hood on its cap pin",
-     "hood on the tower's jaws, ramp and notch block",
      "pinion end face on the cheek (hood)",
-     "pinion end face on the cheek (stand)",
-     "pinion rocks on the hex shaft",
-     "sleeve flange on the tower's inner face (hood)",
-     "sleeve journal in the tower bearing (hood)",
-     "sleeve rocks on the hex shaft",
-     "spigot in the cheek bearing (stand)"
+     "pinion rocks on the hex shaft"
     ],
-    "pinion_offset_deg": 0.023221678650598494,
+    "pinion_offset_deg": 2.565529641212622,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.22398712944572013,
+    "tip_clearance_mm": 0.26325450807656003,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.25625,
-    "mean_total_play_deg": 0.6583333333333333
+    "min_play_deg": 0.40625,
+    "mean_total_play_deg": 0.8729166666666668
    },
    "tilt_spigot_up_out": {
-    "tip_deg": -0.2697115620366676,
+    "tip_deg": 0.04219176856027089,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.8615,
-    "catcher_gap_mm": 0.4518,
+    "notch_gap_mm": 0.7991,
+    "catcher_gap_mm": 0.4745,
     "pitch_point_mm": [
-     0.7029,
+     0.6441,
      0.0,
-     0.0279
+     0.0479
     ],
-    "end_float_mm": 0.3557,
-    "tilt_deg": 1.745,
-    "yaw_deg": -0.0,
+    "end_float_mm": 0.3996,
+    "tilt_deg": 1.2289,
+    "yaw_deg": 0.0,
     "pinion_rock_deg": 0.6277,
-    "sleeve_rock_deg": 0.7786,
+    "sleeve_rock_deg": 0.5982,
     "sleeve_slide_mm": -0.2,
-    "hood_shift_mm": [
-     0.0,
-     0.0278,
-     -0.0278
-    ],
-    "hood_turn_deg": [
-     0.0,
-     0.0,
-     0.0
-    ],
     "limited_by": [
      "pinion hub on the sleeve flange",
      "pinion rocks on the hex shaft",
-     "sleeve flange on the tower's inner face (stand)",
-     "sleeve journal in the tower bearing (hood)",
-     "sleeve rocks on the hex shaft",
-     "spigot in the cheek bearing (stand)"
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve flange on the tower's inner face (stand)"
     ],
-    "pinion_offset_deg": 0.14528141208789655,
+    "pinion_offset_deg": 2.615737048667878,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.21320094490795632,
+    "tip_clearance_mm": 0.2511934772709379,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.23750000000000004,
-    "mean_total_play_deg": 0.61875
+    "min_play_deg": 0.325,
+    "mean_total_play_deg": 0.7791666666666668
    },
    "tilt_spigot_down_in": {
-    "tip_deg": 0.14628243483499537,
+    "tip_deg": 0.39043088840433215,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.6354,
-    "catcher_gap_mm": 0.4742,
+    "notch_gap_mm": 0.6488,
+    "catcher_gap_mm": 0.4214,
     "pitch_point_mm": [
-     -0.349,
+     -0.2949,
      0.0,
-     -0.1296
+     -0.0481
     ],
-    "end_float_mm": 0.0353,
-    "tilt_deg": -1.9317,
-    "yaw_deg": -0.0,
+    "end_float_mm": -0.0501,
+    "tilt_deg": -1.2302,
+    "yaw_deg": 0.0,
     "pinion_rock_deg": 0.6277,
     "sleeve_rock_deg": 0.0,
     "sleeve_slide_mm": -0.0,
-    "hood_shift_mm": [
-     0.0278,
-     0.0686,
-     -0.0686
-    ],
-    "hood_turn_deg": [
-     0.0,
-     -0.051,
-     -0.051
-    ],
     "limited_by": [
      "pinion end face on the cheek (stand)",
-     "pinion rocks on the hex shaft",
-     "sleeve flange on the tower's inner face (hood)",
-     "sleeve journal in the tower bearing (hood)",
-     "sleeve journal in the tower bearing (stand)",
-     "spigot in the cheek bearing (hood)"
+     "pinion rocks on the hex shaft"
     ],
-    "pinion_offset_deg": -0.09797903053413663,
+    "pinion_offset_deg": 2.3846286563203516,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.46679647064673124,
+    "tip_clearance_mm": 0.4294608824944925,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.8375,
-    "mean_total_play_deg": 1.7562500000000003
+    "min_play_deg": 0.7375,
+    "mean_total_play_deg": 1.5416666666666667
    },
    "tilt_spigot_down_out": {
-    "tip_deg": 0.01916147741514349,
+    "tip_deg": 0.26994217254584246,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.7349,
-    "catcher_gap_mm": 0.4978,
+    "notch_gap_mm": 0.6999,
+    "catcher_gap_mm": 0.4431,
     "pitch_point_mm": [
-     0.0138,
-     0.0359,
-     -0.151
+     0.1548,
+     0.0,
+     -0.0481
     ],
-    "end_float_mm": 0.3982,
-    "tilt_deg": -1.9317,
-    "yaw_deg": -0.3089,
+    "end_float_mm": 0.3996,
+    "tilt_deg": -1.2302,
+    "yaw_deg": 0.0,
     "pinion_rock_deg": 0.6277,
-    "sleeve_rock_deg": 0.8089,
+    "sleeve_rock_deg": 0.5995,
     "sleeve_slide_mm": -0.2,
-    "hood_shift_mm": [
-     0.0945,
-     0.112,
-     -0.112
-    ],
-    "hood_turn_deg": [
-     0.0,
-     0.0,
-     0.0
-    ],
     "limited_by": [
      "pinion hub on the sleeve flange",
      "pinion rocks on the hex shaft",
      "sleeve flange on the tower's inner face (hood)",
-     "sleeve flange on the tower's inner face (stand)",
-     "sleeve journal in the tower bearing (stand)",
-     "sleeve rocks on the hex shaft",
-     "spigot in the cheek bearing (hood)"
+     "sleeve flange on the tower's inner face (stand)"
     ],
-    "pinion_offset_deg": 0.1640843504095376,
+    "pinion_offset_deg": 2.4696554055101085,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.45781550148843814,
+    "tip_clearance_mm": 0.4254755186630739,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.8562500000000001,
-    "mean_total_play_deg": 1.7875000000000003
+    "min_play_deg": 0.7562500000000001,
+    "mean_total_play_deg": 1.5895833333333336
    },
    "float_out_tilt_up": {
-    "tip_deg": -0.18693103684266252,
+    "tip_deg": 0.044325702794328535,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.828,
-    "catcher_gap_mm": 0.4667,
+    "notch_gap_mm": 0.7982,
+    "catcher_gap_mm": 0.4745,
     "pitch_point_mm": [
      0.6803,
      0.0,
@@ -1128,20 +950,10 @@
     ],
     "end_float_mm": 0.3996,
     "tilt_deg": 1.4107,
-    "yaw_deg": -0.0,
+    "yaw_deg": 0.0,
     "pinion_rock_deg": 0.6277,
     "sleeve_rock_deg": 0.78,
     "sleeve_slide_mm": -0.2,
-    "hood_shift_mm": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "hood_turn_deg": [
-     0.0,
-     0.0,
-     0.0
-    ],
     "limited_by": [
      "pinion hub on the sleeve flange",
      "pinion rocks on the hex shaft",
@@ -1150,42 +962,32 @@
      "sleeve rocks on the hex shaft",
      "spigot in the cheek bearing (stand)"
     ],
-    "pinion_offset_deg": 0.10528701518454849,
+    "pinion_offset_deg": 2.6144491873653584,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.23912808040181327,
+    "tip_clearance_mm": 0.23607542888982166,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
     "min_play_deg": 0.28750000000000003,
-    "mean_total_play_deg": 0.7083333333333334
+    "mean_total_play_deg": 0.725
    },
    "float_out_tilt_down": {
-    "tip_deg": 0.03810815247573318,
+    "tip_deg": 0.27252273830898976,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.7203,
-    "catcher_gap_mm": 0.4942,
+    "notch_gap_mm": 0.6988,
+    "catcher_gap_mm": 0.4426,
     "pitch_point_mm": [
-     0.0908,
-     0.0015,
-     -0.0855
+     0.1189,
+     0.0,
+     -0.0691
     ],
     "end_float_mm": 0.3996,
-    "tilt_deg": -1.552,
-    "yaw_deg": -0.0128,
+    "tilt_deg": -1.4107,
+    "yaw_deg": 0.0,
     "pinion_rock_deg": 0.6277,
-    "sleeve_rock_deg": 0.7921,
+    "sleeve_rock_deg": 0.78,
     "sleeve_slide_mm": -0.2,
-    "hood_shift_mm": [
-     0.0261,
-     0.0233,
-     -0.0233
-    ],
-    "hood_turn_deg": [
-     0.0,
-     0.0,
-     0.0
-    ],
     "limited_by": [
      "pinion hub on the sleeve flange",
      "pinion rocks on the hex shaft",
@@ -1194,187 +996,780 @@
      "sleeve rocks on the hex shaft",
      "spigot in the cheek bearing (hood)"
     ],
-    "pinion_offset_deg": -0.025267087222046198,
+    "pinion_offset_deg": 2.4678330085360116,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.43985788017751626,
+    "tip_clearance_mm": 0.43380956593948605,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
-    "min_play_deg": 0.8312499999999999,
-    "mean_total_play_deg": 1.7250000000000003
+    "min_play_deg": 0.7812500000000001,
+    "mean_total_play_deg": 1.6458333333333333
    },
    "float_in_tilt_up": {
-    "tip_deg": 0.049988997989814064,
+    "tip_deg": 0.2865895740005639,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.7111,
-    "catcher_gap_mm": 0.492,
+    "notch_gap_mm": 0.6929,
+    "catcher_gap_mm": 0.4401,
     "pitch_point_mm": [
-     -0.1989,
-     0.0002,
-     0.0005
+     -0.1996,
+     0.0,
+     -0.0
     ],
     "end_float_mm": -0.1998,
-    "tilt_deg": 0.0046,
-    "yaw_deg": 0.0046,
-    "pinion_rock_deg": 0.0046,
+    "tilt_deg": 0.0013,
+    "yaw_deg": 0.0,
+    "pinion_rock_deg": 0.0013,
     "sleeve_rock_deg": 0.0,
     "sleeve_slide_mm": -0.0,
-    "hood_shift_mm": [
-     -0.0008,
-     0.0,
-     0.0
-    ],
-    "hood_turn_deg": [
-     0.0,
-     0.0,
-     0.0
-    ],
     "limited_by": [
      "pinion end face on the cheek (hood)",
      "pinion end face on the cheek (stand)"
     ],
-    "pinion_offset_deg": -0.039305221409386304,
+    "pinion_offset_deg": 2.4577623455524065,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.35787277863396805,
+    "tip_clearance_mm": 0.35523304989082416,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
     "min_play_deg": 0.55625,
-    "mean_total_play_deg": 1.1479166666666667
+    "mean_total_play_deg": 1.1604166666666667
    },
    "float_in_tilt_down": {
-    "tip_deg": 0.05003624828673351,
+    "tip_deg": 0.28713712484355103,
     "on_notch": false,
     "bearer_gap_mm": 0.002,
     "roller_gap_mm": 0.001,
-    "notch_gap_mm": 0.7111,
-    "catcher_gap_mm": 0.492,
+    "notch_gap_mm": 0.6926,
+    "catcher_gap_mm": 0.44,
     "pitch_point_mm": [
      -0.2001,
      0.0,
-     -0.0002
+     0.0001
     ],
     "end_float_mm": -0.1998,
     "tilt_deg": -0.0016,
-    "yaw_deg": -0.0,
-    "pinion_rock_deg": 0.0,
+    "yaw_deg": 0.0,
+    "pinion_rock_deg": 0.0016,
     "sleeve_rock_deg": 0.0,
     "sleeve_slide_mm": -0.0,
-    "hood_shift_mm": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "hood_turn_deg": [
-     0.0,
-     0.0,
-     0.0
-    ],
     "limited_by": [
      "pinion end face on the cheek (hood)",
      "pinion end face on the cheek (stand)"
     ],
-    "pinion_offset_deg": -0.04014173913939289,
+    "pinion_offset_deg": 2.4573752116050263,
     "lip_interference_mm3": 0.0,
-    "tip_clearance_mm": 0.35832700534414214,
+    "tip_clearance_mm": 0.3554365405088506,
     "max_root_interference_mm3": 0.0,
     "max_interference_mm3": 0.0,
     "min_play_deg": 0.55625,
-    "mean_total_play_deg": 1.1520833333333333
+    "mean_total_play_deg": 1.1604166666666667
+   },
+   "comb_030": {
+    "tip_deg": 0.010925636176086545,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.813,
+    "catcher_gap_mm": 0.4746,
+    "pitch_point_mm": [
+     0.4104,
+     -0.0339,
+     0.0118
+    ],
+    "end_float_mm": 0.0824,
+    "tilt_deg": 1.6486,
+    "yaw_deg": 0.653,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0303,
+    "limited_by": [
+     "pinion end face on the cheek (hood)",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve journal in the tower bearing (hood)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (stand)"
+    ],
+    "pinion_offset_deg": 2.4736421784312275,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.22454446511264425,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.33749999999999997,
+    "mean_total_play_deg": 0.7270833333333334
+   },
+   "comb_030_out": {
+    "tip_deg": 0.034783759928189446,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.8024,
+    "catcher_gap_mm": 0.4745,
+    "pitch_point_mm": [
+     0.6805,
+     -0.0183,
+     0.0611
+    ],
+    "end_float_mm": 0.3996,
+    "tilt_deg": 1.4118,
+    "yaw_deg": 0.3761,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.8082,
+    "sleeve_slide_mm": -0.2,
+    "limited_by": [
+     "pinion hub on the sleeve flange",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (stand)"
+    ],
+    "pinion_offset_deg": 2.5329961430740164,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.2355291668141877,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.29375,
+    "mean_total_play_deg": 0.7270833333333334
+   },
+   "comb_060": {
+    "tip_deg": 0.17166203209571215,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.7418,
+    "catcher_gap_mm": 0.4608,
+    "pitch_point_mm": [
+     0.2147,
+     -0.0092,
+     0.0386
+    ],
+    "end_float_mm": 0.0823,
+    "tilt_deg": 0.6655,
+    "yaw_deg": 1.6424,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0302,
+    "limited_by": [
+     "pinion end face on the cheek (hood)",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve journal in the tower bearing (hood)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (stand)"
+    ],
+    "pinion_offset_deg": 2.502517836934061,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.3057972345924857,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.4625000000000001,
+    "mean_total_play_deg": 1.008333333333333
+   },
+   "comb_060_out": {
+    "tip_deg": 0.11556276760070601,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.7666,
+    "catcher_gap_mm": 0.4711,
+    "pitch_point_mm": [
+     0.4744,
+     -0.0614,
+     0.0183
+    ],
+    "end_float_mm": 0.3996,
+    "tilt_deg": 0.376,
+    "yaw_deg": 1.4118,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.8082,
+    "sleeve_slide_mm": -0.2,
+    "limited_by": [
+     "pinion hub on the sleeve flange",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (stand)"
+    ],
+    "pinion_offset_deg": 2.268031426451809,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.3211336873443561,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.48125000000000007,
+    "mean_total_play_deg": 1.0229166666666667
+   },
+   "comb_120": {
+    "tip_deg": 0.28925363813545474,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.6917,
+    "catcher_gap_mm": 0.4396,
+    "pitch_point_mm": [
+     -0.0367,
+     -0.0335,
+     -0.0216
+    ],
+    "end_float_mm": 0.0894,
+    "tilt_deg": -0.6336,
+    "yaw_deg": 1.7028,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0427,
+    "limited_by": [
+     "pinion end face on the cheek (hood)",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve journal in the tower bearing (hood)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (hood)",
+     "spigot in the cheek bearing (stand)"
+    ],
+    "pinion_offset_deg": 2.278342175598251,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.4051128480394369,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.5499999999999999,
+    "mean_total_play_deg": 1.2604166666666667
+   },
+   "comb_120_out": {
+    "tip_deg": 0.17613277334564312,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.7398,
+    "catcher_gap_mm": 0.4599,
+    "pitch_point_mm": [
+     0.3248,
+     -0.0692,
+     -0.0183
+    ],
+    "end_float_mm": 0.3996,
+    "tilt_deg": -0.3759,
+    "yaw_deg": 1.4119,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.8082,
+    "sleeve_slide_mm": -0.2,
+    "limited_by": [
+     "pinion hub on the sleeve flange",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (stand)"
+    ],
+    "pinion_offset_deg": 2.184342844853766,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.3866727200448993,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.6000000000000001,
+    "mean_total_play_deg": 1.2437500000000001
+   },
+   "comb_150": {
+    "tip_deg": 0.4849839559333315,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.5967,
+    "catcher_gap_mm": 0.4045,
+    "pitch_point_mm": [
+     -0.2662,
+     -0.0336,
+     -0.0058
+    ],
+    "end_float_mm": 0.072,
+    "tilt_deg": -1.6996,
+    "yaw_deg": 0.6382,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0252,
+    "limited_by": [
+     "pinion end face on the cheek (stand)",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve journal in the tower bearing (hood)",
+     "sleeve journal in the tower bearing (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (hood)"
+    ],
+    "pinion_offset_deg": 2.1387240747619254,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.45404548049010107,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.8062499999999999,
+    "mean_total_play_deg": 1.6958333333333335
+   },
+   "comb_150_out": {
+    "tip_deg": 0.2825690079480167,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.6946,
+    "catcher_gap_mm": 0.4408,
+    "pitch_point_mm": [
+     0.1187,
+     -0.0183,
+     -0.0609
+    ],
+    "end_float_mm": 0.3996,
+    "tilt_deg": -1.4118,
+    "yaw_deg": 0.376,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.8082,
+    "sleeve_slide_mm": -0.2,
+    "limited_by": [
+     "pinion hub on the sleeve flange",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (hood)"
+    ],
+    "pinion_offset_deg": 2.3642349697277085,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.4339389958128253,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.7937500000000002,
+    "mean_total_play_deg": 1.6583333333333332
+   },
+   "comb_210": {
+    "tip_deg": 0.46994898568370724,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.6086,
+    "catcher_gap_mm": 0.4072,
+    "pitch_point_mm": [
+     -0.2608,
+     0.0322,
+     -0.012
+    ],
+    "end_float_mm": 0.0676,
+    "tilt_deg": -1.6506,
+    "yaw_deg": -0.6501,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0157,
+    "limited_by": [
+     "pinion end face on the cheek (stand)",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve journal in the tower bearing (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (hood)"
+    ],
+    "pinion_offset_deg": 2.4985098184099606,
+    "lip_interference_mm3": 2.5855473701216e-07,
+    "tip_clearance_mm": 0.4505329142131774,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.66875,
+    "mean_total_play_deg": 1.5270833333333336
+   },
+   "comb_210_out": {
+    "tip_deg": 0.2820949713732657,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.6948,
+    "catcher_gap_mm": 0.4409,
+    "pitch_point_mm": [
+     0.1187,
+     0.0183,
+     -0.0611
+    ],
+    "end_float_mm": 0.3996,
+    "tilt_deg": -1.4118,
+    "yaw_deg": -0.376,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.8082,
+    "sleeve_slide_mm": -0.2,
+    "limited_by": [
+     "pinion hub on the sleeve flange",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (hood)"
+    ],
+    "pinion_offset_deg": 2.5575056078763523,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.43367999661174744,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.70625,
+    "mean_total_play_deg": 1.5770833333333334
+   },
+   "comb_240": {
+    "tip_deg": 0.27388534344365334,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.6983,
+    "catcher_gap_mm": 0.4424,
+    "pitch_point_mm": [
+     -0.0555,
+     0.0057,
+     -0.0438
+    ],
+    "end_float_mm": 0.0815,
+    "tilt_deg": -0.6889,
+    "yaw_deg": -1.6277,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0291,
+    "limited_by": [
+     "pinion end face on the cheek (stand)",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve journal in the tower bearing (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (hood)"
+    ],
+    "pinion_offset_deg": 2.505243066639926,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.40438497590642153,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.38750000000000007,
+    "mean_total_play_deg": 1.0250000000000001
+   },
+   "comb_240_out": {
+    "tip_deg": 0.1753518845420488,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.7401,
+    "catcher_gap_mm": 0.4601,
+    "pitch_point_mm": [
+     0.3248,
+     0.0609,
+     -0.0183
+    ],
+    "end_float_mm": 0.3996,
+    "tilt_deg": -0.3761,
+    "yaw_deg": -1.4118,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.8082,
+    "sleeve_slide_mm": -0.2,
+    "limited_by": [
+     "pinion hub on the sleeve flange",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (hood)"
+    ],
+    "pinion_offset_deg": 2.8476366505429564,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.3857517710514522,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.4,
+    "mean_total_play_deg": 0.9791666666666666
+   },
+   "comb_300": {
+    "tip_deg": 0.1713868703786522,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.7419,
+    "catcher_gap_mm": 0.4608,
+    "pitch_point_mm": [
+     0.2199,
+     0.0027,
+     0.04
+    ],
+    "end_float_mm": 0.0885,
+    "tilt_deg": 0.6604,
+    "yaw_deg": -1.6863,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0413,
+    "limited_by": [
+     "pinion end face on the cheek (stand)",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve journal in the tower bearing (hood)",
+     "sleeve journal in the tower bearing (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (hood)"
+    ],
+    "pinion_offset_deg": 2.5430104362011585,
+    "lip_interference_mm3": 5.708016019994219e-06,
+    "tip_clearance_mm": 0.30855782677869875,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.23125000000000004,
+    "mean_total_play_deg": 0.5770833333333333
+   },
+   "comb_300_out": {
+    "tip_deg": 0.11516829973543306,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.7668,
+    "catcher_gap_mm": 0.4712,
+    "pitch_point_mm": [
+     0.4744,
+     0.0611,
+     0.0183
+    ],
+    "end_float_mm": 0.3996,
+    "tilt_deg": 0.3761,
+    "yaw_deg": -1.4118,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.8082,
+    "sleeve_slide_mm": -0.2,
+    "limited_by": [
+     "pinion hub on the sleeve flange",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (hood)"
+    ],
+    "pinion_offset_deg": 2.874875606332787,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.32433025330948134,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.31875000000000003,
+    "mean_total_play_deg": 0.6958333333333333
+   },
+   "comb_330": {
+    "tip_deg": 0.02559198050833058,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.8065,
+    "catcher_gap_mm": 0.4745,
+    "pitch_point_mm": [
+     0.4293,
+     0.0267,
+     0.032
+    ],
+    "end_float_mm": 0.0898,
+    "tilt_deg": 1.7065,
+    "yaw_deg": -0.6303,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.0,
+    "sleeve_slide_mm": -0.0434,
+    "limited_by": [
+     "pinion end face on the cheek (hood)",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve journal in the tower bearing (hood)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (hood)",
+     "spigot in the cheek bearing (stand)"
+    ],
+    "pinion_offset_deg": 2.750429821561469,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.2208985251566777,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.25625,
+    "mean_total_play_deg": 0.5916666666666666
+   },
+   "comb_330_out": {
+    "tip_deg": 0.04428510669965832,
+    "on_notch": false,
+    "bearer_gap_mm": 0.002,
+    "roller_gap_mm": 0.001,
+    "notch_gap_mm": 0.7982,
+    "catcher_gap_mm": 0.4745,
+    "pitch_point_mm": [
+     0.6805,
+     0.0183,
+     0.0692
+    ],
+    "end_float_mm": 0.3996,
+    "tilt_deg": 1.4119,
+    "yaw_deg": -0.376,
+    "pinion_rock_deg": 0.6498,
+    "sleeve_rock_deg": 0.8082,
+    "sleeve_slide_mm": -0.2,
+    "limited_by": [
+     "pinion hub on the sleeve flange",
+     "pinion rocks on the hex shaft",
+     "sleeve flange on the tower's inner face (hood)",
+     "sleeve flange on the tower's inner face (stand)",
+     "sleeve rocks on the hex shaft",
+     "spigot in the cheek bearing (stand)"
+    ],
+    "pinion_offset_deg": 2.701626080981145,
+    "lip_interference_mm3": 0.0,
+    "tip_clearance_mm": 0.23638349217419388,
+    "max_root_interference_mm3": 0.0,
+    "max_interference_mm3": 0.0,
+    "min_play_deg": 0.28750000000000003,
+    "mean_total_play_deg": 0.7062500000000002
    }
   },
-  "worst_case": "yaw_minus",
+  "worst_case": "comb_300",
   "envelope_mm": 0.05,
   "max_interference_mm3": 0.0,
-  "max_lip_interference_mm3": 0.0,
-  "min_tip_clearance_mm": 0.15750050226114634,
-  "min_notch_gap_mm": 0.3531,
+  "max_lip_interference_mm3": 3.898372541528218e-05,
+  "min_tip_clearance_mm": 0.21659379722489208,
+  "min_notch_gap_mm": 0.3933,
+  "min_catcher_gap_mm": 0.3584,
   "tip_required_mm": 0.1,
   "on_notch": [],
-  "min_play_deg": 0.11875000000000002
+  "min_play_deg": 0.23125000000000004
  },
  "surfaces": {
   "cases": {
    "nominal": {
-    "min_mm": 0.3041258962694245,
-    "worst": "RNG-01:rest vs ROL-02:rest"
-   },
-   "crank_up": {
-    "min_mm": 0.30689735947010705,
-    "worst": "RNG-01:rest vs ROL-02:rest"
-   },
-   "crank_down": {
-    "min_mm": 0.3014455002842255,
-    "worst": "RNG-01:lip vs ROL-02:rest"
-   },
-   "crank_side_plus": {
-    "min_mm": 0.3197468338965665,
-    "worst": "RNG-01:rest vs ROL-02:rest"
-   },
-   "crank_side_minus": {
-    "min_mm": 0.31645158374047355,
+    "min_mm": 0.3041258962694254,
     "worst": "RNG-01:rest vs ROL-01:rest"
    },
+   "crank_up": {
+    "min_mm": 0.2976489136940042,
+    "worst": "ROL-02:rest vs RNG-01:rest"
+   },
+   "crank_down": {
+    "min_mm": 0.313260945304647,
+    "worst": "ROL-02:rest vs RNG-01:lip"
+   },
+   "crank_side_plus": {
+    "min_mm": 0.3062413756886207,
+    "worst": "RNG-01:rest vs ROL-01:rest"
+   },
+   "crank_side_minus": {
+    "min_mm": 0.3052258215468655,
+    "worst": "RNG-01:rest vs ROL-02:rest"
+   },
    "tilt_spigot_up": {
-    "min_mm": 0.31062804507109676,
-    "worst": "RNG-01:lip vs ROL-02:rest"
+    "min_mm": 0.31549888724971364,
+    "worst": "RNG-01:rest vs ROL-02:rest"
    },
    "tilt_spigot_down": {
-    "min_mm": 0.3052712019711374,
+    "min_mm": 0.23465142439065,
     "worst": "RNG-01:teeth vs PNN-01:bearer"
    },
    "yaw_plus": {
-    "min_mm": 0.3134332685082818,
-    "worst": "ROL-02:rest vs RNG-01:rest"
-   },
-   "yaw_minus": {
-    "min_mm": 0.32174152274181783,
-    "worst": "ROL-01:rest vs RNG-01:rest"
-   },
-   "crank_in": {
-    "min_mm": 0.31574304703706757,
-    "worst": "ROL-02:rest vs RNG-01:rest"
-   },
-   "crank_out": {
-    "min_mm": 0.32014238948604545,
-    "worst": "RNG-01:rest vs ROL-01:rest"
-   },
-   "tilt_spigot_up_in": {
-    "min_mm": 0.31576136197729093,
-    "worst": "ROL-02:rest vs RNG-01:lip"
-   },
-   "tilt_spigot_up_out": {
-    "min_mm": 0.316168216043486,
-    "worst": "ROL-02:rest vs RNG-01:lip"
-   },
-   "tilt_spigot_down_in": {
-    "min_mm": 0.3137628181071162,
+    "min_mm": 0.30780635333550516,
     "worst": "RNG-01:rest vs ROL-02:rest"
    },
+   "yaw_minus": {
+    "min_mm": 0.3082085005244532,
+    "worst": "ROL-02:rest vs RNG-01:rest"
+   },
+   "crank_in": {
+    "min_mm": 0.3066617341312392,
+    "worst": "RNG-01:rest vs ROL-02:rest"
+   },
+   "crank_out": {
+    "min_mm": 0.3102539484943138,
+    "worst": "RNG-01:rest vs ROL-02:rest"
+   },
+   "tilt_spigot_up_in": {
+    "min_mm": 0.3109326100842238,
+    "worst": "ROL-02:rest vs RNG-01:rest"
+   },
+   "tilt_spigot_up_out": {
+    "min_mm": 0.3144050719137057,
+    "worst": "RNG-01:rest vs ROL-02:rest"
+   },
+   "tilt_spigot_down_in": {
+    "min_mm": 0.28349917341987596,
+    "worst": "PNN-01:bearer vs RNG-01:teeth"
+   },
    "tilt_spigot_down_out": {
-    "min_mm": 0.31999532674505426,
-    "worst": "RNG-01:rest vs ROL-01:rest"
+    "min_mm": 0.30699588034932423,
+    "worst": "RNG-01:rest vs ROL-02:rest"
    },
    "float_out_tilt_up": {
-    "min_mm": 0.31804980814564554,
-    "worst": "RNG-01:lip vs ROL-02:rest"
+    "min_mm": 0.3143175318175638,
+    "worst": "RNG-01:rest vs ROL-02:rest"
    },
    "float_out_tilt_down": {
-    "min_mm": 0.3173635298892913,
-    "worst": "ROL-01:rest vs RNG-01:rest"
+    "min_mm": 0.3069447227853995,
+    "worst": "ROL-02:rest vs RNG-01:rest"
    },
    "float_in_tilt_up": {
-    "min_mm": 0.31573894074871256,
+    "min_mm": 0.30666643721496856,
     "worst": "RNG-01:rest vs ROL-02:rest"
    },
    "float_in_tilt_down": {
-    "min_mm": 0.3157420267450529,
+    "min_mm": 0.3066555794882049,
     "worst": "RNG-01:rest vs ROL-02:rest"
+   },
+   "comb_030": {
+    "min_mm": 0.31546003432832714,
+    "worst": "ROL-02:rest vs RNG-01:rest"
+   },
+   "comb_030_out": {
+    "min_mm": 0.314586974806087,
+    "worst": "RNG-01:rest vs ROL-02:rest"
+   },
+   "comb_060": {
+    "min_mm": 0.3090286557737868,
+    "worst": "ROL-02:rest vs RNG-01:rest"
+   },
+   "comb_060_out": {
+    "min_mm": 0.3109266733861199,
+    "worst": "ROL-02:rest vs RNG-01:rest"
+   },
+   "comb_120": {
+    "min_mm": 0.3063326552542813,
+    "worst": "RNG-01:rest vs ROL-02:rest"
+   },
+   "comb_120_out": {
+    "min_mm": 0.3083420333085847,
+    "worst": "RNG-01:rest vs ROL-02:rest"
+   },
+   "comb_150": {
+    "min_mm": 0.30242039856405933,
+    "worst": "ROL-02:rest vs RNG-01:rest"
+   },
+   "comb_150_out": {
+    "min_mm": 0.30659657966484233,
+    "worst": "RNG-01:rest vs ROL-02:rest"
+   },
+   "comb_210": {
+    "min_mm": 0.26393273584781457,
+    "worst": "RNG-01:teeth vs PNN-01:bearer"
+   },
+   "comb_210_out": {
+    "min_mm": 0.3068973467426354,
+    "worst": "ROL-02:rest vs RNG-01:rest"
+   },
+   "comb_240": {
+    "min_mm": 0.3069753543392296,
+    "worst": "ROL-02:rest vs RNG-01:rest"
+   },
+   "comb_240_out": {
+    "min_mm": 0.30934323875767217,
+    "worst": "RNG-01:rest vs ROL-02:rest"
+   },
+   "comb_300": {
+    "min_mm": 0.30909859661421296,
+    "worst": "RNG-01:rest vs ROL-02:rest"
+   },
+   "comb_300_out": {
+    "min_mm": 0.311792583025554,
+    "worst": "RNG-01:rest vs ROL-01:rest"
+   },
+   "comb_330": {
+    "min_mm": 0.31524969776205886,
+    "worst": "ROL-02:rest vs RNG-01:rest"
+   },
+   "comb_330_out": {
+    "min_mm": 0.31443589433940505,
+    "worst": "ROL-02:rest vs RNG-01:rest"
    }
   },
   "nominal_rows": {
    "ROL-01:groove vs RNG-01:teeth": {
-    "distance_mm": 2.3013123393785784,
+    "distance_mm": 2.3013123393785886,
     "at": [
      -39.4,
      -1.75,
@@ -1383,7 +1778,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-01:groove vs RNG-01:lip": {
-    "distance_mm": 0.3115119607632989,
+    "distance_mm": 0.31151196076331134,
     "at": [
      -39.4,
      -1.75,
@@ -1392,7 +1787,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-01:groove vs RNG-01:rest": {
-    "distance_mm": 0.3074392281930073,
+    "distance_mm": 0.3074392281930215,
     "at": [
      -39.4,
      -5.57,
@@ -1401,7 +1796,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-01:rest vs RNG-01:rim": {
-    "distance_mm": 0.3074581935427676,
+    "distance_mm": 0.3074581935427818,
     "at": [
      -39.4,
      -5.57,
@@ -1410,7 +1805,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-01:rest vs RNG-01:teeth": {
-    "distance_mm": 2.0582707997397374,
+    "distance_mm": 2.0582707997397494,
     "at": [
      -39.4,
      -1.47,
@@ -1419,7 +1814,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-01:rest vs RNG-01:lip": {
-    "distance_mm": 0.3097733873039107,
+    "distance_mm": 0.30977338730392484,
     "at": [
      -39.4,
      -1.47,
@@ -1428,7 +1823,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-01:rest vs RNG-01:rest": {
-    "distance_mm": 0.3041258962694394,
+    "distance_mm": 0.30412589626945363,
     "at": [
      -39.4,
      -5.78,
@@ -1500,7 +1895,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-02:groove vs RNG-01:teeth": {
-    "distance_mm": 2.3013123393785833,
+    "distance_mm": 2.301312339378594,
     "at": [
      39.4,
      -1.75,
@@ -1509,7 +1904,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-02:groove vs RNG-01:lip": {
-    "distance_mm": 0.3115119607633113,
+    "distance_mm": 0.3115119607633255,
     "at": [
      39.4,
      -1.75,
@@ -1518,7 +1913,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-02:groove vs RNG-01:rest": {
-    "distance_mm": 0.3074392281930002,
+    "distance_mm": 0.3074392281930144,
     "at": [
      39.4,
      -5.57,
@@ -1527,7 +1922,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-02:rest vs RNG-01:rim": {
-    "distance_mm": 0.30745819354276044,
+    "distance_mm": 0.3074581935427747,
     "at": [
      39.4,
      -5.57,
@@ -1536,7 +1931,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-02:rest vs RNG-01:teeth": {
-    "distance_mm": 2.0582707997397427,
+    "distance_mm": 2.058270799739755,
     "at": [
      39.4,
      -1.47,
@@ -1545,7 +1940,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-02:rest vs RNG-01:lip": {
-    "distance_mm": 0.30977338730391774,
+    "distance_mm": 0.30977338730393195,
     "at": [
      39.4,
      -1.47,
@@ -1554,7 +1949,7 @@
     "phi_deg": 6.302535746439055
    },
    "ROL-02:rest vs RNG-01:rest": {
-    "distance_mm": 0.3041258962694323,
+    "distance_mm": 0.3041258962694465,
     "at": [
      39.4,
      -5.78,
@@ -1563,7 +1958,7 @@
     "phi_deg": 6.302535746439055
    },
    "RNG-01:rim vs ROL-02:rest": {
-    "distance_mm": 0.30745819354274706,
+    "distance_mm": 0.3074581935427671,
     "at": [
      39.21,
      -5.4,
@@ -1572,7 +1967,7 @@
     "phi_deg": 6.302535746439055
    },
    "RNG-01:teeth vs ROL-02:groove": {
-    "distance_mm": 2.30131233937857,
+    "distance_mm": 2.301312339378581,
     "at": [
      38.32,
      0.28,
@@ -1581,7 +1976,7 @@
     "phi_deg": 6.302535746439055
    },
    "RNG-01:teeth vs ROL-02:rest": {
-    "distance_mm": 2.0582707997397294,
+    "distance_mm": 2.058270799739742,
     "at": [
      38.32,
      0.28,
@@ -1590,7 +1985,7 @@
     "phi_deg": 6.302535746439055
    },
    "RNG-01:lip vs ROL-02:groove": {
-    "distance_mm": 0.3115119607632951,
+    "distance_mm": 0.31151196076331517,
     "at": [
      39.21,
      -1.58,
@@ -1599,7 +1994,7 @@
     "phi_deg": 6.302535746439055
    },
    "RNG-01:lip vs ROL-02:rest": {
-    "distance_mm": 0.309773387303907,
+    "distance_mm": 0.309773387303917,
     "at": [
      39.21,
      -1.3,
@@ -1608,7 +2003,7 @@
     "phi_deg": 6.302535746439055
    },
    "RNG-01:rest vs ROL-02:groove": {
-    "distance_mm": 0.3074392281929924,
+    "distance_mm": 0.30743922819300784,
     "at": [
      39.21,
      -5.4,
@@ -1617,7 +2012,7 @@
     "phi_deg": 6.302535746439055
    },
    "RNG-01:rest vs ROL-02:rest": {
-    "distance_mm": 0.3041258962694245,
+    "distance_mm": 0.3041258962694399,
     "at": [
      39.21,
      -5.62,
@@ -1635,13 +2030,13 @@
     "phi_deg": 13.178029288008934
    },
    "PNN-01:teeth vs RNG-01:lip": {
-    "distance_mm": 0.8420565819187352,
+    "distance_mm": 0.8800516890428994,
     "at": [
-     60.25,
-     33.99,
-     61.91
+     59.07,
+     32.95,
+     62.53
     ],
-    "phi_deg": 6.302535746439055
+    "phi_deg": 13.178029288008934
    },
    "PNN-01:teeth vs RNG-01:rest": {
     "distance_mm": 0.6753564591306994,
@@ -1761,13 +2156,13 @@
     "phi_deg": 0.0
    },
    "RNG-01:lip vs PNN-01:teeth": {
-    "distance_mm": 0.8420565819187386,
+    "distance_mm": 0.8800516890429001,
     "at": [
-     60.99,
-     33.71,
-     62.2
+     59.69,
+     32.5,
+     62.96
     ],
-    "phi_deg": 6.302535746439055
+    "phi_deg": 13.178029288008934
    },
    "RNG-01:lip vs PNN-01:rest": {
     "distance_mm": 0.7772942580812205,
@@ -1806,7 +2201,7 @@
     "phi_deg": 13.178029288008934
    }
   },
-  "min_mm": 0.3014455002842255,
+  "min_mm": 0.23465142439065,
   "required_mm": 0.2,
   "method": "FCL distance on 0.01 mm tessellations of exact zone sub-solids"
  },
@@ -1817,96 +2212,160 @@
     "against": "hood"
    },
    "crank_up": {
-    "min_mm": 0.3059103326327318,
+    "min_mm": 0.35611766493838815,
     "against": "tower"
    },
    "crank_down": {
-    "min_mm": 0.36264854637845895,
-    "against": "tower"
+    "min_mm": 0.3233854388424608,
+    "against": "hood"
    },
    "crank_side_plus": {
-    "min_mm": 0.38160395156745813,
-    "against": "tower"
+    "min_mm": 0.3233104840500045,
+    "against": "hood"
    },
    "crank_side_minus": {
-    "min_mm": 0.38040770667884655,
+    "min_mm": 0.32139387480860077,
     "against": "tower"
    },
    "tilt_spigot_up": {
-    "min_mm": 0.26420331413825515,
+    "min_mm": 0.25314867612756264,
     "against": "hood"
    },
    "tilt_spigot_down": {
-    "min_mm": 0.29302860644343137,
+    "min_mm": 0.2505806888373101,
     "against": "tower"
    },
    "yaw_plus": {
-    "min_mm": 0.25234568856288214,
-    "against": "tower"
+    "min_mm": 0.2531163591747013,
+    "against": "hood"
    },
    "yaw_minus": {
-    "min_mm": 0.2371152278673185,
+    "min_mm": 0.25312240190679086,
     "against": "tower"
    },
    "crank_in": {
-    "min_mm": 0.3001500851470169,
+    "min_mm": 0.2502000851470072,
     "against": "hood"
    },
    "crank_out": {
-    "min_mm": 0.7497000035737997,
+    "min_mm": 0.8495998304376826,
     "against": "hood"
    },
    "tilt_spigot_up_in": {
-    "min_mm": 0.260853061274138,
+    "min_mm": 0.2512176653401784,
     "against": "hood"
    },
    "tilt_spigot_up_out": {
-    "min_mm": 0.4565240438206514,
+    "min_mm": 0.6550701394289499,
     "against": "hood"
    },
    "tilt_spigot_down_in": {
-    "min_mm": 0.2982318097368193,
+    "min_mm": 0.24971405047480744,
     "against": "tower"
    },
    "tilt_spigot_down_out": {
-    "min_mm": 0.5313927631162224,
+    "min_mm": 0.6992948621173696,
     "against": "tower"
    },
    "float_out_tilt_up": {
-    "min_mm": 0.6254844942955508,
+    "min_mm": 0.6266885645192632,
     "against": "hood"
    },
    "float_out_tilt_down": {
-    "min_mm": 0.6332572538835962,
+    "min_mm": 0.6768270719876313,
     "against": "tower"
    },
    "float_in_tilt_up": {
-    "min_mm": 0.2999845878057239,
-    "against": "tower"
+    "min_mm": 0.2499991865143597,
+    "against": "hood"
    },
    "float_in_tilt_down": {
-    "min_mm": 0.300000087528403,
+    "min_mm": 0.2500001258459932,
     "against": "tower"
+   },
+   "comb_030": {
+    "min_mm": 0.2531911726035891,
+    "against": "hood"
+   },
+   "comb_030_out": {
+    "min_mm": 0.618828498851013,
+    "against": "hood"
+   },
+   "comb_060": {
+    "min_mm": 0.2532468805367438,
+    "against": "hood"
+   },
+   "comb_060_out": {
+    "min_mm": 0.6188261586298056,
+    "against": "hood"
+   },
+   "comb_120": {
+    "min_mm": 0.25342025474638025,
+    "against": "hood"
+   },
+   "comb_120_out": {
+    "min_mm": 0.6188427364811653,
+    "against": "hood"
+   },
+   "comb_150": {
+    "min_mm": 0.2518423488264299,
+    "against": "tower"
+   },
+   "comb_150_out": {
+    "min_mm": 0.6392554195506406,
+    "against": "tower"
+   },
+   "comb_210": {
+    "min_mm": 0.2520780915247089,
+    "against": "tower"
+   },
+   "comb_210_out": {
+    "min_mm": 0.6392591334749596,
+    "against": "tower"
+   },
+   "comb_240": {
+    "min_mm": 0.2531732961905219,
+    "against": "tower"
+   },
+   "comb_240_out": {
+    "min_mm": 0.6188292426134945,
+    "against": "tower"
+   },
+   "comb_300": {
+    "min_mm": 0.25341279282431795,
+    "against": "tower"
+   },
+   "comb_300_out": {
+    "min_mm": 0.618848991707358,
+    "against": "tower"
+   },
+   "comb_330": {
+    "min_mm": 0.25347181225217075,
+    "against": "hood"
+   },
+   "comb_330_out": {
+    "min_mm": 0.6188540740462126,
+    "against": "hood"
    }
   },
-  "min_mm": 0.2371152278673185,
-  "worst": "yaw_minus",
+  "min_mm": 0.24971405047480744,
+  "worst": "tilt_spigot_down_in",
   "required_mm": 0.2,
   "ok": true,
   "method": "FCL distance on 0.01 mm tessellations: pinion minus spigot and end face, against the stand's tower and the hood"
  },
  "statics": {
-  "rotor_mass_g": 207.51046507865644,
+  "rotor_mass_g": 205.79974602605765,
   "com_rt": [
-   -1.8903065394482261,
-   0.48466513558107327,
-   -13.437451489699153
+   -1.917722535926329,
+   0.47004258320330533,
+   -13.696295936012085
   ],
-  "roller_drag_factor": 0.24572560040069952,
+  "roller_drag_factor": 0.21328657724549166,
   "target_mu": 0.5,
   "com_shift_mm": 2.5,
-  "tooth_friction": "= mu (sign +, 0, -)",
-  "min_seat_force_N": 0.13489166903554273,
+  "tooth_friction": "= mu along the tooth profile (sign +, 0, -)",
+  "min_seat_force_N": 0.1319364481960306,
   "min_seat_required_N": 0.05,
   "cases": {
    "service": {
@@ -1927,13 +2386,13 @@
       "com_dz_mm": -2.5,
       "tooth_sign": 1.0,
       "sense": 1,
-      "critical_mu": 0.86451171875
+      "critical_mu": 0.756328125
      },
      {
       "com_dz_mm": -2.5,
       "tooth_sign": 1.0,
       "sense": -1,
-      "critical_mu": 0.6336718750000001
+      "critical_mu": 0.61419921875
      },
      {
       "com_dz_mm": -2.5,
@@ -1963,13 +2422,13 @@
       "com_dz_mm": 0.0,
       "tooth_sign": 1.0,
       "sense": 1,
-      "critical_mu": 0.7682421875000001
+      "critical_mu": 0.6925000000000001
      },
      {
       "com_dz_mm": 0.0,
       "tooth_sign": 1.0,
       "sense": -1,
-      "critical_mu": 0.59265625
+      "critical_mu": 0.5784960937500001
      },
      {
       "com_dz_mm": 0.0,
@@ -1987,7 +2446,7 @@
       "com_dz_mm": 2.5,
       "tooth_sign": 0.0,
       "sense": 1,
-      "critical_mu": 0.98578125
+      "critical_mu": 1.0
      },
      {
       "com_dz_mm": 2.5,
@@ -1999,13 +2458,13 @@
       "com_dz_mm": 2.5,
       "tooth_sign": 1.0,
       "sense": 1,
-      "critical_mu": 0.6713085937500001
+      "critical_mu": 0.62380859375
      },
      {
       "com_dz_mm": 2.5,
       "tooth_sign": 1.0,
       "sense": -1,
-      "critical_mu": 0.5474609375000001
+      "critical_mu": 0.5387500000000001
      },
      {
       "com_dz_mm": 2.5,
@@ -2024,7 +2483,7 @@
      "com_dz_mm": 2.5,
      "tooth_sign": 1.0,
      "sense": -1,
-     "critical_mu": 0.5474609375000001
+     "critical_mu": 0.5387500000000001
     },
     "nominal_ccw": 1.0,
     "nominal_cw": 1.0
@@ -2053,7 +2512,7 @@
       "com_dz_mm": -2.5,
       "tooth_sign": 1.0,
       "sense": -1,
-      "critical_mu": 0.6336718750000001
+      "critical_mu": 0.61419921875
      },
      {
       "com_dz_mm": -2.5,
@@ -2083,13 +2542,13 @@
       "com_dz_mm": 0.0,
       "tooth_sign": 1.0,
       "sense": 1,
-      "critical_mu": 0.7682421875000001
+      "critical_mu": 1.0
      },
      {
       "com_dz_mm": 0.0,
       "tooth_sign": 1.0,
       "sense": -1,
-      "critical_mu": 0.59265625
+      "critical_mu": 0.5784960937500001
      },
      {
       "com_dz_mm": 0.0,
@@ -2119,13 +2578,13 @@
       "com_dz_mm": 2.5,
       "tooth_sign": 1.0,
       "sense": 1,
-      "critical_mu": 0.6713085937500001
+      "critical_mu": 0.62380859375
      },
      {
       "com_dz_mm": 2.5,
       "tooth_sign": 1.0,
       "sense": -1,
-      "critical_mu": 0.5474609375000001
+      "critical_mu": 0.5387500000000001
      },
      {
       "com_dz_mm": 2.5,
@@ -2144,7 +2603,7 @@
      "com_dz_mm": 2.5,
      "tooth_sign": 1.0,
      "sense": -1,
-     "critical_mu": 0.5474609375000001
+     "critical_mu": 0.5387500000000001
     },
     "nominal_ccw": 1.0,
     "nominal_cw": 1.0
@@ -2167,13 +2626,13 @@
       "com_dz_mm": -2.5,
       "tooth_sign": 1.0,
       "sense": 1,
-      "critical_mu": 0.86451171875
+      "critical_mu": 0.756328125
      },
      {
       "com_dz_mm": -2.5,
       "tooth_sign": 1.0,
       "sense": -1,
-      "critical_mu": 0.6616406250000001
+      "critical_mu": 0.61419921875
      },
      {
       "com_dz_mm": -2.5,
@@ -2203,13 +2662,13 @@
       "com_dz_mm": 0.0,
       "tooth_sign": 1.0,
       "sense": 1,
-      "critical_mu": 0.7682421875000001
+      "critical_mu": 0.6925000000000001
      },
      {
       "com_dz_mm": 0.0,
       "tooth_sign": 1.0,
       "sense": -1,
-      "critical_mu": 0.65330078125
+      "critical_mu": 0.5976367187499998
      },
      {
       "com_dz_mm": 0.0,
@@ -2227,7 +2686,7 @@
       "com_dz_mm": 2.5,
       "tooth_sign": 0.0,
       "sense": 1,
-      "critical_mu": 0.98578125
+      "critical_mu": 1.0
      },
      {
       "com_dz_mm": 2.5,
@@ -2239,13 +2698,13 @@
       "com_dz_mm": 2.5,
       "tooth_sign": 1.0,
       "sense": 1,
-      "critical_mu": 0.6713085937500001
+      "critical_mu": 0.62380859375
      },
      {
       "com_dz_mm": 2.5,
       "tooth_sign": 1.0,
       "sense": -1,
-      "critical_mu": 0.64544921875
+      "critical_mu": 0.5894726562500001
      },
      {
       "com_dz_mm": 2.5,
@@ -2264,7 +2723,7 @@
      "com_dz_mm": 2.5,
      "tooth_sign": 1.0,
      "sense": -1,
-     "critical_mu": 0.64544921875
+     "critical_mu": 0.5894726562500001
     },
     "nominal_ccw": 1.0,
     "nominal_cw": 1.0
@@ -2274,25 +2733,124 @@
   "seats_loaded": true,
   "forces_at_mu_0_3": {
    "ccw": {
-    "gear_N": 0.15454653430666002,
+    "gear_N": 0.1294593417275658,
     "flank": "drive",
     "forces": {
-     "roller1": 1.477481249865407,
-     "roller2": 0.9193502066027053,
-     "bearer": 0.5200849871683508
+     "roller1": 1.476189784274229,
+     "roller2": 0.9520169783499925,
+     "bearer": 0.5350831042535831
     }
    },
    "cw": {
-    "gear_N": 0.33371110696289463,
+    "gear_N": 0.28967921903366484,
     "flank": "drive",
     "forces": {
-     "roller1": 1.5836143492501684,
-     "roller2": 1.7185548310111667,
-     "bearer": 0.5313302246508965
+     "roller1": 1.5686633175913616,
+     "roller2": 1.6394306146862498,
+     "bearer": 0.5425827215618988
     }
    }
   },
   "method": "LP feasibility of quasi-static equilibrium with unilateral contacts, Coulomb/rolling drag and one friction coefficient for rollers and teeth (scipy linprog); bearer static friction not relied on"
+ },
+ "hood_seat": {
+  "key_push_N": 30.0,
+  "mu_range": [
+   0.2,
+   0.3,
+   0.4
+  ],
+  "worst_mu": 0.4,
+  "key_x_mm": 70.03791716873104,
+  "pad_x_mm": [
+   51.51910408423125,
+   76.53791716873104
+  ],
+  "cases": {
+   "0.2": {
+    "key": {
+     "push_N": 30.0,
+     "mu": 0.2,
+     "band_N": 62.71663843120987,
+     "clamp_N": 51.98441127893638,
+     "roof_N": 10.515588721063626,
+     "clamp_while_pushed_N": 51.436471322674834,
+     "lift_on_hood_N": 5.208333333333333,
+     "bending_MPa": 24.306689999182158,
+     "lock_factor": 4.800000000000001,
+     "band_above_edge_mm": 6.8493656796187565,
+     "roof_above_edge_mm": 42.829024413085044,
+     "taper_deg": 4.763641690726177
+    },
+    "pad_share_N": {
+     "spigot_cheek": 13.50578351466357,
+     "journal_wall": 38.47862776427281
+    },
+    "knob_force_limit_N": 9.310435725419666,
+    "knob_force_limit_no_pad_friction_N": 7.532011709809012
+   },
+   "0.3": {
+    "key": {
+     "push_N": 30.0,
+     "mu": 0.3,
+     "band_N": 44.5435064566916,
+     "clamp_N": 36.92111084669218,
+     "roof_N": 7.468531570077249,
+     "clamp_while_pushed_N": 36.23436617854681,
+     "lift_on_hood_N": 3.699136868064118,
+     "bending_MPa": 17.263444438383384,
+     "lock_factor": 7.200000000000001,
+     "band_above_edge_mm": 6.8493656796187565,
+     "roof_above_edge_mm": 42.829024413085044,
+     "taper_deg": 4.763641690726177
+    },
+    "pad_share_N": {
+     "spigot_cheek": 9.592270412387444,
+     "journal_wall": 27.328840434304734
+    },
+    "knob_force_limit_N": 6.964813797876559,
+    "knob_force_limit_no_pad_friction_N": 5.193339187353558
+   },
+   "0.4": {
+    "key": {
+     "push_N": 30.0,
+     "mu": 0.4,
+     "band_N": 34.60228327239165,
+     "clamp_N": 28.68105449872352,
+     "roof_N": 5.8017041219661385,
+     "clamp_while_pushed_N": 27.913393095478654,
+     "lift_on_hood_N": 2.873563218390804,
+     "bending_MPa": 13.410587585755675,
+     "lock_factor": 9.600000000000003,
+     "band_above_edge_mm": 6.8493656796187565,
+     "roof_above_edge_mm": 42.829024413085044,
+     "taper_deg": 4.763641690726177
+    },
+    "pad_share_N": {
+     "spigot_cheek": 7.451466766710935,
+     "journal_wall": 21.229587732012586
+    },
+    "knob_force_limit_N": 5.621070249908371,
+    "knob_force_limit_no_pad_friction_N": 3.9140184003736067
+   }
+  },
+  "clamp_N": 28.68105449872352,
+  "pad_share_N": {
+   "spigot_cheek": 7.451466766710935,
+   "journal_wall": 21.229587732012586
+  },
+  "service_load_N": {
+   "spigot": 0.5737707067692865,
+   "journal": 0.25849123382627703
+  },
+  "knob_force_limit_N": 5.621070249908371,
+  "knob_force_limit_no_pad_friction_N": 3.9140184003736067,
+  "key_bending_max_MPa": 24.306689999182158,
+  "key_lock_factor_min": 4.800000000000001,
+  "cranking_force_N": 0.40372622549612935,
+  "required_N": 4.037262254961293,
+  "ok": true,
+  "method": "key: plane statics of the wedge (band, stand edge, roof; friction mu on every face); hood: rigid on two pads, lever rule in y and z, each pad inside the friction cone of its 90-deg V; bearing loads reach the hood only outside the stand's 90-deg arc; knob force any direction square to the crank, service loads any direction; push and mu ASSUMED"
  },
  "joints": [
   {
@@ -2303,7 +2861,7 @@
   },
   {
    "a": "STD-01",
-   "b": "PIN-C1",
+   "b": "HKY-01",
    "group": "base",
    "interference_mm3": 0.0
   },
@@ -2333,7 +2891,7 @@
   },
   {
    "a": "CAP-01",
-   "b": "PIN-C1",
+   "b": "HKY-01",
    "group": "base",
    "interference_mm3": 0.0
   },
@@ -2809,12 +3367,90 @@
  "sweep": {
   "method": "FCL mesh distance",
   "tessellation_tol": 0.02,
-  "triangles": 105016,
+  "triangles": 103376,
   "n_poses": 900,
-  "seconds": 84.08053994178772,
-  "global_min": 1.5343442948663182,
-  "global_min_pair": "CAP-01|CRK-01",
+  "seconds": 86.39572501182556,
+  "global_min": 1.2102107262490431,
+  "global_min_pair": "STD-01|RNG-01",
   "by_part_pair": [
+   {
+    "parts": "stand@main|track_ring",
+    "min_distance": 1.2102107262490431,
+    "phi_deg": 1350.0,
+    "instances": "STD-01|RNG-01"
+   },
+   {
+    "parts": "band_05|pinion",
+    "min_distance": 1.2289241973085914,
+    "phi_deg": 620.0,
+    "instances": "BND-05|PNN-01"
+   },
+   {
+    "parts": "band_01|pinion",
+    "min_distance": 1.2289241973085991,
+    "phi_deg": 20.0,
+    "instances": "BND-01|PNN-01"
+   },
+   {
+    "parts": "band_09|pinion",
+    "min_distance": 1.2289241973086023,
+    "phi_deg": 1220.0,
+    "instances": "BND-09|PNN-01"
+   },
+   {
+    "parts": "band_07|pinion",
+    "min_distance": 1.228924197308609,
+    "phi_deg": 920.0,
+    "instances": "BND-07|PNN-01"
+   },
+   {
+    "parts": "band_11|pinion",
+    "min_distance": 1.22892419730861,
+    "phi_deg": 1520.0,
+    "instances": "BND-11|PNN-01"
+   },
+   {
+    "parts": "band_03|pinion",
+    "min_distance": 1.228924197308618,
+    "phi_deg": 320.0,
+    "instances": "BND-03|PNN-01"
+   },
+   {
+    "parts": "band_12|pinion",
+    "min_distance": 1.2291508836645237,
+    "phi_deg": 1670.0,
+    "instances": "BND-12|PNN-01"
+   },
+   {
+    "parts": "band_04|pinion",
+    "min_distance": 1.2291508836645315,
+    "phi_deg": 470.0,
+    "instances": "BND-04|PNN-01"
+   },
+   {
+    "parts": "band_08|pinion",
+    "min_distance": 1.229150883664538,
+    "phi_deg": 1070.0,
+    "instances": "BND-08|PNN-01"
+   },
+   {
+    "parts": "band_02|pinion",
+    "min_distance": 1.2292683237950672,
+    "phi_deg": 170.0,
+    "instances": "BND-02|PNN-01"
+   },
+   {
+    "parts": "band_06|pinion",
+    "min_distance": 1.2292683237950675,
+    "phi_deg": 770.0,
+    "instances": "BND-06|PNN-01"
+   },
+   {
+    "parts": "band_10|pinion",
+    "min_distance": 1.2292683237950786,
+    "phi_deg": 1370.0,
+    "instances": "BND-10|PNN-01"
+   },
    {
     "parts": "crank_cap|crankshaft",
     "min_distance": 1.5343442948663182,
@@ -2828,592 +3464,520 @@
     "instances": "STD-01|CRK-01"
    },
    {
-    "parts": "stand@main|track_ring",
-    "min_distance": 1.577118050643873,
-    "phi_deg": 876.0000000000001,
-    "instances": "STD-01|RNG-01"
-   },
-   {
-    "parts": "crank_cap|track_ring",
-    "min_distance": 1.5855222548504229,
-    "phi_deg": 588.0,
-    "instances": "CAP-01|RNG-01"
-   },
-   {
     "parts": "band_04|stand@main",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 426.0,
+    "min_distance": 1.5588677782294522,
+    "phi_deg": 544.0,
     "instances": "STD-01|BND-04"
    },
    {
-    "parts": "band_05|stand@main",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 546.0,
-    "instances": "STD-01|BND-05"
-   },
-   {
-    "parts": "band_06|stand@main",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 692.0,
-    "instances": "STD-01|BND-06"
-   },
-   {
-    "parts": "band_07|stand@main",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 846.0,
-    "instances": "STD-01|BND-07"
-   },
-   {
-    "parts": "band_09|stand@main",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 1146.0,
-    "instances": "STD-01|BND-09"
-   },
-   {
-    "parts": "band_10|stand@main",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 1306.0,
-    "instances": "STD-01|BND-10"
+    "parts": "band_08|stand@main",
+    "min_distance": 1.5588677782294527,
+    "phi_deg": 1144.0,
+    "instances": "STD-01|BND-08"
    },
    {
     "parts": "band_11|stand@main",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 1448.0,
+    "min_distance": 1.5588677782294549,
+    "phi_deg": 1594.0,
     "instances": "STD-01|BND-11"
    },
    {
     "parts": "band_12|stand@main",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 1606.0,
+    "min_distance": 1.5588677782294549,
+    "phi_deg": 1744.0,
     "instances": "STD-01|BND-12"
    },
    {
     "parts": "band_03|stand@main",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 268.0,
+    "min_distance": 1.5588677782294549,
+    "phi_deg": 394.0,
     "instances": "STD-01|BND-03"
    },
    {
-    "parts": "band_08|stand@main",
-    "min_distance": 1.5999999999999843,
-    "phi_deg": 1096.0,
-    "instances": "STD-01|BND-08"
+    "parts": "band_09|stand@main",
+    "min_distance": 1.558867778229455,
+    "phi_deg": 1294.0000000000002,
+    "instances": "STD-01|BND-09"
    },
    {
     "parts": "band_01|stand@main",
-    "min_distance": 1.5999999999999868,
-    "phi_deg": 20.0,
+    "min_distance": 1.5588677782294573,
+    "phi_deg": 94.0,
     "instances": "STD-01|BND-01"
    },
    {
+    "parts": "band_07|stand@main",
+    "min_distance": 1.5588677782294573,
+    "phi_deg": 994.0,
+    "instances": "STD-01|BND-07"
+   },
+   {
     "parts": "band_02|stand@main",
-    "min_distance": 1.5999999999999868,
-    "phi_deg": 104.0,
+    "min_distance": 1.55886777822946,
+    "phi_deg": 244.0,
     "instances": "STD-01|BND-02"
    },
    {
-    "parts": "band_04|pinion",
-    "min_distance": 1.6368842769072722,
-    "phi_deg": 468.0,
-    "instances": "BND-04|PNN-01"
+    "parts": "band_05|stand@main",
+    "min_distance": 1.55886777822946,
+    "phi_deg": 694.0,
+    "instances": "STD-01|BND-05"
    },
    {
-    "parts": "band_06|pinion",
-    "min_distance": 1.6368842769072778,
-    "phi_deg": 768.0000000000001,
-    "instances": "BND-06|PNN-01"
+    "parts": "band_06|stand@main",
+    "min_distance": 1.55886777822946,
+    "phi_deg": 844.0,
+    "instances": "STD-01|BND-06"
    },
    {
-    "parts": "band_02|pinion",
-    "min_distance": 1.636884276907283,
-    "phi_deg": 168.0,
-    "instances": "BND-02|PNN-01"
+    "parts": "band_10|stand@main",
+    "min_distance": 1.55886777822946,
+    "phi_deg": 1444.0,
+    "instances": "STD-01|BND-10"
    },
    {
-    "parts": "band_08|pinion",
-    "min_distance": 1.6368842769072869,
-    "phi_deg": 1068.0,
-    "instances": "BND-08|PNN-01"
-   },
-   {
-    "parts": "band_12|pinion",
-    "min_distance": 1.636884276907288,
-    "phi_deg": 1668.0,
-    "instances": "BND-12|PNN-01"
-   },
-   {
-    "parts": "band_10|pinion",
-    "min_distance": 1.6368842769072904,
-    "phi_deg": 1368.0,
-    "instances": "BND-10|PNN-01"
-   },
-   {
-    "parts": "band_11|pinion",
-    "min_distance": 1.6370784221299624,
-    "phi_deg": 1518.0,
-    "instances": "BND-11|PNN-01"
-   },
-   {
-    "parts": "band_07|pinion",
-    "min_distance": 1.63707842212997,
-    "phi_deg": 918.0000000000001,
-    "instances": "BND-07|PNN-01"
-   },
-   {
-    "parts": "band_03|pinion",
-    "min_distance": 1.6370784221299743,
-    "phi_deg": 318.0,
-    "instances": "BND-03|PNN-01"
-   },
-   {
-    "parts": "band_05|pinion",
-    "min_distance": 1.6372583366336195,
-    "phi_deg": 618.0,
-    "instances": "BND-05|PNN-01"
-   },
-   {
-    "parts": "band_09|pinion",
-    "min_distance": 1.6372583366336206,
-    "phi_deg": 1218.0,
-    "instances": "BND-09|PNN-01"
-   },
-   {
-    "parts": "band_01|pinion",
-    "min_distance": 1.637258336633626,
-    "phi_deg": 18.0,
-    "instances": "BND-01|PNN-01"
+    "parts": "crank_cap|track_ring",
+    "min_distance": 1.6471454200497355,
+    "phi_deg": 278.0,
+    "instances": "CAP-01|RNG-01"
    },
    {
     "parts": "pinion|tusk_key",
-    "min_distance": 3.338073012908756,
-    "phi_deg": 1700.0,
-    "instances": "KEY-12|PNN-01"
+    "min_distance": 2.9068306399391024,
+    "phi_deg": 58.00000000000001,
+    "instances": "KEY-01|PNN-01"
    },
    {
     "parts": "stand@main|tusk_key",
-    "min_distance": 3.6217607087336265,
-    "phi_deg": 764.0,
-    "instances": "STD-01|KEY-06"
-   },
-   {
-    "parts": "band_09|crank_cap",
-    "min_distance": 3.7299999999999933,
-    "phi_deg": 1160.0,
-    "instances": "CAP-01|BND-09"
-   },
-   {
-    "parts": "band_01|crank_cap",
-    "min_distance": 3.729999999999998,
-    "phi_deg": 1744.0,
-    "instances": "CAP-01|BND-01"
-   },
-   {
-    "parts": "band_02|crank_cap",
-    "min_distance": 3.729999999999998,
-    "phi_deg": 92.0,
-    "instances": "CAP-01|BND-02"
+    "min_distance": 3.588699691812585,
+    "phi_deg": 412.0,
+    "instances": "STD-01|KEY-03"
    },
    {
     "parts": "band_12|crank_cap",
-    "min_distance": 3.729999999999998,
-    "phi_deg": 1592.0,
+    "min_distance": 3.6118878031329795,
+    "phi_deg": 1644.0000000000002,
     "instances": "CAP-01|BND-12"
    },
    {
-    "parts": "band_03|crank_cap",
-    "min_distance": 3.729999999999998,
-    "phi_deg": 250.00000000000003,
-    "instances": "CAP-01|BND-03"
-   },
-   {
     "parts": "band_04|crank_cap",
-    "min_distance": 3.729999999999998,
-    "phi_deg": 400.0,
+    "min_distance": 3.6118878031329795,
+    "phi_deg": 432.0,
     "instances": "CAP-01|BND-04"
    },
    {
     "parts": "band_05|crank_cap",
-    "min_distance": 3.729999999999998,
-    "phi_deg": 542.0,
+    "min_distance": 3.6118878031329795,
+    "phi_deg": 594.0,
     "instances": "CAP-01|BND-05"
    },
    {
     "parts": "band_06|crank_cap",
-    "min_distance": 3.729999999999998,
-    "phi_deg": 692.0,
+    "min_distance": 3.6118878031329795,
+    "phi_deg": 732.0,
     "instances": "CAP-01|BND-06"
    },
    {
     "parts": "band_07|crank_cap",
-    "min_distance": 3.729999999999998,
-    "phi_deg": 846.0,
+    "min_distance": 3.6118878031329795,
+    "phi_deg": 882.0,
     "instances": "CAP-01|BND-07"
    },
    {
     "parts": "band_08|crank_cap",
-    "min_distance": 3.729999999999998,
-    "phi_deg": 992.0,
+    "min_distance": 3.6118878031329795,
+    "phi_deg": 1044.0,
     "instances": "CAP-01|BND-08"
    },
    {
+    "parts": "band_09|crank_cap",
+    "min_distance": 3.6118878031329795,
+    "phi_deg": 1194.0,
+    "instances": "CAP-01|BND-09"
+   },
+   {
     "parts": "band_10|crank_cap",
-    "min_distance": 3.729999999999998,
-    "phi_deg": 1306.0,
+    "min_distance": 3.6118878031329795,
+    "phi_deg": 1332.0,
     "instances": "CAP-01|BND-10"
    },
    {
     "parts": "band_11|crank_cap",
-    "min_distance": 3.729999999999998,
-    "phi_deg": 1442.0,
+    "min_distance": 3.6118878031329795,
+    "phi_deg": 1492.0,
     "instances": "CAP-01|BND-11"
    },
    {
-    "parts": "band_12|pin_shaft",
-    "min_distance": 3.933386886335825,
-    "phi_deg": 1656.0,
-    "instances": "BND-12|PIN-S1"
+    "parts": "band_01|crank_cap",
+    "min_distance": 3.61188780313298,
+    "phi_deg": 1784.0,
+    "instances": "CAP-01|BND-01"
    },
    {
-    "parts": "band_06|pin_shaft",
-    "min_distance": 3.93343309624656,
-    "phi_deg": 756.0,
-    "instances": "BND-06|PIN-S1"
+    "parts": "band_03|crank_cap",
+    "min_distance": 3.61188780313298,
+    "phi_deg": 284.0,
+    "instances": "CAP-01|BND-03"
    },
    {
-    "parts": "band_11|pin_shaft",
-    "min_distance": 4.037852876101339,
-    "phi_deg": 1502.0,
-    "instances": "BND-11|PIN-S1"
+    "parts": "band_02|crank_cap",
+    "min_distance": 3.611887803132985,
+    "phi_deg": 132.0,
+    "instances": "CAP-01|BND-02"
    },
    {
-    "parts": "band_05|pin_shaft",
-    "min_distance": 4.037960828746462,
-    "phi_deg": 602.0,
-    "instances": "BND-05|PIN-S1"
-   },
-   {
-    "parts": "band_01|pin_shaft",
-    "min_distance": 4.3581510722928805,
-    "phi_deg": 18.0,
-    "instances": "BND-01|PIN-S1"
-   },
-   {
-    "parts": "band_07|pin_shaft",
-    "min_distance": 4.358297577016486,
-    "phi_deg": 918.0000000000001,
-    "instances": "BND-07|PIN-S1"
-   },
-   {
-    "parts": "band_02|stand@guards",
-    "min_distance": 4.418599365774704,
-    "phi_deg": 188.0,
-    "instances": "STD-01g|BND-02"
-   },
-   {
-    "parts": "band_01|stand@guards",
-    "min_distance": 4.4472315218278595,
-    "phi_deg": 558.0,
-    "instances": "STD-01g|BND-01"
-   },
-   {
-    "parts": "band_05|roller",
-    "min_distance": 4.871257555790972,
-    "phi_deg": 898.0,
-    "instances": "ROL-02|BND-05"
-   },
-   {
-    "parts": "band_01|roller",
-    "min_distance": 4.8712575557909865,
-    "phi_deg": 698.0,
-    "instances": "ROL-01|BND-01"
-   },
-   {
-    "parts": "band_03|roller",
-    "min_distance": 4.8712575557909865,
-    "phi_deg": 998.0,
-    "instances": "ROL-01|BND-03"
-   },
-   {
-    "parts": "band_08|roller",
-    "min_distance": 4.871257555790993,
-    "phi_deg": 1748.0,
-    "instances": "ROL-01|BND-08"
-   },
-   {
-    "parts": "band_09|roller",
-    "min_distance": 4.871257555790993,
-    "phi_deg": 1498.0,
-    "instances": "ROL-02|BND-09"
-   },
-   {
-    "parts": "band_02|roller",
-    "min_distance": 4.871257555790993,
-    "phi_deg": 448.0,
-    "instances": "ROL-02|BND-02"
-   },
-   {
-    "parts": "band_04|roller",
-    "min_distance": 4.871257555790994,
-    "phi_deg": 1148.0,
-    "instances": "ROL-01|BND-04"
+    "parts": "key_hood|pinion",
+    "min_distance": 3.796694778006783,
+    "phi_deg": 1330.0000000000002,
+    "instances": "HKY-01|PNN-01"
    },
    {
     "parts": "band_06|roller",
-    "min_distance": 4.871257555790994,
-    "phi_deg": 1048.0,
-    "instances": "ROL-02|BND-06"
+    "min_distance": 3.8565551875416317,
+    "phi_deg": 1466.0,
+    "instances": "ROL-01|BND-06"
+   },
+   {
+    "parts": "band_08|roller",
+    "min_distance": 3.856555187541639,
+    "phi_deg": 1766.0,
+    "instances": "ROL-01|BND-08"
+   },
+   {
+    "parts": "band_05|roller",
+    "min_distance": 3.856555187541639,
+    "phi_deg": 1316.0,
+    "instances": "ROL-01|BND-05"
    },
    {
     "parts": "band_07|roller",
-    "min_distance": 4.871257555791,
-    "phi_deg": 1198.0,
-    "instances": "ROL-02|BND-07"
+    "min_distance": 3.856555187541646,
+    "phi_deg": 1616.0,
+    "instances": "ROL-01|BND-07"
+   },
+   {
+    "parts": "band_01|roller",
+    "min_distance": 3.856555187541646,
+    "phi_deg": 716.0,
+    "instances": "ROL-01|BND-01"
+   },
+   {
+    "parts": "band_02|roller",
+    "min_distance": 3.856555187541646,
+    "phi_deg": 866.0,
+    "instances": "ROL-01|BND-02"
+   },
+   {
+    "parts": "band_03|roller",
+    "min_distance": 3.856555187541646,
+    "phi_deg": 1016.0000000000001,
+    "instances": "ROL-01|BND-03"
    },
    {
     "parts": "band_10|roller",
-    "min_distance": 4.871257555791,
-    "phi_deg": 248.0,
+    "min_distance": 3.8565551875416526,
+    "phi_deg": 266.0,
     "instances": "ROL-01|BND-10"
    },
    {
     "parts": "band_11|roller",
-    "min_distance": 4.871257555791009,
-    "phi_deg": 398.0,
+    "min_distance": 3.856555187541653,
+    "phi_deg": 416.0,
     "instances": "ROL-01|BND-11"
    },
    {
+    "parts": "band_04|roller",
+    "min_distance": 3.856555187541654,
+    "phi_deg": 1166.0,
+    "instances": "ROL-01|BND-04"
+   },
+   {
+    "parts": "band_09|roller",
+    "min_distance": 3.85655518754166,
+    "phi_deg": 116.00000000000001,
+    "instances": "ROL-01|BND-09"
+   },
+   {
     "parts": "band_12|roller",
-    "min_distance": 4.871257555791009,
-    "phi_deg": 148.0,
-    "instances": "ROL-02|BND-12"
+    "min_distance": 3.85655518754166,
+    "phi_deg": 566.0,
+    "instances": "ROL-01|BND-12"
+   },
+   {
+    "parts": "band_12|pin_shaft",
+    "min_distance": 3.933545055943611,
+    "phi_deg": 1658.0,
+    "instances": "BND-12|PIN-S1"
+   },
+   {
+    "parts": "band_06|pin_shaft",
+    "min_distance": 3.93358196182961,
+    "phi_deg": 758.0,
+    "instances": "BND-06|PIN-S1"
+   },
+   {
+    "parts": "band_11|pin_shaft",
+    "min_distance": 4.0685371161583825,
+    "phi_deg": 1504.0,
+    "instances": "BND-11|PIN-S1"
+   },
+   {
+    "parts": "band_05|pin_shaft",
+    "min_distance": 4.06865294145966,
+    "phi_deg": 604.0,
+    "instances": "BND-05|PIN-S1"
+   },
+   {
+    "parts": "band_02|stand@guards",
+    "min_distance": 4.098830085180354,
+    "phi_deg": 664.0,
+    "instances": "STD-01g|BND-02"
+   },
+   {
+    "parts": "band_04|stand@guards",
+    "min_distance": 4.098830085180354,
+    "phi_deg": 964.0000000000001,
+    "instances": "STD-01g|BND-04"
    },
    {
     "parts": "band_05|stand@guards",
-    "min_distance": 5.019051449591665,
-    "phi_deg": 1070.0,
+    "min_distance": 4.098830085180354,
+    "phi_deg": 1114.0000000000002,
     "instances": "STD-01g|BND-05"
    },
    {
     "parts": "band_08|stand@guards",
-    "min_distance": 5.0190514495916805,
-    "phi_deg": 1520.0,
+    "min_distance": 4.098830085180354,
+    "phi_deg": 1564.0,
     "instances": "STD-01g|BND-08"
    },
    {
     "parts": "band_06|stand@guards",
-    "min_distance": 5.0190514495916805,
-    "phi_deg": 1220.0,
+    "min_distance": 4.098830085180354,
+    "phi_deg": 1264.0,
     "instances": "STD-01g|BND-06"
    },
    {
-    "parts": "band_04|stand@guards",
-    "min_distance": 5.019051449591685,
-    "phi_deg": 920.0,
-    "instances": "STD-01g|BND-04"
+    "parts": "band_09|stand@guards",
+    "min_distance": 4.098830085180359,
+    "phi_deg": 1714.0,
+    "instances": "STD-01g|BND-09"
    },
    {
     "parts": "band_10|stand@guards",
-    "min_distance": 5.019051449591685,
-    "phi_deg": 20.0,
+    "min_distance": 4.098830085180359,
+    "phi_deg": 64.0,
     "instances": "STD-01g|BND-10"
    },
    {
     "parts": "band_11|stand@guards",
-    "min_distance": 5.019051449591685,
-    "phi_deg": 170.0,
+    "min_distance": 4.098830085180359,
+    "phi_deg": 214.0,
     "instances": "STD-01g|BND-11"
    },
    {
     "parts": "band_03|stand@guards",
-    "min_distance": 5.019051449591685,
-    "phi_deg": 784.0,
+    "min_distance": 4.098830085180363,
+    "phi_deg": 814.0,
     "instances": "STD-01g|BND-03"
    },
    {
-    "parts": "band_07|stand@guards",
-    "min_distance": 5.019051449591685,
-    "phi_deg": 1370.0,
-    "instances": "STD-01g|BND-07"
-   },
-   {
-    "parts": "band_09|stand@guards",
-    "min_distance": 5.0190514495916885,
-    "phi_deg": 1698.0,
-    "instances": "STD-01g|BND-09"
-   },
-   {
     "parts": "band_12|stand@guards",
-    "min_distance": 5.0190514495916885,
-    "phi_deg": 320.0,
+    "min_distance": 4.0988300851803645,
+    "phi_deg": 364.0,
     "instances": "STD-01g|BND-12"
    },
    {
-    "parts": "band_04|crankshaft",
-    "min_distance": 5.116425984316976,
-    "phi_deg": 464.00000000000006,
-    "instances": "BND-04|CRK-01"
+    "parts": "band_01|stand@guards",
+    "min_distance": 4.098830085180369,
+    "phi_deg": 514.0,
+    "instances": "STD-01g|BND-01"
+   },
+   {
+    "parts": "band_07|stand@guards",
+    "min_distance": 4.098830085180369,
+    "phi_deg": 1414.0,
+    "instances": "STD-01g|BND-07"
+   },
+   {
+    "parts": "band_01|pin_shaft",
+    "min_distance": 4.305221448679164,
+    "phi_deg": 20.0,
+    "instances": "BND-01|PIN-S1"
+   },
+   {
+    "parts": "band_07|pin_shaft",
+    "min_distance": 4.305373224622868,
+    "phi_deg": 920.0,
+    "instances": "BND-07|PIN-S1"
    },
    {
     "parts": "band_02|crankshaft",
-    "min_distance": 5.116425984316997,
-    "phi_deg": 164.0,
+    "min_distance": 5.116216657623682,
+    "phi_deg": 166.0,
     "instances": "BND-02|CRK-01"
    },
    {
     "parts": "band_12|crankshaft",
-    "min_distance": 5.116425984316997,
-    "phi_deg": 1664.0,
+    "min_distance": 5.116216657623682,
+    "phi_deg": 1666.0,
     "instances": "BND-12|CRK-01"
    },
    {
+    "parts": "band_04|crankshaft",
+    "min_distance": 5.116216657623682,
+    "phi_deg": 466.0,
+    "instances": "BND-04|CRK-01"
+   },
+   {
     "parts": "band_06|crankshaft",
-    "min_distance": 5.116425984316997,
-    "phi_deg": 764.0,
+    "min_distance": 5.116216657623682,
+    "phi_deg": 766.0,
     "instances": "BND-06|CRK-01"
    },
    {
     "parts": "band_08|crankshaft",
-    "min_distance": 5.126122176721921,
+    "min_distance": 5.125966903266737,
     "phi_deg": 1066.0,
     "instances": "BND-08|CRK-01"
    },
    {
     "parts": "band_10|crankshaft",
-    "min_distance": 5.126122176721928,
+    "min_distance": 5.126232660079026,
     "phi_deg": 1364.0,
     "instances": "BND-10|CRK-01"
    },
    {
-    "parts": "band_07|crankshaft",
-    "min_distance": 5.344860347854294,
-    "phi_deg": 902.0,
-    "instances": "BND-07|CRK-01"
+    "parts": "band_05|crankshaft",
+    "min_distance": 5.376888938619303,
+    "phi_deg": 604.0,
+    "instances": "BND-05|CRK-01"
    },
    {
     "parts": "band_11|crankshaft",
-    "min_distance": 5.344860347854311,
-    "phi_deg": 1502.0,
+    "min_distance": 5.376888938619324,
+    "phi_deg": 1504.0,
     "instances": "BND-11|CRK-01"
    },
    {
     "parts": "band_09|crankshaft",
-    "min_distance": 5.344860347854311,
-    "phi_deg": 1202.0,
+    "min_distance": 5.376888938619324,
+    "phi_deg": 1204.0,
     "instances": "BND-09|CRK-01"
    },
    {
-    "parts": "band_05|crankshaft",
-    "min_distance": 5.344860347854316,
-    "phi_deg": 602.0,
-    "instances": "BND-05|CRK-01"
+    "parts": "band_07|crankshaft",
+    "min_distance": 5.376888938619326,
+    "phi_deg": 904.0,
+    "instances": "BND-07|CRK-01"
    },
    {
     "parts": "band_01|crankshaft",
-    "min_distance": 5.3460227637401685,
-    "phi_deg": 2.0,
+    "min_distance": 5.377466012287064,
+    "phi_deg": 4.0,
     "instances": "BND-01|CRK-01"
    },
    {
     "parts": "band_03|crankshaft",
-    "min_distance": 5.361602064114911,
-    "phi_deg": 302.0,
+    "min_distance": 5.3925154108777855,
+    "phi_deg": 304.0,
     "instances": "BND-03|CRK-01"
    },
    {
     "parts": "band_04|pin_shaft",
-    "min_distance": 5.413757066639655,
+    "min_distance": 5.480657149878843,
     "phi_deg": 456.00000000000006,
     "instances": "BND-04|PIN-S1"
    },
    {
     "parts": "band_10|pin_shaft",
-    "min_distance": 5.413804167978723,
+    "min_distance": 5.480695843010979,
     "phi_deg": 1356.0,
     "instances": "BND-10|PIN-S1"
    },
    {
+    "parts": "crank_cap|tusk_key",
+    "min_distance": 5.633955201495439,
+    "phi_deg": 29.999999999999996,
+    "instances": "CAP-01|KEY-01"
+   },
+   {
+    "parts": "crank_sleeve|key_hood",
+    "min_distance": 5.7028345297858785,
+    "phi_deg": 1488.0,
+    "instances": "HKY-01|SLV-01"
+   },
+   {
     "parts": "crank_sleeve|track_ring",
-    "min_distance": 5.748794618198661,
-    "phi_deg": 200.0,
+    "min_distance": 5.7491471334720945,
+    "phi_deg": 972.0,
     "instances": "RNG-01|SLV-01"
    },
    {
-    "parts": "crank_cap|tusk_key",
-    "min_distance": 5.751760708733643,
-    "phi_deg": 764.0,
-    "instances": "CAP-01|KEY-06"
-   },
-   {
-    "parts": "pin_shaft|tusk_key",
-    "min_distance": 5.9568862262742845,
-    "phi_deg": 952.0,
-    "instances": "KEY-07|PIN-S1"
-   },
-   {
     "parts": "band_08|pin_shaft",
-    "min_distance": 5.9921692607582955,
+    "min_distance": 5.910830725683199,
     "phi_deg": 1068.0,
     "instances": "BND-08|PIN-S1"
    },
    {
     "parts": "band_02|pin_shaft",
-    "min_distance": 5.992298326893266,
+    "min_distance": 5.910936578020525,
     "phi_deg": 168.0,
     "instances": "BND-02|PIN-S1"
    },
    {
+    "parts": "pin_shaft|tusk_key",
+    "min_distance": 5.97195339934881,
+    "phi_deg": 54.0,
+    "instances": "KEY-01|PIN-S1"
+   },
+   {
     "parts": "crankshaft|track_ring",
-    "min_distance": 6.333956993463865,
-    "phi_deg": 584.0,
+    "min_distance": 6.333747783198256,
+    "phi_deg": 46.0,
     "instances": "RNG-01|CRK-01"
    },
    {
-    "parts": "crank_sleeve|pin_cap",
-    "min_distance": 7.005385159486993,
-    "phi_deg": 48.00000000000001,
-    "instances": "PIN-C1|SLV-01"
-   },
-   {
     "parts": "crankshaft|tusk_key",
-    "min_distance": 7.157420050262368,
-    "phi_deg": 50.0,
-    "instances": "KEY-01|CRK-01"
+    "min_distance": 7.165169994824666,
+    "phi_deg": 949.9999999999999,
+    "instances": "KEY-07|CRK-01"
    },
    {
     "parts": "band_09|pin_shaft",
-    "min_distance": 7.241776074324113,
-    "phi_deg": 1202.0,
+    "min_distance": 7.28045668008397,
+    "phi_deg": 1204.0,
     "instances": "BND-09|PIN-S1"
    },
    {
     "parts": "band_03|pin_shaft",
-    "min_distance": 7.2417961989325175,
-    "phi_deg": 302.0,
+    "min_distance": 7.280476153377255,
+    "phi_deg": 304.0,
     "instances": "BND-03|PIN-S1"
    },
    {
+    "parts": "pin_shaft|track_ring",
+    "min_distance": 8.156811806077739,
+    "phi_deg": 44.0,
+    "instances": "RNG-01|PIN-S1"
+   },
+   {
     "parts": "band_03|pin_roller",
-    "min_distance": 7.521967951069407,
-    "phi_deg": 582.0,
-    "instances": "PIN-R2|BND-03"
+    "min_distance": 8.357980279740735,
+    "phi_deg": 1040.0,
+    "instances": "PIN-R1|BND-03"
    },
    {
     "parts": "band_02|pin_roller",
-    "min_distance": 7.570783236131618,
-    "phi_deg": 922.0,
-    "instances": "PIN-R1|BND-02"
+    "min_distance": 8.641370993138086,
+    "phi_deg": 524.0,
+    "instances": "PIN-R2|BND-02"
    },
    {
-    "parts": "crankshaft|pin_cap",
-    "min_distance": 7.84999999999998,
-    "phi_deg": 216.0,
-    "instances": "PIN-C1|CRK-01"
-   },
-   {
-    "parts": "pin_shaft|track_ring",
-    "min_distance": 8.158000465828918,
-    "phi_deg": 46.0,
-    "instances": "RNG-01|PIN-S1"
+    "parts": "crankshaft|key_hood",
+    "min_distance": 8.949999999999978,
+    "phi_deg": 220.0,
+    "instances": "HKY-01|CRK-01"
    },
    {
     "parts": "knob|stand@main",
@@ -3423,8 +3987,8 @@
    },
    {
     "parts": "band_04|pin_roller",
-    "min_distance": 9.849541680661831,
-    "phi_deg": 1102.0,
+    "min_distance": 9.852400821549562,
+    "phi_deg": 1130.0,
     "instances": "PIN-R1|BND-04"
    },
    {
@@ -3435,270 +3999,341 @@
    },
    {
     "parts": "roller|tusk_key",
-    "min_distance": 10.99828721268811,
-    "phi_deg": 402.00000000000006,
-    "instances": "ROL-01|KEY-11"
-   },
-   {
-    "parts": "pin_roller|track_ring",
-    "min_distance": 11.050559216770504,
-    "phi_deg": 450.0,
-    "instances": "PIN-R2|RNG-01"
+    "min_distance": 10.570849814885475,
+    "phi_deg": 706.0,
+    "instances": "ROL-01|KEY-01"
    },
    {
     "parts": "stand@guards|tusk_key",
-    "min_distance": 11.091686460706406,
-    "phi_deg": 474.00000000000006,
-    "instances": "STD-01g|KEY-01"
+    "min_distance": 10.788604589083752,
+    "phi_deg": 204.0,
+    "instances": "STD-01g|KEY-11"
    },
    {
-    "parts": "band_01|pin_roller",
-    "min_distance": 11.860059370181014,
-    "phi_deg": 372.0,
-    "instances": "PIN-R2|BND-01"
+    "parts": "key_hood|track_ring",
+    "min_distance": 11.966198078216877,
+    "phi_deg": 1758.0,
+    "instances": "HKY-01|RNG-01"
    },
    {
-    "parts": "band_04|crank_sleeve",
-    "min_distance": 13.319346148527309,
-    "phi_deg": 468.0,
-    "instances": "BND-04|SLV-01"
+    "parts": "pin_roller|track_ring",
+    "min_distance": 12.849640864901978,
+    "phi_deg": 1094.0,
+    "instances": "PIN-R2|RNG-01"
    },
    {
-    "parts": "band_08|crank_sleeve",
-    "min_distance": 13.319346148527325,
-    "phi_deg": 1068.0,
-    "instances": "BND-08|SLV-01"
+    "parts": "band_02|crank_sleeve",
+    "min_distance": 12.908711972644602,
+    "phi_deg": 170.0,
+    "instances": "BND-02|SLV-01"
    },
    {
-    "parts": "band_12|crank_sleeve",
-    "min_distance": 13.319346148527325,
-    "phi_deg": 1668.0,
-    "instances": "BND-12|SLV-01"
+    "parts": "band_06|crank_sleeve",
+    "min_distance": 12.908711972644603,
+    "phi_deg": 770.0,
+    "instances": "BND-06|SLV-01"
    },
    {
-    "parts": "band_09|crank_sleeve",
-    "min_distance": 13.31936315206587,
-    "phi_deg": 1218.0,
-    "instances": "BND-09|SLV-01"
+    "parts": "band_10|crank_sleeve",
+    "min_distance": 12.908711972644605,
+    "phi_deg": 1370.0,
+    "instances": "BND-10|SLV-01"
    },
    {
     "parts": "band_05|crank_sleeve",
-    "min_distance": 13.319363152065874,
-    "phi_deg": 618.0,
+    "min_distance": 12.908837503616466,
+    "phi_deg": 620.0,
     "instances": "BND-05|SLV-01"
    },
    {
+    "parts": "band_09|crank_sleeve",
+    "min_distance": 12.90883750361648,
+    "phi_deg": 1220.0,
+    "instances": "BND-09|SLV-01"
+   },
+   {
+    "parts": "band_07|crank_sleeve",
+    "min_distance": 12.909059240991931,
+    "phi_deg": 920.0,
+    "instances": "BND-07|SLV-01"
+   },
+   {
     "parts": "band_11|crank_sleeve",
-    "min_distance": 13.319648422868509,
-    "phi_deg": 1518.0,
+    "min_distance": 12.909059240991938,
+    "phi_deg": 1520.0,
     "instances": "BND-11|SLV-01"
    },
    {
     "parts": "band_03|crank_sleeve",
-    "min_distance": 13.31964842286851,
-    "phi_deg": 318.0,
+    "min_distance": 12.909059240991954,
+    "phi_deg": 320.0,
     "instances": "BND-03|SLV-01"
    },
    {
-    "parts": "band_07|crank_sleeve",
-    "min_distance": 13.319648422868513,
-    "phi_deg": 918.0000000000001,
-    "instances": "BND-07|SLV-01"
+    "parts": "band_04|crank_sleeve",
+    "min_distance": 12.90910152236198,
+    "phi_deg": 470.0,
+    "instances": "BND-04|SLV-01"
    },
    {
-    "parts": "band_02|crank_sleeve",
-    "min_distance": 13.319654097336848,
-    "phi_deg": 168.0,
-    "instances": "BND-02|SLV-01"
+    "parts": "band_12|crank_sleeve",
+    "min_distance": 12.909101522361983,
+    "phi_deg": 1670.0,
+    "instances": "BND-12|SLV-01"
    },
    {
-    "parts": "band_10|crank_sleeve",
-    "min_distance": 13.319654097336848,
-    "phi_deg": 1368.0,
-    "instances": "BND-10|SLV-01"
-   },
-   {
-    "parts": "band_06|crank_sleeve",
-    "min_distance": 13.319654097336857,
-    "phi_deg": 768.0000000000001,
-    "instances": "BND-06|SLV-01"
+    "parts": "band_08|crank_sleeve",
+    "min_distance": 12.909101522361995,
+    "phi_deg": 1070.0,
+    "instances": "BND-08|SLV-01"
    },
    {
     "parts": "band_01|crank_sleeve",
-    "min_distance": 13.376514231665238,
-    "phi_deg": 28.0,
+    "min_distance": 12.964322378607779,
+    "phi_deg": 29.999999999999996,
     "instances": "BND-01|SLV-01"
    },
    {
-    "parts": "pin_cap|track_ring",
-    "min_distance": 14.417799440399337,
-    "phi_deg": 162.0,
-    "instances": "PIN-C1|RNG-01"
+    "parts": "band_01|pin_roller",
+    "min_distance": 13.494666405532065,
+    "phi_deg": 774.0,
+    "instances": "PIN-R1|BND-01"
    },
    {
     "parts": "band_05|pin_roller",
-    "min_distance": 16.628322612168382,
-    "phi_deg": 864.0,
-    "instances": "PIN-R2|BND-05"
-   },
-   {
-    "parts": "band_08|pin_roller",
-    "min_distance": 17.588453495323886,
-    "phi_deg": 1748.0,
-    "instances": "PIN-R1|BND-08"
-   },
-   {
-    "parts": "band_09|pin_roller",
-    "min_distance": 17.588453495323886,
-    "phi_deg": 1498.0,
-    "instances": "PIN-R2|BND-09"
-   },
-   {
-    "parts": "band_06|pin_roller",
-    "min_distance": 17.588453495323886,
-    "phi_deg": 1048.0,
-    "instances": "PIN-R2|BND-06"
-   },
-   {
-    "parts": "band_07|pin_roller",
-    "min_distance": 17.58845349532389,
-    "phi_deg": 1198.0,
-    "instances": "PIN-R2|BND-07"
-   },
-   {
-    "parts": "band_10|pin_roller",
-    "min_distance": 17.58845349532389,
-    "phi_deg": 248.0,
-    "instances": "PIN-R1|BND-10"
-   },
-   {
-    "parts": "band_11|pin_roller",
-    "min_distance": 17.5884534953239,
-    "phi_deg": 398.0,
-    "instances": "PIN-R1|BND-11"
-   },
-   {
-    "parts": "band_12|pin_roller",
-    "min_distance": 17.5884534953239,
-    "phi_deg": 148.0,
-    "instances": "PIN-R2|BND-12"
+    "min_distance": 16.22039910190394,
+    "phi_deg": 1266.0,
+    "instances": "PIN-R1|BND-05"
    },
    {
     "parts": "band_03|knob",
-    "min_distance": 17.748311864335722,
-    "phi_deg": 390.0,
+    "min_distance": 17.638378027121604,
+    "phi_deg": 392.0,
     "instances": "BND-03|KNB-01"
    },
    {
-    "parts": "band_11|pin_cap",
-    "min_distance": 23.033779518005847,
-    "phi_deg": 1432.0,
-    "instances": "PIN-C1|BND-11"
+    "parts": "band_08|pin_roller",
+    "min_distance": 18.36113727726918,
+    "phi_deg": 1364.0,
+    "instances": "PIN-R2|BND-08"
    },
    {
-    "parts": "band_08|pin_cap",
-    "min_distance": 23.033779518005854,
-    "phi_deg": 982.0,
-    "instances": "PIN-C1|BND-08"
+    "parts": "band_07|pin_roller",
+    "min_distance": 18.361137277269187,
+    "phi_deg": 1214.0,
+    "instances": "PIN-R2|BND-07"
    },
    {
-    "parts": "band_02|pin_cap",
-    "min_distance": 23.03377951800586,
-    "phi_deg": 82.0,
-    "instances": "PIN-C1|BND-02"
+    "parts": "band_11|pin_roller",
+    "min_distance": 18.361137277269187,
+    "phi_deg": 14.0,
+    "instances": "PIN-R2|BND-11"
    },
    {
-    "parts": "band_03|pin_cap",
-    "min_distance": 23.03377951800586,
-    "phi_deg": 232.00000000000003,
-    "instances": "PIN-C1|BND-03"
+    "parts": "band_10|pin_roller",
+    "min_distance": 18.361137277269187,
+    "phi_deg": 1664.0,
+    "instances": "PIN-R2|BND-10"
    },
    {
-    "parts": "band_04|pin_cap",
-    "min_distance": 23.03377951800586,
-    "phi_deg": 382.0,
-    "instances": "PIN-C1|BND-04"
+    "parts": "band_06|pin_roller",
+    "min_distance": 18.361137277269187,
+    "phi_deg": 1064.0,
+    "instances": "PIN-R2|BND-06"
    },
    {
-    "parts": "band_05|pin_cap",
-    "min_distance": 23.03377951800586,
-    "phi_deg": 532.0,
-    "instances": "PIN-C1|BND-05"
+    "parts": "band_09|pin_roller",
+    "min_distance": 18.3611372772692,
+    "phi_deg": 1514.0,
+    "instances": "PIN-R2|BND-09"
    },
    {
-    "parts": "band_06|pin_cap",
-    "min_distance": 23.03377951800586,
-    "phi_deg": 682.0,
-    "instances": "PIN-C1|BND-06"
+    "parts": "band_12|pin_roller",
+    "min_distance": 18.3611372772692,
+    "phi_deg": 164.0,
+    "instances": "PIN-R2|BND-12"
    },
    {
-    "parts": "band_07|pin_cap",
-    "min_distance": 23.03377951800586,
-    "phi_deg": 832.0,
-    "instances": "PIN-C1|BND-07"
+    "parts": "band_02|key_hood",
+    "min_distance": 19.917570693167036,
+    "phi_deg": 80.0,
+    "instances": "HKY-01|BND-02"
    },
    {
-    "parts": "band_09|pin_cap",
-    "min_distance": 23.03377951800586,
-    "phi_deg": 1132.0,
-    "instances": "PIN-C1|BND-09"
+    "parts": "band_05|key_hood",
+    "min_distance": 19.917570693167036,
+    "phi_deg": 530.0,
+    "instances": "HKY-01|BND-05"
    },
    {
-    "parts": "band_10|pin_cap",
-    "min_distance": 23.03377951800586,
-    "phi_deg": 1282.0,
-    "instances": "PIN-C1|BND-10"
+    "parts": "band_07|key_hood",
+    "min_distance": 19.91757069316704,
+    "phi_deg": 830.0,
+    "instances": "HKY-01|BND-07"
+   },
+   {
+    "parts": "band_06|key_hood",
+    "min_distance": 19.917570693167043,
+    "phi_deg": 680.0,
+    "instances": "HKY-01|BND-06"
+   },
+   {
+    "parts": "band_08|key_hood",
+    "min_distance": 19.917570693167043,
+    "phi_deg": 980.0000000000001,
+    "instances": "HKY-01|BND-08"
+   },
+   {
+    "parts": "band_10|key_hood",
+    "min_distance": 19.917570693167043,
+    "phi_deg": 1280.0,
+    "instances": "HKY-01|BND-10"
+   },
+   {
+    "parts": "band_11|key_hood",
+    "min_distance": 19.917570693167043,
+    "phi_deg": 1430.0,
+    "instances": "HKY-01|BND-11"
+   },
+   {
+    "parts": "band_04|key_hood",
+    "min_distance": 19.91757069316705,
+    "phi_deg": 380.0,
+    "instances": "HKY-01|BND-04"
+   },
+   {
+    "parts": "band_03|key_hood",
+    "min_distance": 19.917570693167058,
+    "phi_deg": 230.0,
+    "instances": "HKY-01|BND-03"
+   },
+   {
+    "parts": "band_09|key_hood",
+    "min_distance": 19.917570693167058,
+    "phi_deg": 1130.0,
+    "instances": "HKY-01|BND-09"
+   },
+   {
+    "parts": "band_12|key_hood",
+    "min_distance": 19.945740471375217,
+    "phi_deg": 1586.0,
+    "instances": "HKY-01|BND-12"
    },
    {
     "parts": "knob|track_ring",
-    "min_distance": 23.787948500805904,
-    "phi_deg": 1114.0000000000002,
+    "min_distance": 23.788100728240106,
+    "phi_deg": 1474.0000000000002,
     "instances": "RNG-01|KNB-01"
    },
    {
     "parts": "band_05|knob",
-    "min_distance": 25.595193508320133,
-    "phi_deg": 764.0,
+    "min_distance": 25.608494089181132,
+    "phi_deg": 766.0,
     "instances": "BND-05|KNB-01"
    },
    {
     "parts": "band_06|knob",
-    "min_distance": 26.586174117523818,
+    "min_distance": 26.585236970567035,
     "phi_deg": 766.0,
     "instances": "BND-06|KNB-01"
    },
    {
     "parts": "band_08|knob",
-    "min_distance": 30.630853012724014,
-    "phi_deg": 1116.0,
+    "min_distance": 29.32895177811452,
+    "phi_deg": 1118.0,
     "instances": "BND-08|KNB-01"
    },
    {
-    "parts": "band_04|knob",
-    "min_distance": 33.77832486042372,
-    "phi_deg": 496.0,
-    "instances": "BND-04|KNB-01"
-   },
-   {
-    "parts": "band_09|knob",
-    "min_distance": 34.70806889733124,
-    "phi_deg": 1132.0,
-    "instances": "BND-09|KNB-01"
-   },
-   {
     "parts": "band_10|knob",
-    "min_distance": 35.410121546961534,
+    "min_distance": 32.71547527596477,
     "phi_deg": 1478.0,
     "instances": "BND-10|KNB-01"
    },
    {
+    "parts": "band_09|knob",
+    "min_distance": 34.57825888762372,
+    "phi_deg": 1134.0,
+    "instances": "BND-09|KNB-01"
+   },
+   {
+    "parts": "band_04|knob",
+    "min_distance": 36.402178709431645,
+    "phi_deg": 506.0,
+    "instances": "BND-04|KNB-01"
+   },
+   {
     "parts": "band_07|knob",
-    "min_distance": 42.05734316631625,
+    "min_distance": 41.657436642366136,
     "phi_deg": 942.0,
     "instances": "BND-07|KNB-01"
    }
   ],
   "closest_instances": [
+   {
+    "pair": "STD-01|RNG-01",
+    "min_distance": 1.2102107262490431,
+    "phi_deg": 1350.0
+   },
+   {
+    "pair": "BND-05|PNN-01",
+    "min_distance": 1.2289241973085914,
+    "phi_deg": 620.0
+   },
+   {
+    "pair": "BND-01|PNN-01",
+    "min_distance": 1.2289241973085991,
+    "phi_deg": 20.0
+   },
+   {
+    "pair": "BND-09|PNN-01",
+    "min_distance": 1.2289241973086023,
+    "phi_deg": 1220.0
+   },
+   {
+    "pair": "BND-07|PNN-01",
+    "min_distance": 1.228924197308609,
+    "phi_deg": 920.0
+   },
+   {
+    "pair": "BND-11|PNN-01",
+    "min_distance": 1.22892419730861,
+    "phi_deg": 1520.0
+   },
+   {
+    "pair": "BND-03|PNN-01",
+    "min_distance": 1.228924197308618,
+    "phi_deg": 320.0
+   },
+   {
+    "pair": "BND-12|PNN-01",
+    "min_distance": 1.2291508836645237,
+    "phi_deg": 1670.0
+   },
+   {
+    "pair": "BND-04|PNN-01",
+    "min_distance": 1.2291508836645315,
+    "phi_deg": 470.0
+   },
+   {
+    "pair": "BND-08|PNN-01",
+    "min_distance": 1.229150883664538,
+    "phi_deg": 1070.0
+   },
+   {
+    "pair": "BND-02|PNN-01",
+    "min_distance": 1.2292683237950672,
+    "phi_deg": 170.0
+   },
+   {
+    "pair": "BND-06|PNN-01",
+    "min_distance": 1.2292683237950675,
+    "phi_deg": 770.0
+   },
+   {
+    "pair": "BND-10|PNN-01",
+    "min_distance": 1.2292683237950786,
+    "phi_deg": 1370.0
+   },
    {
     "pair": "CAP-01|CRK-01",
     "min_distance": 1.5343442948663182,
@@ -3710,194 +4345,129 @@
     "phi_deg": 52.0
    },
    {
-    "pair": "STD-01|RNG-01",
-    "min_distance": 1.577118050643873,
-    "phi_deg": 876.0000000000001
-   },
-   {
-    "pair": "CAP-01|RNG-01",
-    "min_distance": 1.5855222548504229,
-    "phi_deg": 588.0
-   },
-   {
     "pair": "STD-01|BND-04",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 426.0
-   },
-   {
-    "pair": "STD-01|BND-05",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 546.0
-   },
-   {
-    "pair": "STD-01|BND-06",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 692.0
-   },
-   {
-    "pair": "STD-01|BND-07",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 846.0
-   },
-   {
-    "pair": "STD-01|BND-09",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 1146.0
-   },
-   {
-    "pair": "STD-01|BND-10",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 1306.0
-   },
-   {
-    "pair": "STD-01|BND-11",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 1448.0
-   },
-   {
-    "pair": "STD-01|BND-12",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 1606.0
-   },
-   {
-    "pair": "STD-01|BND-03",
-    "min_distance": 1.5999999999999819,
-    "phi_deg": 268.0
+    "min_distance": 1.5588677782294522,
+    "phi_deg": 544.0
    },
    {
     "pair": "STD-01|BND-08",
-    "min_distance": 1.5999999999999843,
-    "phi_deg": 1096.0
+    "min_distance": 1.5588677782294527,
+    "phi_deg": 1144.0
+   },
+   {
+    "pair": "STD-01|BND-11",
+    "min_distance": 1.5588677782294549,
+    "phi_deg": 1594.0
+   },
+   {
+    "pair": "STD-01|BND-12",
+    "min_distance": 1.5588677782294549,
+    "phi_deg": 1744.0
+   },
+   {
+    "pair": "STD-01|BND-03",
+    "min_distance": 1.5588677782294549,
+    "phi_deg": 394.0
+   },
+   {
+    "pair": "STD-01|BND-09",
+    "min_distance": 1.558867778229455,
+    "phi_deg": 1294.0000000000002
    },
    {
     "pair": "STD-01|BND-01",
-    "min_distance": 1.5999999999999868,
-    "phi_deg": 20.0
+    "min_distance": 1.5588677782294573,
+    "phi_deg": 94.0
+   },
+   {
+    "pair": "STD-01|BND-07",
+    "min_distance": 1.5588677782294573,
+    "phi_deg": 994.0
    },
    {
     "pair": "STD-01|BND-02",
-    "min_distance": 1.5999999999999868,
-    "phi_deg": 104.0
+    "min_distance": 1.55886777822946,
+    "phi_deg": 244.0
    },
    {
-    "pair": "BND-04|PNN-01",
-    "min_distance": 1.6368842769072722,
-    "phi_deg": 468.0
+    "pair": "STD-01|BND-05",
+    "min_distance": 1.55886777822946,
+    "phi_deg": 694.0
    },
    {
-    "pair": "BND-06|PNN-01",
-    "min_distance": 1.6368842769072778,
-    "phi_deg": 768.0000000000001
+    "pair": "STD-01|BND-06",
+    "min_distance": 1.55886777822946,
+    "phi_deg": 844.0
    },
    {
-    "pair": "BND-02|PNN-01",
-    "min_distance": 1.636884276907283,
-    "phi_deg": 168.0
+    "pair": "STD-01|BND-10",
+    "min_distance": 1.55886777822946,
+    "phi_deg": 1444.0
    },
    {
-    "pair": "BND-08|PNN-01",
-    "min_distance": 1.6368842769072869,
-    "phi_deg": 1068.0
-   },
-   {
-    "pair": "BND-12|PNN-01",
-    "min_distance": 1.636884276907288,
-    "phi_deg": 1668.0
-   },
-   {
-    "pair": "BND-10|PNN-01",
-    "min_distance": 1.6368842769072904,
-    "phi_deg": 1368.0
-   },
-   {
-    "pair": "BND-11|PNN-01",
-    "min_distance": 1.6370784221299624,
-    "phi_deg": 1518.0
-   },
-   {
-    "pair": "BND-07|PNN-01",
-    "min_distance": 1.63707842212997,
-    "phi_deg": 918.0000000000001
-   },
-   {
-    "pair": "BND-03|PNN-01",
-    "min_distance": 1.6370784221299743,
-    "phi_deg": 318.0
-   },
-   {
-    "pair": "BND-05|PNN-01",
-    "min_distance": 1.6372583366336195,
-    "phi_deg": 618.0
-   },
-   {
-    "pair": "BND-09|PNN-01",
-    "min_distance": 1.6372583366336206,
-    "phi_deg": 1218.0
-   },
-   {
-    "pair": "BND-01|PNN-01",
-    "min_distance": 1.637258336633626,
-    "phi_deg": 18.0
-   },
-   {
-    "pair": "KEY-12|PNN-01",
-    "min_distance": 3.338073012908756,
-    "phi_deg": 1700.0
-   },
-   {
-    "pair": "KEY-09|PNN-01",
-    "min_distance": 3.3380730129087572,
-    "phi_deg": 1250.0
-   },
-   {
-    "pair": "KEY-03|PNN-01",
-    "min_distance": 3.3380730129087723,
-    "phi_deg": 350.0
-   },
-   {
-    "pair": "KEY-06|PNN-01",
-    "min_distance": 3.338073012908773,
-    "phi_deg": 800.0
+    "pair": "CAP-01|RNG-01",
+    "min_distance": 1.6471454200497355,
+    "phi_deg": 278.0
    },
    {
     "pair": "KEY-01|PNN-01",
-    "min_distance": 3.3633262924168292,
+    "min_distance": 2.9068306399391024,
     "phi_deg": 58.00000000000001
    },
    {
     "pair": "KEY-04|PNN-01",
-    "min_distance": 3.363326292416831,
+    "min_distance": 2.9068306399391024,
     "phi_deg": 508.00000000000006
    },
    {
-    "pair": "KEY-10|PNN-01",
-    "min_distance": 3.363326292416832,
-    "phi_deg": 1408.0
-   },
-   {
     "pair": "KEY-07|PNN-01",
-    "min_distance": 3.3633262924168355,
+    "min_distance": 2.9068306399391104,
     "phi_deg": 958.0
    },
    {
-    "pair": "KEY-05|PNN-01",
-    "min_distance": 3.3909333659856005,
-    "phi_deg": 650.0
+    "pair": "KEY-10|PNN-01",
+    "min_distance": 2.906830639939112,
+    "phi_deg": 1408.0
    },
    {
-    "pair": "KEY-11|PNN-01",
-    "min_distance": 3.391723667482283,
-    "phi_deg": 1550.0
+    "pair": "KEY-12|PNN-01",
+    "min_distance": 2.916355334214205,
+    "phi_deg": 1700.0
    },
    {
-    "pair": "KEY-08|PNN-01",
-    "min_distance": 3.391776844212598,
-    "phi_deg": 1100.0
+    "pair": "KEY-06|PNN-01",
+    "min_distance": 2.916355334214205,
+    "phi_deg": 800.0
+   },
+   {
+    "pair": "KEY-09|PNN-01",
+    "min_distance": 2.9163553342142072,
+    "phi_deg": 1250.0
+   },
+   {
+    "pair": "KEY-03|PNN-01",
+    "min_distance": 2.916355334214212,
+    "phi_deg": 350.0
    },
    {
     "pair": "KEY-02|PNN-01",
-    "min_distance": 3.391776844212604,
-    "phi_deg": 200.0
+    "min_distance": 3.0038766712234795,
+    "phi_deg": 202.0
+   },
+   {
+    "pair": "KEY-11|PNN-01",
+    "min_distance": 3.0038850625756686,
+    "phi_deg": 1552.0
+   },
+   {
+    "pair": "KEY-05|PNN-01",
+    "min_distance": 3.003885062575679,
+    "phi_deg": 652.0
+   },
+   {
+    "pair": "KEY-08|PNN-01",
+    "min_distance": 3.005159444741553,
+    "phi_deg": 1102.0
    }
   ],
   "fits": {
@@ -3935,8 +4505,8 @@
     },
     {
      "parts": "pinion|stand@guards",
-     "min_distance": 2.4284305215056987,
-     "phi_deg": 1202.0
+     "min_distance": 2.4284305215613537,
+     "phi_deg": 1102.0
     },
     {
      "parts": "crank_sleeve|stand@guards",
@@ -3951,12 +4521,12 @@
    ]
   },
   "guards": {
-   "min": 0.481044601105116,
+   "min": 0.5744167243493346,
    "by_part_pair": [
     {
      "parts": "stand@guards|track_ring",
-     "min_distance": 0.481044601105116,
-     "phi_deg": 650.0
+     "min_distance": 0.5744167243493346,
+     "phi_deg": 52.0
     }
    ]
   },
@@ -3968,222 +4538,322 @@
  "tolerance_cases": {
   "lag_plus_backlash": {
    "n_poses": 180,
-   "global_min": 1.5337025674062161,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.2284859663380323,
+   "pair": "BND-05|PNN-01",
    "collisions": 0,
    "fit_min": 0.14999999999998437,
-   "guard_min": 0.48104923735603294,
+   "guard_min": 0.6848293643021938,
    "joint_min": null,
    "mating_hits": []
   },
   "lag_minus_backlash": {
    "n_poses": 180,
-   "global_min": 1.5337025674062161,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.2293089833469077,
+   "pair": "BND-12|PNN-01",
    "collisions": 0,
    "fit_min": 0.14999999999998437,
-   "guard_min": 0.48104923735603544,
+   "guard_min": 0.6848293643021938,
    "joint_min": null,
    "mating_hits": []
   },
   "crank_up": {
    "n_poses": 180,
-   "global_min": 1.3835471248400475,
-   "pair": "STD-01|CRK-01",
+   "global_min": 1.1829852362914033,
+   "pair": "BND-05|PNN-01",
    "collisions": 0,
-   "fit_min": 0.05478144104267399,
-   "guard_min": 0.43817103411993236,
+   "fit_min": 0.05196719823056452,
+   "guard_min": 0.5243281460154665,
    "joint_min": null,
    "mating_hits": []
   },
   "crank_down": {
    "n_poses": 180,
-   "global_min": 0.7378120381644256,
-   "pair": "STD-01|BND-01",
+   "global_min": 1.182642639547339,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
-   "fit_min": 0.0507906503764044,
-   "guard_min": 0.33482555534713304,
+   "fit_min": 0.051247765336253234,
+   "guard_min": 0.5860268299280114,
    "joint_min": null,
    "mating_hits": []
   },
   "crank_side_plus": {
    "n_poses": 180,
-   "global_min": 1.376625423625475,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.2103942320914887,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
-   "fit_min": 0.05092161508630046,
-   "guard_min": 0.4826902447270506,
+   "fit_min": 0.05120765230652776,
+   "guard_min": 0.5742215059476454,
    "joint_min": null,
    "mating_hits": []
   },
   "crank_side_minus": {
    "n_poses": 180,
-   "global_min": 1.3835049413225844,
-   "pair": "STD-01|CRK-01",
+   "global_min": 1.2048956234229007,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
-   "fit_min": 0.05579410509654935,
-   "guard_min": 0.47809763422858004,
+   "fit_min": 0.052832181639765004,
+   "guard_min": 0.5824040627302023,
    "joint_min": null,
    "mating_hits": []
   },
   "tilt_spigot_up": {
    "n_poses": 180,
-   "global_min": 1.2945099129276834,
-   "pair": "STD-01|BND-07",
+   "global_min": 1.1970676460533523,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
-   "fit_min": 0.056522005230819655,
-   "guard_min": 0.4335327039254315,
+   "fit_min": 0.05809421031575028,
+   "guard_min": 0.5862476634312888,
    "joint_min": null,
    "mating_hits": []
   },
   "tilt_spigot_down": {
    "n_poses": 180,
-   "global_min": 1.4257073896825705,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.1625802156572633,
+   "pair": "BND-05|PNN-01",
    "collisions": 0,
-   "fit_min": 0.056038599765561734,
-   "guard_min": 0.46568879149485376,
+   "fit_min": 0.05842624685699928,
+   "guard_min": 0.551893414155879,
    "joint_min": null,
    "mating_hits": []
   },
   "yaw_plus": {
    "n_poses": 180,
-   "global_min": 1.414755477896497,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.2087577087349268,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
-   "fit_min": 0.05573913056363418,
-   "guard_min": 0.4829012319138707,
+   "fit_min": 0.057804348738506775,
+   "guard_min": 0.5769987922659103,
    "joint_min": null,
    "mating_hits": []
   },
   "yaw_minus": {
    "n_poses": 180,
-   "global_min": 1.4212046904796052,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.208678726916173,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
-   "fit_min": 0.05581408431060521,
-   "guard_min": 0.47287328525294603,
+   "fit_min": 0.05809646392563324,
+   "guard_min": 0.5772025083522713,
    "joint_min": null,
    "mating_hits": []
   },
   "crank_in": {
    "n_poses": 180,
-   "global_min": 1.5337025674062161,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.1452845356671757,
+   "pair": "BND-05|PNN-01",
    "collisions": 0,
-   "fit_min": 0.060090085147010086,
-   "guard_min": 0.48228531563915433,
+   "fit_min": 0.06009008514700298,
+   "guard_min": 0.5705587957991617,
    "joint_min": null,
    "mating_hits": []
   },
   "crank_out": {
    "n_poses": 180,
-   "global_min": 1.5337025674062161,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.2057752343071966,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
    "fit_min": 0.06000016873105096,
-   "guard_min": 0.48075595018497946,
+   "guard_min": 0.5819027125884615,
    "joint_min": null,
    "mating_hits": []
   },
   "tilt_spigot_up_in": {
    "n_poses": 180,
-   "global_min": 1.4265564345322395,
-   "pair": "STD-01|CRK-01",
+   "global_min": 1.2066327228907467,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
-   "fit_min": 0.058364400294040164,
-   "guard_min": 0.4578257021552638,
+   "fit_min": 0.05931083431724115,
+   "guard_min": 0.5807747699731387,
    "joint_min": null,
    "mating_hits": []
   },
   "tilt_spigot_up_out": {
    "n_poses": 180,
-   "global_min": 1.4247906602398004,
-   "pair": "STD-01|CRK-01",
+   "global_min": 1.199710256581986,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
-   "fit_min": 0.05651454917104947,
-   "guard_min": 0.4604693939855937,
+   "fit_min": 0.05999983263436093,
+   "guard_min": 0.5849244800503002,
    "joint_min": null,
    "mating_hits": []
   },
   "tilt_spigot_down_in": {
    "n_poses": 180,
-   "global_min": 1.4261946878367346,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.1545983292980584,
+   "pair": "BND-09|PNN-01",
    "collisions": 0,
-   "fit_min": 0.058454575405784186,
-   "guard_min": 0.47473021349278954,
+   "fit_min": 0.059888825822357945,
+   "guard_min": 0.56087835485953,
    "joint_min": null,
    "mating_hits": []
   },
   "tilt_spigot_down_out": {
    "n_poses": 180,
-   "global_min": 1.4220336711350914,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.213727355290956,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
-   "fit_min": 0.056512323699453575,
-   "guard_min": 0.48253526049830175,
+   "fit_min": 0.059999751886422814,
+   "guard_min": 0.5695139673462731,
    "joint_min": null,
    "mating_hits": []
   },
   "float_out_tilt_up": {
    "n_poses": 180,
-   "global_min": 1.4311061207752243,
-   "pair": "STD-01|CRK-01",
+   "global_min": 1.1997476773233418,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
-   "fit_min": 0.05999983263228614,
-   "guard_min": 0.4705350241530374,
+   "fit_min": 0.05999983263436093,
+   "guard_min": 0.5849057716623205,
    "joint_min": null,
    "mating_hits": []
   },
   "float_out_tilt_down": {
    "n_poses": 180,
-   "global_min": 1.4249940901171851,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.2139046390250334,
+   "pair": "STD-01|RNG-01",
    "collisions": 0,
-   "fit_min": 0.056581973043658154,
-   "guard_min": 0.48185536522015354,
+   "fit_min": 0.059999751886422814,
+   "guard_min": 0.5692758962245609,
    "joint_min": null,
    "mating_hits": []
   },
   "float_in_tilt_up": {
    "n_poses": 180,
-   "global_min": 1.5332853830635083,
-   "pair": "STD-01|CRK-01",
+   "global_min": 1.1453475277346388,
+   "pair": "BND-05|PNN-01",
    "collisions": 0,
-   "fit_min": 0.05999296554724768,
-   "guard_min": 0.4823047028866136,
+   "fit_min": 0.06000018287571862,
+   "guard_min": 0.5705777632664178,
    "joint_min": null,
    "mating_hits": []
   },
   "float_in_tilt_down": {
    "n_poses": 180,
-   "global_min": 1.53357526743533,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.1452020394012035,
+   "pair": "BND-05|PNN-01",
    "collisions": 0,
-   "fit_min": 0.060000054616838924,
-   "guard_min": 0.4822845966392825,
+   "fit_min": 0.06000001350501148,
+   "guard_min": 0.5705339486830079,
+   "joint_min": null,
+   "mating_hits": []
+  },
+  "comb_030": {
+   "n_poses": 180,
+   "global_min": 1.196854992738717,
+   "pair": "STD-01|RNG-01",
+   "collisions": 0,
+   "fit_min": 0.05748315799156236,
+   "guard_min": 0.5863168759573717,
+   "joint_min": null,
+   "mating_hits": []
+  },
+  "comb_060": {
+   "n_poses": 180,
+   "global_min": 1.2062381087551193,
+   "pair": "STD-01|RNG-01",
+   "collisions": 0,
+   "fit_min": 0.05736917450882397,
+   "guard_min": 0.5814596250339349,
+   "joint_min": null,
+   "mating_hits": []
+  },
+  "comb_120": {
+   "n_poses": 180,
+   "global_min": 1.2133892320533897,
+   "pair": "STD-01|RNG-01",
+   "collisions": 0,
+   "fit_min": 0.059209662536847694,
+   "guard_min": 0.569943876817795,
+   "joint_min": null,
+   "mating_hits": []
+  },
+  "comb_150": {
+   "n_poses": 180,
+   "global_min": 1.1926434624353257,
+   "pair": "BND-05|PNN-01",
+   "collisions": 0,
+   "fit_min": 0.057950451751701035,
+   "guard_min": 0.5517572145834605,
+   "joint_min": null,
+   "mating_hits": []
+  },
+  "comb_210": {
+   "n_poses": 180,
+   "global_min": 1.1914774571016744,
+   "pair": "BND-04|PNN-01",
+   "collisions": 0,
+   "fit_min": 0.05800430876065904,
+   "guard_min": 0.5531146125145154,
+   "joint_min": null,
+   "mating_hits": []
+  },
+  "comb_240": {
+   "n_poses": 180,
+   "global_min": 1.2120809216198858,
+   "pair": "STD-01|RNG-01",
+   "collisions": 0,
+   "fit_min": 0.057724957887705805,
+   "guard_min": 0.5717354921135676,
+   "joint_min": null,
+   "mating_hits": []
+  },
+  "comb_300": {
+   "n_poses": 180,
+   "global_min": 1.205959330603723,
+   "pair": "STD-01|RNG-01",
+   "collisions": 0,
+   "fit_min": 0.0577009700882317,
+   "guard_min": 0.581818427910283,
+   "joint_min": null,
+   "mating_hits": []
+  },
+  "comb_330": {
+   "n_poses": 180,
+   "global_min": 1.197615802835819,
+   "pair": "STD-01|RNG-01",
+   "collisions": 0,
+   "fit_min": 0.05866404501153131,
+   "guard_min": 0.586009513183966,
    "joint_min": null,
    "mating_hits": []
   },
   "segments_yaw_plus": {
    "n_poses": 180,
-   "global_min": 1.5337025674062161,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.2232505176046404,
+   "pair": "BND-04|PNN-01",
    "collisions": 0,
    "fit_min": 0.14999999999998437,
-   "guard_min": 0.481044601105116,
-   "joint_min": 0.15118868409918332,
+   "guard_min": 0.684771370583876,
+   "joint_min": 0.6219543677775564,
    "mating_hits": []
   },
   "segments_yaw_minus": {
    "n_poses": 180,
-   "global_min": 1.5337025674062161,
-   "pair": "CAP-01|CRK-01",
+   "global_min": 1.2229964742344253,
+   "pair": "BND-01|PNN-01",
    "collisions": 0,
    "fit_min": 0.14999999999998437,
-   "guard_min": 0.481044601105116,
-   "joint_min": 0.14363200824787173,
+   "guard_min": 0.684771370583876,
+   "joint_min": 0.6137220628776066,
+   "mating_hits": []
+  },
+  "segments_tilt_plus": {
+   "n_poses": 180,
+   "global_min": 1.2265870026766779,
+   "pair": "BND-05|PNN-01",
+   "collisions": 0,
+   "fit_min": 0.14999999999998437,
+   "guard_min": 0.684771370583876,
+   "joint_min": 0.29184920438026085,
+   "mating_hits": []
+  },
+  "segments_tilt_minus": {
+   "n_poses": 180,
+   "global_min": 1.226879244280312,
+   "pair": "BND-06|PNN-01",
+   "collisions": 0,
+   "fit_min": 0.14999999999998437,
+   "guard_min": 0.684771370583876,
+   "joint_min": 0.3002315274601062,
    "mating_hits": []
   }
  },
@@ -4191,106 +4861,135 @@
   "rows": [
    {
     "segment": 1,
-    "yaw_plus_deg": 1.4236106872558594,
-    "yaw_minus_deg": 3.0000000000000004
+    "yaw_plus_deg": 2.9624977111816406,
+    "yaw_minus_deg": 3.0000000000000004,
+    "tilt_plus_deg": 0.7936706542968751,
+    "tilt_minus_deg": 0.9289970397949221
    },
    {
     "segment": 2,
-    "yaw_plus_deg": 1.0293960571289065,
-    "yaw_minus_deg": 1.9289817810058592
+    "yaw_plus_deg": 2.1114578247070312,
+    "yaw_minus_deg": 3.0000000000000004,
+    "tilt_plus_deg": 0.8041534423828126,
+    "tilt_minus_deg": 0.9686622619628906
    },
    {
     "segment": 3,
-    "yaw_plus_deg": 0.8332786560058596,
-    "yaw_minus_deg": 1.27496337890625
+    "yaw_plus_deg": 1.6987609863281252,
+    "yaw_minus_deg": 2.5941696166992188,
+    "tilt_plus_deg": 0.8400878906250002,
+    "tilt_minus_deg": 1.0436897277832031
    },
    {
     "segment": 4,
-    "yaw_plus_deg": 0.728015899658203,
-    "yaw_minus_deg": 0.9886550903320314
+    "yaw_plus_deg": 1.4797096252441408,
+    "yaw_minus_deg": 2.0042839050292973,
+    "tilt_plus_deg": 0.9057655334472655,
+    "tilt_minus_deg": 1.1632575988769533
    },
    {
     "segment": 5,
-    "yaw_plus_deg": 0.6754531860351564,
-    "yaw_minus_deg": 0.8444595336914064
+    "yaw_plus_deg": 1.37091064453125,
+    "yaw_minus_deg": 1.7087173461914065,
+    "tilt_plus_deg": 1.0095863342285158,
+    "tilt_minus_deg": 1.3432846069335935
    },
    {
     "segment": 6,
-    "yaw_plus_deg": 0.6607017517089844,
-    "yaw_minus_deg": 0.7747879028320314
+    "yaw_plus_deg": 1.3404350280761719,
+    "yaw_minus_deg": 1.5663642883300783,
+    "tilt_plus_deg": 1.1662216186523442,
+    "tilt_minus_deg": 1.586929321289063
    },
    {
     "segment": 7,
-    "yaw_plus_deg": 0.67254638671875,
-    "yaw_minus_deg": 0.7559623718261721
+    "yaw_plus_deg": 1.3615951538085938,
+    "yaw_minus_deg": 1.5290908813476565,
+    "tilt_plus_deg": 1.3745613098144533,
+    "tilt_minus_deg": 1.3594436645507815
    },
    {
     "segment": 8,
-    "yaw_plus_deg": 0.7227745056152345,
-    "yaw_minus_deg": 0.775279998779297
+    "yaw_plus_deg": 1.459808349609375,
+    "yaw_minus_deg": 1.5686416625976565,
+    "tilt_plus_deg": 1.165592193603516,
+    "tilt_minus_deg": 1.1736831665039062
    },
    {
     "segment": 9,
-    "yaw_plus_deg": 0.8254280090332033,
-    "yaw_minus_deg": 0.8451004028320314
+    "yaw_plus_deg": 1.666030883789063,
+    "yaw_minus_deg": 1.7117614746093752,
+    "tilt_plus_deg": 1.0091857910156252,
+    "tilt_minus_deg": 1.0511856079101562
    },
    {
     "segment": 10,
-    "yaw_plus_deg": 1.0147132873535156,
-    "yaw_minus_deg": 0.98968505859375
+    "yaw_plus_deg": 2.049556732177735,
+    "yaw_minus_deg": 2.009204864501953,
+    "tilt_plus_deg": 0.9054794311523439,
+    "tilt_minus_deg": 0.9738578796386719
    },
    {
     "segment": 11,
-    "yaw_plus_deg": 1.3854904174804688,
-    "yaw_minus_deg": 1.2771720886230469
+    "yaw_plus_deg": 2.7983322143554688,
+    "yaw_minus_deg": 2.6048698425292973,
+    "tilt_plus_deg": 0.8398475646972657,
+    "tilt_minus_deg": 0.9314804077148438
    },
    {
     "segment": 12,
-    "yaw_plus_deg": 2.2145690917968746,
-    "yaw_minus_deg": 1.9366836547851558
+    "yaw_plus_deg": 3.0000000000000004,
+    "yaw_minus_deg": 3.0000000000000004,
+    "tilt_plus_deg": 0.803947448730469,
+    "tilt_minus_deg": 0.9188117980957032
    }
   ],
-  "min_touch_yaw_deg": 0.6607017517089844,
-  "fit_yaw_deg": 0.2512956672089501,
-  "required_deg": 0.5025913344179002,
+  "min_touch_yaw_deg": 1.3404350280761719,
+  "fit_yaw_deg": 0.27545835613523995,
+  "required_deg": 0.5509167122704799,
+  "min_touch_tilt_deg": 0.7936706542968751,
+  "fit_tilt_deg": 0.30155394986827855,
+  "required_tilt_deg": 0.6031078997365571,
   "loose_yaw_deg": 1.6370222718023522,
+  "ok_yaw": true,
+  "ok_tilt": true,
   "ok": true,
-  "method": "FCL meshes, one segment turned about its tenon, neighbours fixed; bisection"
+  "method": "FCL meshes, one segment turned about its tenon (yaw) or about the radial line through its seat pads (tilt), neighbours fixed; bisection"
  },
  "assembly_paths": {
   "roller_1_into_fork": {
    "clear": true,
-   "min_clearance_mm": 0.14999999999995198,
+   "min_clearance_mm": 0.149999999999957,
    "travel_mm": 16.0
   },
   "roller_1_pin": {
    "clear": true,
-   "min_clearance_mm": 0.09939590593882154,
+   "min_clearance_mm": 0.09940524940436364,
    "travel_mm": 16.1
   },
   "roller_2_into_fork": {
    "clear": true,
-   "min_clearance_mm": 0.14999999999995825,
+   "min_clearance_mm": 0.1499999999999168,
    "travel_mm": 16.0
   },
   "roller_2_pin": {
    "clear": true,
-   "min_clearance_mm": 0.09939606003304334,
+   "min_clearance_mm": 0.09940524940436196,
    "travel_mm": 16.1
   },
   "rotor_lowering": {
    "clear": true,
-   "min_clearance_mm": 1.5999999999999868,
+   "min_clearance_mm": 1.5999999999999919,
    "travel_mm": 40.0
   },
   "crank_insertion": {
    "clear": true,
-   "min_clearance_mm": 1.6365500196540905,
+   "min_clearance_mm": 1.3571650380028237,
    "travel_mm": 12.0
   },
   "crank_approach": {
    "clear": true,
-   "min_clearance_mm": 1.6591111659508189,
+   "min_clearance_mm": 1.659111165950824,
    "slot_travel_mm": 12.0,
    "straight_back_mm": 80.0,
    "lowest_point_above_desk_mm": 31.79998261671583
@@ -4299,22 +4998,22 @@
    "clear": true,
    "min_clearance_mm": 0.14999999999999147,
    "travel_mm": 40.0,
-   "lowest_point_above_desk_mm": 14.623805723589907
+   "lowest_point_above_desk_mm": 13.01878047042048
   },
-  "pin_insertion": {
+  "key_insertion": {
    "clear": true,
-   "min_clearance_mm": 0.09914217652768144,
-   "travel_mm": 59.621917631898484
+   "min_clearance_mm": 0.020000000000003126,
+   "travel_mm": 60.329024413085044
   }
  },
  "rig_sweep": {
   "n_poses": 63,
-  "global_min": 1.5343550624698816,
-  "pair": "CAP-01|CRK-01",
+  "global_min": 1.22819735594293,
+  "pair": "BND-01|PNN-01",
   "collisions": 0,
   "mating_hits": 0,
   "fit_min": 0.14999999999998437,
-  "guard_min": 0.4810524341243253
+  "guard_min": 0.6847789324354551
  },
  "printability": {
   "parts": {
@@ -4330,63 +5029,82 @@
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 864.3425714348233,
-      "55-60": 4.218148352991174,
-      "60-75": 0.0,
-      "75-85": 0.0,
-      "85-90": 130.61228261282668
+      "45-55": 854.2247316794278,
+      "55-60": 4.388789362538624,
+      "60-75": 1.5026806309891714,
+      "75-85": 1.0238456339807422,
+      "85-90": 130.9535639535921
      },
-     "steep_area_mm2": 130.61228261282668,
-     "cantilever_area_mm2": 0.0,
-     "largest_cantilever_mm2": 0.0,
-     "cantilevers": [],
-     "n_cantilevers": 0,
+     "steep_area_mm2": 133.480090218562,
+     "cantilever_area_mm2": 2.014603689161325,
+     "largest_cantilever_mm2": 1.3651283307677318,
+     "cantilevers": [
+      {
+       "area_mm2": 1.3651283307677318,
+       "rise_mm": 1.3141136169433594,
+       "max_deg": 84.9378027251615,
+       "cantilever": true,
+       "x": 53.11910438537597,
+       "y": 31.768160872682827,
+       "z": 44.31515482104112
+      },
+      {
+       "area_mm2": 0.6494753583935934,
+       "rise_mm": 0.783966064453125,
+       "max_deg": 71.52539932953826,
+       "cantilever": true,
+       "x": 53.11910438537598,
+       "y": 39.9373202659269,
+       "z": 67.29231714474005
+      }
+     ],
+     "n_cantilevers": 2,
      "ok": true
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 0.006951247021175011,
-     "thin_area_mm2": 50.42033395996602,
-     "samples": 247406,
+     "min_mm": 0.005035400411954355,
+     "thin_area_mm2": 48.49029632530382,
+     "samples": 248892,
      "worst": [
       {
-       "thickness_mm": 0.006951247021175011,
+       "thickness_mm": 0.005035400411954355,
        "at": [
-        -48.16,
-        -25.65,
-        13.49
-       ]
-      },
-      {
-       "thickness_mm": 0.008293151919241657,
-       "at": [
-        74.36,
+        74.4,
         45.09,
         71.32
        ]
       },
       {
-       "thickness_mm": 0.010391235419105707,
+       "thickness_mm": 0.0078964235768733,
        "at": [
-        51.75,
-        45.37,
-        71.32
+        63.74,
+        16.63,
+        61.75
        ]
       },
       {
-       "thickness_mm": 0.01099395793238808,
+       "thickness_mm": 0.011940129287262586,
        "at": [
-        76.69,
+        62.45,
+        16.63,
+        63.66
+       ]
+      },
+      {
+       "thickness_mm": 0.01266698175185688,
+       "at": [
+        76.13,
         45.09,
-        71.32
+        71.31
        ]
       },
       {
-       "thickness_mm": 0.013188689010153756,
+       "thickness_mm": 0.013496398935110716,
        "at": [
-        -48.69,
-        -25.16,
-        13.97
+        63.25,
+        25.46,
+        71.32
        ]
       }
      ],
@@ -4396,74 +5114,115 @@
     "set": "release"
    },
    "crank_cap": {
-    "layers": 116,
+    "layers": 127,
     "layer_mm": 0.2,
     "pixel_mm": 0.12,
     "allow_mm": 0.28,
-    "max_reach_mm": 0.72,
-    "area_reach_over_1mm_mm2": 0.0,
+    "max_reach_mm": 2.52,
+    "area_reach_over_1mm_mm2": 169.08479999999997,
     "area_reach_over_3mm_mm2": 0.0,
-    "worst": [],
-    "n_regions_over_1mm": 0,
+    "worst": [
+     {
+      "z": 6.700100000000001,
+      "reach_mm": 2.52,
+      "area_mm2": 2.7359999999999998,
+      "x": 6.355593910217284,
+      "y": -8.371044845581057
+     },
+     {
+      "z": 6.900100000000001,
+      "reach_mm": 2.52,
+      "area_mm2": 12.5856,
+      "x": 6.355593910217284,
+      "y": -6.451044845581055
+     },
+     {
+      "z": 7.700100000000001,
+      "reach_mm": 2.52,
+      "area_mm2": 153.76319999999998,
+      "x": 6.355593910217284,
+      "y": 12.268955154418947
+     }
+    ],
+    "n_regions_over_1mm": 3,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 50.85486950497329,
-      "55-60": 27.26964536611845,
-      "60-75": 43.26019877357874,
-      "75-85": 21.68086290325708,
-      "85-90": 10.224701530249245
+      "45-55": 31.086701596393656,
+      "55-60": 19.55820405457837,
+      "60-75": 14.370238117465798,
+      "75-85": 1.0218956054459842,
+      "85-90": 190.10409821595798
      },
-     "steep_area_mm2": 70.66332264669175,
-     "cantilever_area_mm2": 0.0,
-     "largest_cantilever_mm2": 0.0,
-     "cantilevers": [],
-     "n_cantilevers": 0,
+     "steep_area_mm2": 203.6320700626596,
+     "cantilever_area_mm2": 2.3844231550700883,
+     "largest_cantilever_mm2": 1.1922117162613382,
+     "cantilevers": [
+      {
+       "area_mm2": 1.1922117162613382,
+       "rise_mm": 1.1501007080078125,
+       "max_deg": 83.22234621554756,
+       "cantilever": true,
+       "x": -10.534406185150146,
+       "y": 8.463026676129852,
+       "z": 10.895806308055338
+      },
+      {
+       "area_mm2": 1.1922114388087501,
+       "rise_mm": 1.1501007080078125,
+       "max_deg": 83.22233485673416,
+       "cantilever": true,
+       "x": -10.534406185150145,
+       "y": 14.01714691019356,
+       "z": 10.895806355373756
+      }
+     ],
+     "n_cantilevers": 2,
      "ok": true
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 0.028028152669834844,
-     "thin_area_mm2": 10.370330453943394,
-     "samples": 34414,
+     "min_mm": 0.01573507484061619,
+     "thin_area_mm2": 16.885228608920134,
+     "samples": 36302,
      "worst": [
       {
-       "thickness_mm": 0.028028152669834844,
+       "thickness_mm": 0.01573507484061619,
        "at": [
-        -13.1,
-        -13.9,
-        0.41
+        5.82,
+        -8.74,
+        6.66
        ]
       },
       {
-       "thickness_mm": 0.03853225708836327,
+       "thickness_mm": 0.018931559220518812,
        "at": [
-        0.11,
-        25.35,
-        23.23
+        6.42,
+        -8.74,
+        6.66
        ]
       },
       {
-       "thickness_mm": 0.04119736564713794,
+       "thickness_mm": 0.020738918163591937,
        "at": [
-        -12.94,
-        -14.0,
-        0.33
+        8.29,
+        -8.74,
+        6.66
        ]
       },
       {
-       "thickness_mm": 0.05843555908369471,
+       "thickness_mm": 0.02210121685473625,
        "at": [
-        7.91,
-        -8.98,
-        5.58
+        8.54,
+        -8.73,
+        6.66
        ]
       },
       {
-       "thickness_mm": 0.06510845264757255,
+       "thickness_mm": 0.022254884718283813,
        "at": [
-        7.95,
-        -8.97,
-        5.64
+        0.32,
+        26.17,
+        25.35
        ]
       }
      ],
@@ -4472,8 +5231,8 @@
     "file": "output/release/stl/crank_cap.stl",
     "set": "release"
    },
-   "pin_cap": {
-    "layers": 17,
+   "key_hood": {
+    "layers": 30,
     "layer_mm": 0.16,
     "pixel_mm": 0.12,
     "allow_mm": 0.24,
@@ -4484,7 +5243,7 @@
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 0.014072149788444751,
+      "45-55": 0.0,
       "55-60": 0.0,
       "60-75": 0.0,
       "75-85": 0.0,
@@ -4499,13 +5258,13 @@
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 1.7999999999999998,
+     "min_mm": 1.0001716613769571,
      "thin_area_mm2": 0.0,
-     "samples": 5208,
+     "samples": 5488,
      "worst": [],
      "ok": true
     },
-    "file": "output/release/stl/pin_cap.stl",
+    "file": "output/release/stl/key_hood.stl",
     "set": "release"
    },
    "track_ring": {
@@ -4513,20 +5272,20 @@
     "layer_mm": 0.16,
     "pixel_mm": 0.12,
     "allow_mm": 0.24,
-    "max_reach_mm": 0.5366563145999496,
+    "max_reach_mm": 0.48,
     "area_reach_over_1mm_mm2": 0.0,
     "area_reach_over_3mm_mm2": 0.0,
     "worst": [],
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 1389.8645508873665,
+      "45-55": 1261.7064127382246,
       "55-60": 0.0,
       "60-75": 0.0,
       "75-85": 0.0,
-      "85-90": 167.42799053366394
+      "85-90": 154.44481383695626
      },
-     "steep_area_mm2": 167.42799053366394,
+     "steep_area_mm2": 154.44481383695626,
      "cantilever_area_mm2": 0.0,
      "largest_cantilever_mm2": 0.0,
      "cantilevers": [],
@@ -4535,9 +5294,9 @@
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 0.7290972892185728,
+     "min_mm": 0.6962388289204746,
      "thin_area_mm2": 0.0,
-     "samples": 195194,
+     "samples": 195119,
      "worst": [],
      "ok": true
     },
@@ -4789,7 +5548,7 @@
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 215.6854580593756,
+      "45-55": 248.68071215942695,
       "55-60": 0.0,
       "60-75": 0.0,
       "75-85": 0.0,
@@ -4806,7 +5565,7 @@
      "limit_mm": 0.6,
      "min_mm": 1.7999999999999998,
      "thin_area_mm2": 0.0,
-     "samples": 16575,
+     "samples": 20553,
      "worst": [],
      "ok": true
     },
@@ -4850,35 +5609,35 @@
     "set": "release"
    },
    "band_01": {
-    "layers": 155,
+    "layers": 153,
     "layer_mm": 0.2,
     "pixel_mm": 0.12,
     "allow_mm": 0.28,
-    "max_reach_mm": 0.6,
+    "max_reach_mm": 0.8049844718999243,
     "area_reach_over_1mm_mm2": 0.0,
     "area_reach_over_3mm_mm2": 0.0,
     "worst": [],
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 7.2301680886288375,
+      "45-55": 0.1014699720642648,
       "55-60": 0.0,
-      "60-75": 2.6716537929685336,
+      "60-75": 2.6716538913100023,
       "75-85": 0.0,
-      "85-90": 8.646397000364914
+      "85-90": 9.159893476072739
      },
-     "steep_area_mm2": 11.318050793333448,
-     "cantilever_area_mm2": 2.579294059152751,
-     "largest_cantilever_mm2": 2.579294059152751,
+     "steep_area_mm2": 11.831547367382738,
+     "cantilever_area_mm2": 2.579294086258235,
+     "largest_cantilever_mm2": 2.579294086258235,
      "cantilevers": [
       {
-       "area_mm2": 2.579294059152751,
+       "area_mm2": 2.579294086258235,
        "rise_mm": 0.953364372253418,
-       "max_deg": 65.44906887727109,
+       "max_deg": 65.44906915231684,
        "cantilever": true,
        "x": 35.97069867451986,
-       "y": -6.368226369222004,
-       "z": 14.535629908243815
+       "y": -6.425574938456218,
+       "z": 14.285629908243815
       }
      ],
      "n_cantilevers": 1,
@@ -4886,9 +5645,9 @@
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 1.1941548639208182,
+     "min_mm": 0.6999998092652443,
      "thin_area_mm2": 0.0,
-     "samples": 36036,
+     "samples": 36426,
      "worst": [],
      "ok": true
     },
@@ -4896,7 +5655,7 @@
     "set": "release"
    },
    "band_02": {
-    "layers": 174,
+    "layers": 172,
     "layer_mm": 0.2,
     "pixel_mm": 0.12,
     "allow_mm": 0.28,
@@ -4907,13 +5666,13 @@
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 21.641016494672527,
+      "45-55": 16.95360740686781,
       "55-60": 0.0,
-      "60-75": 1.4858663806744647,
+      "60-75": 1.4858664650170554,
       "75-85": 0.0,
-      "85-90": 11.692798156678185
+      "85-90": 12.206302776237905
      },
-     "steep_area_mm2": 13.178664537352649,
+     "steep_area_mm2": 13.69216924125496,
      "cantilever_area_mm2": 1.4848139721537594,
      "largest_cantilever_mm2": 1.4848139721537594,
      "cantilevers": [
@@ -4923,8 +5682,8 @@
        "max_deg": 65.44919095320213,
        "cantilever": true,
        "x": 34.274439659451865,
-       "y": -13.510945838094257,
-       "z": 11.545524357844858
+       "y": -13.56829408943703,
+       "z": 11.29552435784486
       }
      ],
      "n_cantilevers": 1,
@@ -4932,9 +5691,9 @@
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 1.1599989450762123,
+     "min_mm": 0.6999998092651688,
      "thin_area_mm2": 0.0,
-     "samples": 37029,
+     "samples": 37254,
      "worst": [],
      "ok": true
     },
@@ -4942,6 +5701,271 @@
     "set": "release"
    },
    "band_03": {
+    "layers": 188,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "overhangs": {
+     "area_by_deg_mm2": {
+      "45-55": 3.71655347900629,
+      "55-60": 0.0,
+      "60-75": 0.5004704834967514,
+      "75-85": 0.0,
+      "85-90": 12.206300886885856
+     },
+     "steep_area_mm2": 12.706771370382608,
+     "cantilever_area_mm2": 0.5004704834967514,
+     "largest_cantilever_mm2": 0.5004704834967514,
+     "cantilevers": [
+      {
+       "area_mm2": 0.5004704834967514,
+       "rise_mm": 1.0035438537597656,
+       "max_deg": 65.45125785088331,
+       "cantilever": true,
+       "x": 32.115963386587985,
+       "y": -20.52457458391151,
+       "z": 8.419692629172772
+      }
+     ],
+     "n_cantilevers": 1,
+     "ok": true
+    },
+    "thin": {
+     "limit_mm": 0.6,
+     "min_mm": 0.6999999880790876,
+     "thin_area_mm2": 0.0,
+     "samples": 38688,
+     "worst": [],
+     "ok": true
+    },
+    "file": "output/release/stl/band_03.stl",
+    "set": "release"
+   },
+   "band_04": {
+    "layers": 201,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "overhangs": {
+     "area_by_deg_mm2": {
+      "45-55": 3.6150840329347673,
+      "55-60": 0.0,
+      "60-75": 0.6501679173429107,
+      "75-85": 0.0,
+      "85-90": 11.164695803370705
+     },
+     "steep_area_mm2": 11.814863720713618,
+     "cantilever_area_mm2": 0.5608856566081457,
+     "largest_cantilever_mm2": 0.5608856566081457,
+     "cantilevers": [
+      {
+       "area_mm2": 0.5608856566081457,
+       "rise_mm": 1.1914348602294922,
+       "max_deg": 65.44913087721524,
+       "cantilever": true,
+       "x": 28.332943598429363,
+       "y": -25.68209393819173,
+       "z": 6.4221523602803545
+      }
+     ],
+     "n_cantilevers": 1,
+     "ok": true
+    },
+    "thin": {
+     "limit_mm": 0.6,
+     "min_mm": 0.6999999880790805,
+     "thin_area_mm2": 0.0,
+     "samples": 39458,
+     "worst": [],
+     "ok": true
+    },
+    "file": "output/release/stl/band_04.stl",
+    "set": "release"
+   },
+   "band_05": {
+    "layers": 208,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "overhangs": {
+     "area_by_deg_mm2": {
+      "45-55": 3.716554004998865,
+      "55-60": 0.0,
+      "60-75": 0.5969994001937716,
+      "75-85": 0.056119202481679384,
+      "85-90": 12.206294114653701
+     },
+     "steep_area_mm2": 12.859412717329151,
+     "cantilever_area_mm2": 0.5780587367722144,
+     "largest_cantilever_mm2": 0.40783153171209235,
+     "cantilevers": [
+      {
+       "area_mm2": 0.40783153171209235,
+       "rise_mm": 1.0608816146850586,
+       "max_deg": 65.44910250180257,
+       "cantilever": true,
+       "x": 24.329250971476238,
+       "y": -29.374801635742188,
+       "z": 5.077975749969482
+      },
+      {
+       "area_mm2": 0.1702272050601221,
+       "rise_mm": 0.5237789154052734,
+       "max_deg": 71.4491051940184,
+       "cantilever": true,
+       "x": 25.999035517374676,
+       "y": -28.345706303914387,
+       "z": 2.9427506923675533
+      }
+     ],
+     "n_cantilevers": 2,
+     "ok": true
+    },
+    "thin": {
+     "limit_mm": 0.6,
+     "min_mm": 0.6999998092651366,
+     "thin_area_mm2": 0.0,
+     "samples": 39189,
+     "worst": [],
+     "ok": true
+    },
+    "file": "output/release/stl/band_05.stl",
+    "set": "release"
+   },
+   "band_06": {
+    "layers": 211,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "overhangs": {
+     "area_by_deg_mm2": {
+      "45-55": 3.716554004999033,
+      "55-60": 0.0,
+      "60-75": 0.23331537232240918,
+      "75-85": 0.09344115490108808,
+      "85-90": 13.169495901818209
+     },
+     "steep_area_mm2": 13.496252429041705,
+     "cantilever_area_mm2": 0.1052326140719823,
+     "largest_cantilever_mm2": 0.1052326140719823,
+     "cantilevers": [
+      {
+       "area_mm2": 0.1052326140719823,
+       "rise_mm": 0.5284128189086914,
+       "max_deg": 65.44908399849437,
+       "cantilever": true,
+       "x": 20.20103136698405,
+       "y": -31.536652247111,
+       "z": 4.460816701253255
+      }
+     ],
+     "n_cantilevers": 1,
+     "ok": true
+    },
+    "thin": {
+     "limit_mm": 0.6,
+     "min_mm": 0.699999809265202,
+     "thin_area_mm2": 0.0,
+     "samples": 39244,
+     "worst": [],
+     "ok": true
+    },
+    "file": "output/release/stl/band_06.stl",
+    "set": "release"
+   },
+   "band_07": {
+    "layers": 209,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "overhangs": {
+     "area_by_deg_mm2": {
+      "45-55": 7.230168726521656,
+      "55-60": 0.0,
+      "60-75": 0.041412080694035375,
+      "75-85": 0.007143052646458062,
+      "85-90": 10.201494883911437
+     },
+     "steep_area_mm2": 10.250050017251931,
+     "cantilever_area_mm2": 0.0,
+     "largest_cantilever_mm2": 0.0,
+     "cantilevers": [],
+     "n_cantilevers": 0,
+     "ok": true
+    },
+    "thin": {
+     "limit_mm": 0.6,
+     "min_mm": 0.6999998092651494,
+     "thin_area_mm2": 0.0,
+     "samples": 39121,
+     "worst": [],
+     "ok": true
+    },
+    "file": "output/release/stl/band_07.stl",
+    "set": "release"
+   },
+   "band_08": {
+    "layers": 202,
+    "layer_mm": 0.2,
+    "pixel_mm": 0.12,
+    "allow_mm": 0.28,
+    "max_reach_mm": 0.0,
+    "area_reach_over_1mm_mm2": 0.0,
+    "area_reach_over_3mm_mm2": 0.0,
+    "worst": [],
+    "n_regions_over_1mm": 0,
+    "overhangs": {
+     "area_by_deg_mm2": {
+      "45-55": 0.10146993334161838,
+      "55-60": 0.0,
+      "60-75": 0.02250517818927085,
+      "75-85": 0.0019168614573971457,
+      "85-90": 14.132693801498704
+     },
+     "steep_area_mm2": 14.157115841145371,
+     "cantilever_area_mm2": 0.0,
+     "largest_cantilever_mm2": 0.0,
+     "cantilevers": [],
+     "n_cantilevers": 0,
+     "ok": true
+    },
+    "thin": {
+     "limit_mm": 0.6,
+     "min_mm": 0.6999998092651374,
+     "thin_area_mm2": 0.0,
+     "samples": 39968,
+     "worst": [],
+     "ok": true
+    },
+    "file": "output/release/stl/band_08.stl",
+    "set": "release"
+   },
+   "band_09": {
     "layers": 191,
     "layer_mm": 0.2,
     "pixel_mm": 0.12,
@@ -4953,298 +5977,24 @@
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 3.615083506941958,
+      "45-55": 0.10394484705755253,
       "55-60": 0.0,
-      "60-75": 0.5004684068244267,
-      "75-85": 0.0,
-      "85-90": 11.692803393428903
+      "60-75": 0.08201935485904552,
+      "75-85": 0.0017237570675471925,
+      "85-90": 13.169498897239635
      },
-     "steep_area_mm2": 12.19327180025333,
-     "cantilever_area_mm2": 0.5004684068244267,
-     "largest_cantilever_mm2": 0.5004684068244267,
+     "steep_area_mm2": 13.253242009166229,
+     "cantilever_area_mm2": 0.06849824804054633,
+     "largest_cantilever_mm2": 0.06849824804054633,
      "cantilevers": [
       {
-       "area_mm2": 0.5004684068244267,
-       "rise_mm": 1.0035438537597656,
-       "max_deg": 65.4490592256787,
-       "cantilever": true,
-       "x": 32.11596703802161,
-       "y": -20.467228988647953,
-       "z": 8.669691405884333
-      }
-     ],
-     "n_cantilevers": 1,
-     "ok": true
-    },
-    "thin": {
-     "limit_mm": 0.6,
-     "min_mm": 1.2101352090633968,
-     "thin_area_mm2": 0.0,
-     "samples": 38280,
-     "worst": [],
-     "ok": true
-    },
-    "file": "output/release/stl/band_03.stl",
-    "set": "release"
-   },
-   "band_04": {
-    "layers": 203,
-    "layer_mm": 0.2,
-    "pixel_mm": 0.12,
-    "allow_mm": 0.28,
-    "max_reach_mm": 0.0,
-    "area_reach_over_1mm_mm2": 0.0,
-    "area_reach_over_3mm_mm2": 0.0,
-    "worst": [],
-    "n_regions_over_1mm": 0,
-    "overhangs": {
-     "area_by_deg_mm2": {
-      "45-55": 3.716554004999034,
-      "55-60": 0.0,
-      "60-75": 0.6501686030379181,
-      "75-85": 0.0,
-      "85-90": 10.651199400284895
-     },
-     "steep_area_mm2": 11.301368003322814,
-     "cantilever_area_mm2": 0.5608856566081457,
-     "largest_cantilever_mm2": 0.5608856566081457,
-     "cantilevers": [
-      {
-       "area_mm2": 0.5608856566081457,
-       "rise_mm": 1.1914348602294922,
-       "max_deg": 65.44913087721524,
-       "cantilever": true,
-       "x": 28.332943598429363,
-       "y": -25.624745686848957,
-       "z": 6.6721523602803545
-      }
-     ],
-     "n_cantilevers": 1,
-     "ok": true
-    },
-    "thin": {
-     "limit_mm": 0.6,
-     "min_mm": 1.1599999177754026,
-     "thin_area_mm2": 0.0,
-     "samples": 39135,
-     "worst": [],
-     "ok": true
-    },
-    "file": "output/release/stl/band_04.stl",
-    "set": "release"
-   },
-   "band_05": {
-    "layers": 211,
-    "layer_mm": 0.2,
-    "pixel_mm": 0.12,
-    "allow_mm": 0.28,
-    "max_reach_mm": 0.0,
-    "area_reach_over_1mm_mm2": 0.0,
-    "area_reach_over_3mm_mm2": 0.0,
-    "worst": [],
-    "n_regions_over_1mm": 0,
-    "overhangs": {
-     "area_by_deg_mm2": {
-      "45-55": 3.6150851076794543,
-      "55-60": 0.0,
-      "60-75": 0.5969994536398666,
-      "75-85": 0.056119202481679384,
-      "85-90": 11.692796419532897
-     },
-     "steep_area_mm2": 12.34591507565444,
-     "cantilever_area_mm2": 0.5780587367722144,
-     "largest_cantilever_mm2": 0.40783153171209235,
-     "cantilevers": [
-      {
-       "area_mm2": 0.40783153171209235,
-       "rise_mm": 1.0608816146850586,
-       "max_deg": 65.44910250180257,
-       "cantilever": true,
-       "x": 24.329250971476238,
-       "y": -29.317453384399414,
-       "z": 5.327975749969483
-      },
-      {
-       "area_mm2": 0.1702272050601221,
-       "rise_mm": 0.5237789154052734,
-       "max_deg": 71.4491051940184,
-       "cantilever": true,
-       "x": 25.999035517374676,
-       "y": -28.288358052571613,
-       "z": 3.1927506923675537
-      }
-     ],
-     "n_cantilevers": 2,
-     "ok": true
-    },
-    "thin": {
-     "limit_mm": 0.6,
-     "min_mm": 1.1599995457586973,
-     "thin_area_mm2": 0.0,
-     "samples": 38902,
-     "worst": [],
-     "ok": true
-    },
-    "file": "output/release/stl/band_05.stl",
-    "set": "release"
-   },
-   "band_06": {
-    "layers": 213,
-    "layer_mm": 0.2,
-    "pixel_mm": 0.12,
-    "allow_mm": 0.28,
-    "max_reach_mm": 0.0,
-    "area_reach_over_1mm_mm2": 0.0,
-    "area_reach_over_3mm_mm2": 0.0,
-    "worst": [],
-    "n_regions_over_1mm": 0,
-    "overhangs": {
-     "area_by_deg_mm2": {
-      "45-55": 0.10146997206426567,
-      "55-60": 0.0,
-      "60-75": 0.23331491463860754,
-      "75-85": 0.09344130469646478,
-      "85-90": 12.655993610677797
-     },
-     "steep_area_mm2": 12.98274983001287,
-     "cantilever_area_mm2": 0.1052326140719823,
-     "largest_cantilever_mm2": 0.1052326140719823,
-     "cantilevers": [
-      {
-       "area_mm2": 0.1052326140719823,
-       "rise_mm": 0.5284128189086914,
-       "max_deg": 65.44908399849437,
-       "cantilever": true,
-       "x": 20.20103136698405,
-       "y": -31.485253016153976,
-       "z": 4.710816701253255
-      }
-     ],
-     "n_cantilevers": 1,
-     "ok": true
-    },
-    "thin": {
-     "limit_mm": 0.6,
-     "min_mm": 1.159999553528606,
-     "thin_area_mm2": 0.0,
-     "samples": 39002,
-     "worst": [],
-     "ok": true
-    },
-    "file": "output/release/stl/band_06.stl",
-    "set": "release"
-   },
-   "band_07": {
-    "layers": 211,
-    "layer_mm": 0.2,
-    "pixel_mm": 0.12,
-    "allow_mm": 0.28,
-    "max_reach_mm": 0.0,
-    "area_reach_over_1mm_mm2": 0.0,
-    "area_reach_over_3mm_mm2": 0.0,
-    "worst": [],
-    "n_regions_over_1mm": 0,
-    "overhangs": {
-     "area_by_deg_mm2": {
-      "45-55": 0.20293991462553088,
-      "55-60": 0.0,
-      "60-75": 0.041409814287351965,
-      "75-85": 0.0071430523301996,
-      "85-90": 9.687999939810652
-     },
-     "steep_area_mm2": 9.736552806428204,
-     "cantilever_area_mm2": 0.0,
-     "largest_cantilever_mm2": 0.0,
-     "cantilevers": [],
-     "n_cantilevers": 0,
-     "ok": true
-    },
-    "thin": {
-     "limit_mm": 0.6,
-     "min_mm": 1.219499364886599,
-     "thin_area_mm2": 0.0,
-     "samples": 38854,
-     "worst": [],
-     "ok": true
-    },
-    "file": "output/release/stl/band_07.stl",
-    "set": "release"
-   },
-   "band_08": {
-    "layers": 205,
-    "layer_mm": 0.2,
-    "pixel_mm": 0.12,
-    "allow_mm": 0.28,
-    "max_reach_mm": 0.0,
-    "area_reach_over_1mm_mm2": 0.0,
-    "area_reach_over_3mm_mm2": 0.0,
-    "worst": [],
-    "n_regions_over_1mm": 0,
-    "overhangs": {
-     "area_by_deg_mm2": {
-      "45-55": 0.20293990540587964,
-      "55-60": 0.0,
-      "60-75": 0.022505209862239944,
-      "75-85": 0.0019168737078748442,
-      "85-90": 13.61919962942693
-     },
-     "steep_area_mm2": 13.643621712997046,
-     "cantilever_area_mm2": 0.0,
-     "largest_cantilever_mm2": 0.0,
-     "cantilevers": [],
-     "n_cantilevers": 0,
-     "ok": true
-    },
-    "thin": {
-     "limit_mm": 0.6,
-     "min_mm": 0.3748227258752815,
-     "thin_area_mm2": 6.824338762798055e-05,
-     "samples": 39266,
-     "worst": [
-      {
-       "thickness_mm": 0.3748227258752815,
-       "at": [
-        25.44,
-        28.9,
-        18.04
-       ]
-      }
-     ],
-     "ok": true
-    },
-    "file": "output/release/stl/band_08.stl",
-    "set": "release"
-   },
-   "band_09": {
-    "layers": 193,
-    "layer_mm": 0.2,
-    "pixel_mm": 0.12,
-    "allow_mm": 0.28,
-    "max_reach_mm": 0.0,
-    "area_reach_over_1mm_mm2": 0.0,
-    "area_reach_over_3mm_mm2": 0.0,
-    "worst": [],
-    "n_regions_over_1mm": 0,
-    "overhangs": {
-     "area_by_deg_mm2": {
-      "45-55": 0.20293990724981023,
-      "55-60": 0.0,
-      "60-75": 0.08201959853524467,
-      "75-85": 0.0017237365930402192,
-      "85-90": 12.656000404200654
-     },
-     "steep_area_mm2": 12.739743739328942,
-     "cantilever_area_mm2": 0.06849871715335813,
-     "largest_cantilever_mm2": 0.06849871715335813,
-     "cantilevers": [
-      {
-       "area_mm2": 0.06849871715335813,
+       "area_mm2": 0.06849824804054633,
        "rise_mm": 0.49636268615722656,
-       "max_deg": 65.44872258949837,
+       "max_deg": 65.44854333744456,
        "cantilever": true,
        "x": 35.18563969930013,
-       "y": 15.075283686319986,
-       "z": 26.62145233154297
+       "y": 15.081232388814291,
+       "z": 26.37145233154297
       }
      ],
      "n_cantilevers": 1,
@@ -5252,24 +6002,32 @@
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 0.3962658244737579,
-     "thin_area_mm2": 3.990748813962973e-05,
-     "samples": 39105,
+     "min_mm": 0.39617022716448286,
+     "thin_area_mm2": 4.772203937040531e-05,
+     "samples": 39717,
      "worst": [
       {
-       "thickness_mm": 0.3962658244737579,
+       "thickness_mm": 0.39617022716448286,
        "at": [
-        28.32,
-        27.61,
-        9.22
+        28.33,
+        27.63,
+        8.97
        ]
       },
       {
-       "thickness_mm": 0.3972494364789788,
+       "thickness_mm": 0.396722413297458,
        "at": [
-        29.75,
-        25.34,
-        17.31
+        29.78,
+        25.38,
+        17.07
+       ]
+      },
+      {
+       "thickness_mm": 0.3975492495164917,
+       "at": [
+        29.77,
+        25.38,
+        17.07
        ]
       }
      ],
@@ -5279,7 +6037,7 @@
     "set": "release"
    },
    "band_10": {
-    "layers": 177,
+    "layers": 175,
     "layer_mm": 0.2,
     "pixel_mm": 0.12,
     "allow_mm": 0.28,
@@ -5290,13 +6048,13 @@
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 0.0,
+      "45-55": 0.10394484797951899,
       "55-60": 0.0,
-      "60-75": 1.0314218024126718,
-      "75-85": 0.00046721774074575415,
-      "85-90": 8.646399379736298
+      "60-75": 1.031421784045585,
+      "75-85": 0.00046721180720660444,
+      "85-90": 9.159898672094114
      },
-     "steep_area_mm2": 9.678288399889718,
+     "steep_area_mm2": 10.191787667946905,
      "cantilever_area_mm2": 1.029355603023538,
      "largest_cantilever_mm2": 1.029355603023538,
      "cantilevers": [
@@ -5306,8 +6064,8 @@
        "max_deg": 65.44895199364456,
        "cantilever": true,
        "x": 36.266412099202476,
-       "y": 8.600870927174887,
-       "z": 23.658831278483074
+       "y": 8.606818993886312,
+       "z": 23.408831278483074
       }
      ],
      "n_cantilevers": 1,
@@ -5315,9 +6073,9 @@
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 1.1599997543317813,
+     "min_mm": 0.6999999880790765,
      "thin_area_mm2": 0.0,
-     "samples": 38144,
+     "samples": 38524,
      "worst": [],
      "ok": true
     },
@@ -5325,7 +6083,7 @@
     "set": "release"
    },
    "band_11": {
-    "layers": 159,
+    "layers": 156,
     "layer_mm": 0.2,
     "pixel_mm": 0.12,
     "allow_mm": 0.28,
@@ -5336,24 +6094,24 @@
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 18.12492711613505,
+      "45-55": 13.3409984723834,
       "55-60": 0.0,
-      "60-75": 2.3141625343047556,
+      "60-75": 2.3141623637997992,
       "75-85": 0.0,
-      "85-90": 4.47999974963551
+      "85-90": 4.993505793818258
      },
-     "steep_area_mm2": 6.794162283940268,
-     "cantilever_area_mm2": 2.265195146464954,
-     "largest_cantilever_mm2": 2.265195146464954,
+     "steep_area_mm2": 7.307668157618058,
+     "cantilever_area_mm2": 2.2651951483782726,
+     "largest_cantilever_mm2": 2.2651951483782726,
      "cantilevers": [
       {
-       "area_mm2": 2.265195146464954,
+       "area_mm2": 2.2651951483782726,
        "rise_mm": 1.2580242156982422,
-       "max_deg": 65.44918354113072,
+       "max_deg": 65.44918356323777,
        "cantilever": true,
        "x": 36.69386227925619,
-       "y": 1.9555457433064776,
-       "z": 20.616526285807293
+       "y": 1.9614942769209545,
+       "z": 20.366526285807293
       }
      ],
      "n_cantilevers": 1,
@@ -5361,24 +6119,32 @@
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 0.5134139466547533,
-     "thin_area_mm2": 4.5309043667928014e-05,
-     "samples": 37141,
+     "min_mm": 0.5139431864324453,
+     "thin_area_mm2": 7.520272454659873e-05,
+     "samples": 37795,
      "worst": [
       {
-       "thickness_mm": 0.5134139466547533,
+       "thickness_mm": 0.5139431864324453,
        "at": [
-        38.01,
+        38.0,
         10.39,
-        21.17
+        20.92
        ]
       },
       {
-       "thickness_mm": 0.5149804967732184,
+       "thickness_mm": 0.514745242367515,
        "at": [
         37.97,
-        10.37,
-        21.17
+        10.38,
+        20.92
+       ]
+      },
+      {
+       "thickness_mm": 0.5147501488786267,
+       "at": [
+        37.99,
+        10.38,
+        20.92
        ]
       }
      ],
@@ -5388,7 +6154,7 @@
     "set": "release"
    },
    "band_12": {
-    "layers": 138,
+    "layers": 136,
     "layer_mm": 0.2,
     "pixel_mm": 0.12,
     "allow_mm": 0.28,
@@ -5399,13 +6165,13 @@
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 3.7190279426726343,
+      "45-55": 0.1014699720642648,
       "55-60": 0.0,
-      "60-75": 3.0384529000619565,
+      "60-75": 3.038450664369566,
       "75-85": 0.0,
-      "85-90": 7.526400587149425
+      "85-90": 8.039897726151622
      },
-     "steep_area_mm2": 10.56485348721138,
+     "steep_area_mm2": 11.078348390521185,
      "cantilever_area_mm2": 0.0,
      "largest_cantilever_mm2": 0.0,
      "cantilevers": [],
@@ -5414,10 +6180,19 @@
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 1.1599991758819068,
-     "thin_area_mm2": 0.0,
-     "samples": 36303,
-     "worst": [],
+     "min_mm": 0.5828433396528462,
+     "thin_area_mm2": 3.817083692851753e-05,
+     "samples": 36748,
+     "worst": [
+      {
+       "thickness_mm": 0.5828433396528462,
+       "at": [
+        39.5,
+        8.87,
+        7.0
+       ]
+      }
+     ],
      "ok": true
     },
     "file": "output/release/stl/band_12.stl",
@@ -5435,63 +6210,82 @@
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 794.7343826105384,
-      "55-60": 4.218147522006819,
-      "60-75": 0.0,
-      "75-85": 0.0,
-      "85-90": 65.30613313363574
+      "45-55": 782.9510991237538,
+      "55-60": 4.388788531554268,
+      "60-75": 1.5026806309891712,
+      "75-85": 1.0238456339807422,
+      "85-90": 65.64741447440116
      },
-     "steep_area_mm2": 65.30613313363574,
-     "cantilever_area_mm2": 0.0,
-     "largest_cantilever_mm2": 0.0,
-     "cantilevers": [],
-     "n_cantilevers": 0,
+     "steep_area_mm2": 68.17394073937106,
+     "cantilever_area_mm2": 2.014603689161325,
+     "largest_cantilever_mm2": 1.3651283307677318,
+     "cantilevers": [
+      {
+       "area_mm2": 1.3651283307677318,
+       "rise_mm": 1.3141136169433594,
+       "max_deg": 84.9378027251615,
+       "cantilever": true,
+       "x": 22.119104385375973,
+       "y": 31.768160872682827,
+       "z": 44.31515482104112
+      },
+      {
+       "area_mm2": 0.6494753583935934,
+       "rise_mm": 0.783966064453125,
+       "max_deg": 71.52539932953826,
+       "cantilever": true,
+       "x": 22.119104385375973,
+       "y": 39.9373202659269,
+       "z": 67.29231714474005
+      }
+     ],
+     "n_cantilevers": 2,
      "ok": true
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 0.00870181190168807,
-     "thin_area_mm2": 43.73352141136876,
-     "samples": 155533,
+     "min_mm": 0.005126953259625655,
+     "thin_area_mm2": 45.145998504216664,
+     "samples": 157586,
      "worst": [
       {
-       "thickness_mm": 0.00870181190168807,
+       "thickness_mm": 0.005126953259625655,
        "at": [
-        32.42,
-        31.97,
-        71.31
-       ]
-      },
-      {
-       "thickness_mm": 0.010428141213980013,
-       "at": [
-        19.15,
-        45.37,
-        71.31
-       ]
-      },
-      {
-       "thickness_mm": 0.010946809973194485,
-       "at": [
-        32.24,
-        25.45,
-        71.31
-       ]
-      },
-      {
-       "thickness_mm": 0.017878365967661358,
-       "at": [
-        32.84,
-        31.96,
-        71.31
-       ]
-      },
-      {
-       "thickness_mm": 0.01972961426531577,
-       "at": [
-        31.74,
-        24.7,
+        44.57,
+        45.09,
         71.32
+       ]
+      },
+      {
+       "thickness_mm": 0.005332946907978024,
+       "at": [
+        31.09,
+        23.77,
+        71.32
+       ]
+      },
+      {
+       "thickness_mm": 0.005637562271394146,
+       "at": [
+        45.78,
+        45.09,
+        71.32
+       ]
+      },
+      {
+       "thickness_mm": 0.006152766349237856,
+       "at": [
+        17.85,
+        -26.97,
+        12.17
+       ]
+      },
+      {
+       "thickness_mm": 0.008115122821072414,
+       "at": [
+        37.99,
+        52.13,
+        28.47
        ]
       }
      ],
@@ -5505,20 +6299,20 @@
     "layer_mm": 0.16,
     "pixel_mm": 0.12,
     "allow_mm": 0.24,
-    "max_reach_mm": 0.5366563145999496,
+    "max_reach_mm": 0.48,
     "area_reach_over_1mm_mm2": 0.0,
     "area_reach_over_3mm_mm2": 0.0,
     "worst": [],
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 550.4289240903747,
+      "45-55": 518.8987577633059,
       "55-60": 0.0,
       "60-75": 0.0,
       "75-85": 0.0,
-      "85-90": 63.4760472675795
+      "85-90": 58.066564326024036
      },
-     "steep_area_mm2": 63.4760472675795,
+     "steep_area_mm2": 58.066564326024036,
      "cantilever_area_mm2": 0.0,
      "largest_cantilever_mm2": 0.0,
      "cantilevers": [],
@@ -5527,9 +6321,9 @@
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 0.7290872040531673,
+     "min_mm": 0.6962853414948892,
      "thin_area_mm2": 0.0,
-     "samples": 82953,
+     "samples": 83180,
      "worst": [],
      "ok": true
     },
@@ -5830,7 +6624,7 @@
     "set": "coupon"
    },
    "coupon_fork": {
-    "layers": 125,
+    "layers": 135,
     "layer_mm": 0.2,
     "pixel_mm": 0.12,
     "allow_mm": 0.28,
@@ -5841,13 +6635,13 @@
     "n_regions_over_1mm": 0,
     "overhangs": {
      "area_by_deg_mm2": {
-      "45-55": 10.158547919966614,
-      "55-60": 8.739364213055234,
-      "60-75": 8.296985146420546,
-      "75-85": 3.5970334727154993,
-      "85-90": 1.6884295107798808
+      "45-55": 10.138747797226877,
+      "55-60": 7.892738204766632,
+      "60-75": 9.104006456685363,
+      "75-85": 3.160522839410054,
+      "85-90": 1.6785287791519607
      },
-     "steep_area_mm2": 13.582448129915926,
+     "steep_area_mm2": 13.943058075247382,
      "cantilever_area_mm2": 0.0,
      "largest_cantilever_mm2": 0.0,
      "cantilevers": [],
@@ -5856,9 +6650,9 @@
     },
     "thin": {
      "limit_mm": 0.6,
-     "min_mm": 0.8000001907348634,
+     "min_mm": 0.8000001907348643,
      "thin_area_mm2": 0.0,
-     "samples": 15830,
+     "samples": 16410,
      "worst": [],
      "ok": true
     },
@@ -5941,11 +6735,11 @@
   "missing": [],
   "limit_mm": 3.0,
   "ok_mm": 1.0,
-  "max_reach_mm": 1.44,
+  "max_reach_mm": 2.52,
   "largest_cantilever_mm2": 18.092885775795644,
   "overhang_limit_deg": 60.0,
   "cantilever_limit_mm2": 3.0,
-  "production_max_reach_mm": 1.0322790320451152,
+  "production_max_reach_mm": 2.52,
   "support_free": true,
   "thin_limit_mm": 0.6,
   "thin_area_max_mm2": 1.0,
@@ -5959,17 +6753,17 @@
  "envelope": {
   "min": [
    -86.11895886698102,
-   -77.991184820068,
+   -77.99037675568351,
    0.0
   ],
   "max": [
    105.48791716873103,
-   93.99037675568351,
+   93.99627755518634,
    166.801723617848
   ],
   "size": [
    191.60687603571205,
-   171.98156157575153,
+   171.98665431086985,
    166.801723617848
   ],
   "within_target": true,
@@ -5978,56 +6772,56 @@
   "limit": 203.2
  },
  "mass": {
-  "total_g": 356.21625153085125,
+  "total_g": 438.3394105737855,
   "com": [
-   4.874177286942902,
-   11.634394154847229,
-   57.27590404872693
+   5.4710664609802455,
+   11.597165824485396,
+   48.087890440383674
   ],
   "by_group_g": {
-   "base": 137.86558492748424,
-   "rotor": 207.51046507865644,
+   "base": 221.6994630230175,
+   "rotor": 205.79974602605765,
    "crank": 10.840201524710638
   },
   "parts": [
    {
     "pid": "STD-01",
     "part": "stand",
-    "mass_g": 118.18265391859346,
+    "mass_g": 196.68054172513712,
     "com": [
-     6.466153392794493,
-     10.397677610493673,
-     8.966411499587764
+     6.554919613702423,
+     10.495968720838105,
+     8.931299122714313
     ]
    },
    {
     "pid": "CAP-01",
     "part": "crank_cap",
-    "mass_g": 9.251103199884177,
+    "mass_g": 10.501675926956281,
     "com": [
-     63.581295875451566,
-     53.826818688040674,
-     47.56760780362217
+     63.195699162331955,
+     55.07530907886214,
+     47.20082387021564
     ]
    },
    {
-    "pid": "PIN-C1",
-    "part": "pin_cap",
-    "mass_g": 0.4573907913265582,
+    "pid": "HKY-01",
+    "part": "key_hood",
+    "mass_g": 1.3818113955900153,
     "com": [
-     72.03791716872318,
-     56.451803833722806,
-     48.00991269068526
+     70.03791716873104,
+     57.954939824076924,
+     48.568833273039544
     ]
    },
    {
     "pid": "ROL-01",
     "part": "roller",
-    "mass_g": 4.913486130324076,
+    "mass_g": 6.493984609151119,
     "com": [
-     -48.40190700939641,
-     -11.247469735911922,
-     25.62040648383051
+     -49.68748222876949,
+     -12.330527089788292,
+     24.53676295602806
     ]
    },
    {
@@ -6035,19 +6829,19 @@
     "part": "pin_roller",
     "mass_g": 0.07373237851593119,
     "com": [
-     -48.35737391771091,
-     -11.484009472362544,
-     25.80410031101172
+     -49.64294913708399,
+     -12.567359913201955,
+     24.72074987017231
     ]
    },
    {
     "pid": "ROL-02",
     "part": "roller",
-    "mass_g": 4.913486130324076,
+    "mass_g": 6.493984609151119,
     "com": [
-     48.40190700939641,
-     -11.247469735911922,
-     25.62040648383051
+     49.68748222876949,
+     -12.330527089788292,
+     24.53676295602806
     ]
    },
    {
@@ -6055,29 +6849,29 @@
     "part": "pin_roller",
     "mass_g": 0.07373237851593119,
     "com": [
-     48.446440101075886,
-     -11.431163563088056,
-     25.856946220286208
+     49.732015320448966,
+     -12.514514003927466,
+     24.773595779446797
     ]
    },
    {
     "pid": "RNG-01",
     "part": "track_ring",
-    "mass_g": 51.61202566617442,
+    "mass_g": 51.56269665883723,
     "com": [
-     0.0024531328203127927,
-     30.26579692069741,
-     65.67921228695323
+     0.0024910232540372554,
+     30.260333583539527,
+     65.68464882892607
     ]
    },
    {
     "pid": "BND-01",
     "part": "band_01",
-    "mass_g": 12.010227438686883,
+    "mass_g": 11.86017298871564,
     "com": [
-     49.71241750903468,
-     11.131941253612517,
-     102.73209752150704
+     49.749246033693574,
+     11.313970902191109,
+     102.57116800857105
     ]
    },
    {
@@ -6085,19 +6879,19 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     48.2,
-     36.404970715998516,
-     64.91230247098335
+     48.6,
+     36.581747411295154,
+     65.08907916627999
     ]
    },
    {
     "pid": "BND-02",
     "part": "band_02",
-    "mass_g": 12.64660620738157,
+    "mass_g": 12.490457096617332,
     "com": [
-     37.511056690034714,
-     29.133603357809083,
-     117.59399794455977
+     37.54069235474901,
+     29.350646510029662,
+     117.44709830218362
     ]
    },
    {
@@ -6105,19 +6899,19 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     39.844532804926324,
-     53.086653094626165,
-     81.593984849611
+     40.065942966440105,
+     53.38116755978742,
+     81.88849931477226
     ]
    },
    {
     "pid": "BND-03",
     "part": "band_03",
-    "mass_g": 13.100958730904622,
+    "mass_g": 12.950600595712894,
     "com": [
-     15.123553312075261,
-     40.4017877091027,
-     127.44567970318313
+     15.132162074857874,
+     40.64916942277852,
+     127.30781060991302
     ]
    },
    {
@@ -6125,19 +6919,19 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     20.812755221977262,
-     64.57931005557177,
-     93.0866418105566
+     20.796248871031153,
+     64.9126473774984,
+     93.41997913248323
     ]
    },
    {
     "pid": "BND-04",
     "part": "band_04",
-    "mass_g": 13.334303302470929,
+    "mass_g": 13.18855155833437,
     "com": [
-     -12.523142232330164,
-     41.919523688875216,
-     128.81902804444155
+     -12.55701746839488,
+     42.173609872294,
+     128.6881860153038
     ]
    },
    {
@@ -6145,19 +6939,19 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     -3.7957833149672444,
-     67.803493447262,
-     96.31082520224686
+     -4.045783314967244,
+     68.08633615973662,
+     96.59366791472146
     ]
    },
    {
     "pid": "BND-05",
     "part": "band_05",
-    "mass_g": 13.437112456395134,
+    "mass_g": 13.294649456613534,
     "com": [
-     -38.06417482409185,
-     32.63655688966718,
-     120.45523655422001
+     -38.14473802176751,
+     32.87177179554377,
+     120.31669009523922
     ]
    },
    {
@@ -6165,19 +6959,19 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     -27.387244778022733,
-     61.89528593364367,
-     90.40261768862851
+     -27.803751128968848,
+     62.051846560273674,
+     90.55917831525852
     ]
    },
    {
     "pid": "BND-06",
     "part": "band_06",
-    "mass_g": 13.432417914067079,
+    "mass_g": 13.293715421294308,
     "com": [
-     -53.87487649199599,
-     14.632493157534105,
-     104.17838136947573
+     -53.982816630059766,
+     14.826968939673236,
+     104.01589542468942
     ]
    },
    {
@@ -6185,19 +6979,19 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     -43.64031611989356,
-     48.43778694670628,
-     76.94511870169111
+     -44.111726281407336,
+     48.42611519401964,
+     76.93344694900448
     ]
    },
    {
     "pid": "BND-07",
     "part": "band_07",
-    "mass_g": 13.347350641250502,
+    "mass_g": 13.209963114818573,
     "com": [
-     -54.84937600497732,
-     -7.038465108031967,
-     84.6228131911461
+     -54.951434170293375,
+     -6.892939551281059,
+     84.43148113966923
     ]
    },
    {
@@ -6205,19 +6999,19 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     -48.2,
-     31.036922472142333,
-     59.54425422712717
+     -48.6,
+     30.860145776845695,
+     59.36747753183053
     ]
    },
    {
     "pid": "BND-08",
     "part": "band_08",
-    "mass_g": 13.205452310770522,
+    "mass_g": 13.073794581902332,
     "com": [
-     -40.23919032490868,
-     -25.732430614990236,
-     67.77308587385185
+     -40.32311364795232,
+     -25.62536835010882,
+     67.55807957159735
     ]
    },
    {
@@ -6225,19 +7019,19 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     -39.84453280492633,
-     14.355240093514686,
-     42.86257184849951
+     -40.065942966440105,
+     14.06072562835343,
+     42.56805738333826
     ]
    },
    {
     "pid": "BND-09",
     "part": "band_09",
-    "mass_g": 12.943396619295914,
+    "mass_g": 12.813217018622664,
     "com": [
-     -15.312422122427158,
-     -36.233178315867306,
-     58.572680360941696
+     -15.332905902582034,
+     -36.11765186364906,
+     58.35946571015264
     ]
    },
    {
@@ -6245,19 +7039,19 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     -20.812755221977277,
-     2.86258313256909,
-     31.369914887553918
+     -20.796248871031167,
+     2.529245810642455,
+     31.036577565627283
     ]
    },
    {
     "pid": "BND-10",
     "part": "band_10",
-    "mass_g": 12.673719014015916,
+    "mass_g": 12.545555879710733,
     "com": [
-     12.594921195849347,
-     -36.19222352938456,
-     59.16529866110083
+     12.603097804580727,
+     -36.06407507046165,
+     58.9575487294358
     ]
    },
    {
@@ -6265,19 +7059,19 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     3.795783314967238,
-     -0.3616002591211638,
-     28.145731495863668
+     4.045783314967238,
+     -0.6444429715957822,
+     27.86288878338905
     ]
    },
    {
     "pid": "BND-11",
     "part": "band_11",
-    "mass_g": 12.36682788529914,
+    "mass_g": 12.240950455493204,
     "com": [
-     36.11361221846569,
-     -26.063843650366234,
-     68.95833429810247
+     36.134923256631055,
+     -25.9127931140545,
+     68.75255430625883
     ]
    },
    {
@@ -6285,19 +7079,19 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     27.387244778022716,
-     5.546607254497156,
-     34.05393900948199
+     27.803751128968827,
+     5.390046627867159,
+     33.89737838285199
     ]
    },
    {
     "pid": "BND-12",
     "part": "band_12",
-    "mass_g": 12.032644534389576,
+    "mass_g": 11.907998841830576,
     "com": [
-     49.49841028977896,
-     -8.902221653080879,
-     85.05228982122388
+     49.52711119157127,
+     -8.72924130836041,
+     84.84292831265728
     ]
    },
    {
@@ -6305,9 +7099,9 @@
     "part": "tusk_key",
     "mass_g": 0.11395186312951672,
     "com": [
-     43.640316119893555,
-     19.004106241434563,
-     47.511437996419396
+     44.11172628140733,
+     19.0157779941212,
+     47.523109749106034
     ]
    },
    {
@@ -6364,41 +7158,41 @@
   "method": "solid volume x density x per-part solidity (estimate, not sliced)"
  },
  "stability": {
-  "weight_N": 3.4944814275176506,
+  "weight_N": 4.300109617728836,
   "com": [
-   4.874177286942902,
-   11.634394154847229,
-   57.27590404872693
+   5.4710664609802455,
+   11.597165824485396,
+   48.087890440383674
   ],
   "com_offset_from_plinth_centre_mm": [
-   4.874177286942902,
-   3.6343941548472287
+   5.4710664609802455,
+   3.597165824485396
   ],
   "com_inside_footprint": true,
-  "min_edge_margin_mm": 77.91999793607455,
-  "tip_push_at_top_N": 1.6324951457213859,
+  "min_edge_margin_mm": 77.4523156620597,
+  "tip_push_at_top_N": 1.996800943640205,
   "tip_push_direction_deg": 35.0,
   "knob_overhang_mm": 23.109634667872186,
-  "tip_force_down_on_knob_N": 11.827022082322982
+  "tip_force_down_on_knob_N": 14.450760199566874
  },
  "torque": {
-  "rotor_weight_N": 2.0356776624216195,
-  "roller_drag_factor": 0.24572560040069952,
+  "rotor_weight_N": 2.0188955085156253,
+  "roller_drag_factor": 0.21328657724549166,
   "cases": [
    {
     "mu": 0.2,
-    "crank_torque_Nmm": 3.498117833990214,
-    "handle_force_N": 0.19433987966612298
+    "crank_torque_Nmm": 3.1624532136131,
+    "handle_force_N": 0.17569184520072778
    },
    {
     "mu": 0.3,
-    "crank_torque_Nmm": 5.243698376845108,
-    "handle_force_N": 0.2913165764913949
+    "crank_torque_Nmm": 4.671411096607635,
+    "handle_force_N": 0.25952283870042414
    },
    {
     "mu": 0.45,
-    "crank_torque_Nmm": 8.29627578020082,
-    "handle_force_N": 0.4609042100111566
+    "crank_torque_Nmm": 7.267072058930329,
+    "handle_force_N": 0.40372622549612935
    }
   ],
   "note": "estimate from assumed friction coefficients; measure on the rig"
@@ -6414,7 +7208,7 @@
  "fidelity": {
   "samples": 156,
   "max_abs_error_deg": 1.494423903518582,
-  "rms_error_deg": 0.7468827333106317,
+  "rms_error_deg": 0.7429818427061591,
   "facet_limit_deg": 1.5,
   "backlash_error_deg": 0.1193662073189215,
   "rows": [
@@ -6605,7 +7399,7 @@
     "slat": 1,
     "frac": 0.85,
     "theta_deg": 64.63171718667192,
-    "error_deg": 0.17023868591652874
+    "error_deg": -0.29030907718792254
    },
    {
     "segment": 3,
@@ -6675,7 +7469,7 @@
     "slat": 5,
     "frac": 0.15,
     "theta_deg": 85.36828281332807,
-    "error_deg": 0.9377332225971095
+    "error_deg": 0.9377332225971349
    },
    {
     "segment": 3,
@@ -6689,14 +7483,14 @@
     "slat": 5,
     "frac": 0.85,
     "theta_deg": 89.18263814352848,
-    "error_deg": -0.9377328049757255
+    "error_deg": -0.9377328049779646
    },
    {
     "segment": 4,
     "slat": 1,
     "frac": 0.85,
     "theta_deg": 94.63171718667192,
-    "error_deg": -0.7511935360872892
+    "error_deg": -0.5777337160822764
    },
    {
     "segment": 4,
@@ -6780,14 +7574,14 @@
     "slat": 5,
     "frac": 0.85,
     "theta_deg": 119.18263814352848,
-    "error_deg": -0.9394818078788796
+    "error_deg": -0.9394818078808898
    },
    {
     "segment": 5,
     "slat": 1,
     "frac": 0.85,
     "theta_deg": 124.63171718667192,
-    "error_deg": -0.9402365642404606
+    "error_deg": 0.4526666121463013
    },
    {
     "segment": 5,
@@ -6857,7 +7651,7 @@
     "slat": 5,
     "frac": 0.15,
     "theta_deg": 145.36828281332808,
-    "error_deg": 0.9450054650073604
+    "error_deg": 0.9450054650073859
    },
    {
     "segment": 5,
@@ -6871,7 +7665,7 @@
     "slat": 5,
     "frac": 0.85,
     "theta_deg": 149.18263814352846,
-    "error_deg": -0.9450094652281831
+    "error_deg": -0.945009465268767
    },
    {
     "segment": 6,
@@ -6969,7 +7763,7 @@
     "slat": 1,
     "frac": 0.85,
     "theta_deg": 184.63171718667192,
-    "error_deg": -0.4905886699774616
+    "error_deg": 0.37672507800409955
    },
    {
     "segment": 7,
@@ -7053,14 +7847,14 @@
     "slat": 5,
     "frac": 0.85,
     "theta_deg": 209.18263814352846,
-    "error_deg": -0.9608614937878431
+    "error_deg": -0.9608614937872834
    },
    {
     "segment": 8,
     "slat": 1,
     "frac": 0.85,
     "theta_deg": 214.63171718667192,
-    "error_deg": -0.4978655283777888
+    "error_deg": -0.5936744804657982
    },
    {
     "segment": 8,
@@ -7144,14 +7938,14 @@
     "slat": 5,
     "frac": 0.85,
     "theta_deg": 239.1826381435285,
-    "error_deg": -0.9669411008597467
+    "error_deg": -0.9669411007986801
    },
    {
     "segment": 9,
     "slat": 1,
     "frac": 0.85,
     "theta_deg": 244.6317171866719,
-    "error_deg": 0.04429596098480975
+    "error_deg": -0.21792920191048198
    },
    {
     "segment": 9,
@@ -7235,14 +8029,14 @@
     "slat": 5,
     "frac": 0.85,
     "theta_deg": 269.18263814352844,
-    "error_deg": -0.9694444425031234
+    "error_deg": -0.9694444424962025
    },
    {
     "segment": 10,
     "slat": 1,
     "frac": 0.85,
     "theta_deg": 274.6317171866719,
-    "error_deg": 0.3987361235666002
+    "error_deg": 0.25299507570612745
    },
    {
     "segment": 10,
@@ -7312,7 +8106,7 @@
     "slat": 5,
     "frac": 0.15,
     "theta_deg": 295.36828281332805,
-    "error_deg": 0.9394782252798479
+    "error_deg": 0.9394782252798225
    },
    {
     "segment": 10,
@@ -7333,7 +8127,7 @@
     "slat": 1,
     "frac": 0.85,
     "theta_deg": 304.6317171866719,
-    "error_deg": 0.48909286987556566
+    "error_deg": -0.48016188751884403
    },
    {
     "segment": 11,
@@ -7521,15 +8315,20 @@
   "groove_floor_thickness_mm": 5.4,
   "web_plate_mm": 3.0,
   "tenon_wall_beside_key_mm": 1.9,
-  "ring_wall_inside_slot_mm": 1.6000000000000014,
+  "ring_wall_inside_slot_mm": 2.0,
   "roller_flange_at_groove_mouth_mm": 1.6863636363636363,
   "fork_cheek_mm": 3.0,
   "catcher_and_notch_wall_mm": 3.2,
   "sleeve_wall_at_hex_corner_mm": 1.4204283310243202,
   "spigot_wall_at_hex_corner_mm": 1.22042833102432,
+  "hood_key_bearing_band_mm": 4.0,
+  "ring_lip_contact_print_z_mm": [
+   9.585460259266775,
+   9.712935747106599
+  ],
   "nozzle_mm": 0.4
  },
- "seconds": 4202.787268161774,
+ "seconds": 6444.396227836609,
  "verdict": {
   "ok": true,
   "checks": {
@@ -7543,12 +8342,14 @@
    "mesh at every crank tolerance pose: tip clearance >= 0.1 mm": true,
    "no wall under 0.6 mm on any functional production part (stand and hood edges listed)": true,
    "rotor rides the bearer at every crank tolerance pose (lip clear of the teeth, notch untouched)": true,
-   "rim clears the tower notch by >= 0.3 mm at every crank tolerance pose (hood settled)": true,
-   "pinion's non-bearing surfaces >= 0.2 mm from the tower and hood": true,
-   "contact pairs: other surfaces >= 0.2 mm (nominal and tolerance poses)": true,
+   "rim clears the tower notch by >= 0.3 mm at every crank tolerance pose (hood clamped, rollers back in their fits)": true,
+   "rim clears the bottom catcher by >= 0.3 mm at every crank tolerance pose (rollers back in their fits)": true,
+   "pinion's non-bearing surfaces >= 0.2 mm from the tower and hood (nominal and envelope crank poses)": true,
+   "contact pairs: other surfaces >= 0.2 mm (nominal and envelope crank poses)": true,
+   "hood key holds the hood on both seat pads at 10 x the cranking force, any direction, mu 0.2-0.4 (assumed 30 N push); the key self-locks": true,
    "rotor stays seated both ways up to mu 0.5 for teeth and rollers alike (worst case, bearer friction not relied on)": true,
    "every seat (roller flanks, bearer) carries >= 0.05 N at zero friction": true,
-   "band segments: V-seat holds each one; a joint closes only beyond twice its print tolerance": true,
+   "band segments: the seat holds each one; a joint closes only beyond twice its print tolerance, in yaw and in tilt": true,
    "joints: no interference": true,
    "sweep: no collisions": true,
    "sweep: no penetration at contacts, fits or guards": true,
@@ -7557,12 +8358,12 @@
    "sweep: notch and catcher >= 0.15 mm": true,
    "tolerance cases: no collisions, no penetrations": true,
    "tolerance cases: free >= 0.5 mm (fits and notch may close, never penetrate)": true,
-   "segment yaw cases: band joints stay open": true,
+   "segment yaw and tilt cases: band joints stay open": true,
    "assembly path clear: rollers and their pins": true,
    "assembly path clear: rotor onto the rollers": true,
    "assembly path clear: crank from the rear and up the ramp into mesh": true,
    "assembly path clear: hood from the rear": true,
-   "assembly path clear: cap pin from above": true,
+   "assembly path clear: hood key from above": true,
    "rig sweep: no collisions or penetrations": true,
    "printable without support (every production STL: reach <= 3 mm, no cantilever > 60 deg over 3 mm2; rig and coupons listed)": true,
    "envelope within 195 mm target": true,

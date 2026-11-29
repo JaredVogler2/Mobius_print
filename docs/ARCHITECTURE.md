@@ -76,7 +76,7 @@ motion. It is the only way to have the knot shape in rigid PLA+.
 | Supports | 2 V rollers (r 16) at ±40° from the bottom + the pitch-cone bearer at the mesh; notch and catcher as safety stops |
 | Envelope incl. crank sweep | see `VALIDATION_RESULTS.md` (target 195, limit 203.2) |
 | Parts | 37 printed parts, 24 unique designs, no purchased hardware (bumper pads recommended) |
-| Mass (estimate) | ≈ 356 g |
+| Mass (estimate) | ≈ 438 g (stand at 40 % infill) |
 
 ### Drive path (single degree of freedom)
 
