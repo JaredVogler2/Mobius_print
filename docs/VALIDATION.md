@@ -8,7 +8,7 @@ those numbers mean and what they do not prove.
 
     uv sync --extra dev                          # locked environment (see uv.lock, Python 3.12)
     uv run ouroboros build                       # exports + manifest + BOM + rig + coupons
-    uv run ouroboros validate                    # about an hour (three worker processes); --quick for a coarse pass
+    uv run ouroboros validate                    # about two hours (three worker processes); --quick for a coarse pass
     xvfb-run -a uv run ouroboros render          # stills, contact sheet, looped MP4/GIF
     uv run pytest                                # fast suite
     uv run pytest --runslow                      # adds exact gear-mesh, surface and joint checks

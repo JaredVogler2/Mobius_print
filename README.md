@@ -47,4 +47,4 @@ Rebuild everything from source (needs [uv](https://docs.astral.sh/uv/), ffmpeg, 
 
     make all        # environment, build, validate, tests, renders, figures, release archive
     make build      # only the printable files
-    make validate   # only the digital validation (about an hour and a half)
+    make validate   # only the digital validation (about two hours)

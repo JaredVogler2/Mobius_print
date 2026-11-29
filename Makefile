@@ -10,7 +10,7 @@ env:            ## create the locked environment
 build:          ## STEP + oriented STL for every part, manifest, BOM, plates, rig, coupons
 	$(PY) ouroboros build
 
-validate:       ## full digital validation (about an hour) -> output/reports + docs/VALIDATION_RESULTS.md
+validate:       ## full digital validation (about two hours) -> output/reports + docs/VALIDATION_RESULTS.md
 	$(PY) ouroboros validate
 
 quick:          ## coarse validation (a few minutes)
