@@ -1,7 +1,7 @@
 {
  "version": "0.4.3",
  "units": "mm",
- "status": "DIGITAL PROTOTYPE (digital validation only; physical gates G2/G5 pending)",
+ "status": "PRINT-READY PROVISIONAL (digital validation only; physical gates G2/G5 pending)",
  "parts": {
   "stand": {
    "part": "stand",

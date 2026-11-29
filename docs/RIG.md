@@ -61,7 +61,9 @@ a sector, so the rig shows fits, mesh and bearer, not the rotor's seating.
    the feel of the mesh. Push it sideways, up and down and towards the rear (about 0.3 kg):
    note any rattle; the hood must not move.
    - **Hood key.** Measure how far the head's underside stands above the roof after the 3 kg
-     push: pass 3.4–6.8 mm. Then pull the key with a paper clip through its hole: it must come
+     push and record it. It must stay clear of the roof with the pull hole above it; the fifth
+     review's estimate over friction and print scatter is about 2–7.6 mm (V1: a reading, not a
+     pass band, until v0.4.4). Then pull the key with a paper clip through its hole: it must come
      out with a straight pull (model about 2.5–2.9 kg) and go back.
    - **Mesh depth on the real lip.** The ring's bearer lip prints as about one layer (its
      contact face lies on the 11° pitch cone, `PRINT_GUIDE.md`). Measure the free play at four

@@ -1,8 +1,8 @@
 # Print guide
 
-**Release label: DIGITAL PROTOTYPE (v0.4.3), fifth independent review pending.** Print the
-calibration coupons now (`calibration/`). The sector rig and the full set wait for the label
-decision after that review (`STATUS.md`).
+**Release label: PRINT-READY PROVISIONAL (v0.4.3, fifth independent review).** Every fit is
+still an assumed value. Print the calibration coupons first (`calibration/`): their results set
+the real clearances. Then the sector rig, then the full set (`STATUS.md`).
 
 Nothing here has been printed or sliced. Settings are starting suggestions for PLA+ on a
 0.4 mm nozzle.

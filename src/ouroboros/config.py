@@ -296,7 +296,7 @@ class Config:
     envelope_limit: float = 203.2
     version: str = "0.4.3"
     # DIGITAL PROTOTYPE | PRINT-READY PROVISIONAL | PHYSICALLY VERIFIED (only after the owner's G5)
-    release_label: str = "DIGITAL PROTOTYPE"
+    release_label: str = "PRINT-READY PROVISIONAL"   # fifth independent review (v0.4.3)
 
     # ---- band ---------------------------------------------------------
     @property

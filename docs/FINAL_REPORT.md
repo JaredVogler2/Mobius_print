@@ -1,16 +1,17 @@
 # OUROBOROS — final report (stage 08)
 
-**Release label: DIGITAL PROTOTYPE — version 0.4.3 (fifth independent review pending).**
-Version 0.4.3 answers the fourth independent review: the hood key now bears on the stand, so
-the stand carries its moment, and its band, stroke and pull feature are redrawn (U1, U2). The
-hood statics are a complete rigid-body model, and the minor findings U3–U9 are closed. Its full
-validation passes every digital check (37 of 37, `VALIDATION_RESULTS.md`). The label changes only
-after an independent re-review (last section). **Never printed, never physically tested.**
+**Release label: PRINT-READY PROVISIONAL — version 0.4.3 (fifth independent review, snapshot
+`0e5e1eb`).** Version 0.4.3 answers the fourth independent review: the hood key now bears on the
+stand, so the stand carries its moment, and its band, stroke and pull feature are redrawn (U1,
+U2). The hood statics are a complete rigid-body model, and the minor findings U3–U9 are closed.
+Its full validation passes every digital check (37 of 37, `VALIDATION_RESULTS.md`), and the
+fifth independent review found the label justified, with seven minor findings (last section).
+Every fit is still an assumed value. **Never printed, never physically tested.**
 
 | Label | Meaning | Is this release there? |
 |---|---|---|
-| **DIGITAL PROTOTYPE** | CAD exists, mechanism proven on solids, not ready to print the full set | **this release, until the fifth review** |
-| PRINT-READY PROVISIONAL | printable files, BOM, guides and digital evidence complete; every fit is an *assumed* value | the candidate for v0.4.3 — decided by the fifth review |
+| DIGITAL PROTOTYPE | CAD exists, mechanism proven on solids, not ready to print the full set | v0.3.0–v0.4.2 |
+| **PRINT-READY PROVISIONAL** | printable files, BOM, guides and digital evidence complete; every fit is an *assumed* value | **this release (fifth review, snapshot `0e5e1eb`)** |
 | PHYSICALLY VERIFIED | a real printed assembly has run its full motion and the owner confirmed it | **no — nothing has been printed** |
 
 ## Start here (owner)
@@ -205,9 +206,9 @@ Single steps: `make build`, `make validate`, `make test-all`, `make render`.
 ## Independent review (stage 08)
 
 Stage 08 asks for a skeptical independent audit, fixes for every critical and major issue
-(or a blocked release), and a re-run after edits. It has been done for v0.3.0, v0.4.0, v0.4.1
-and v0.4.2, each time by a separate reviewer agent, and v0.4.3 is being re-reviewed. Each worked
-on a read-only clone, reproduced
+(or a blocked release), and a re-run after edits. It has been done for v0.3.0, v0.4.0, v0.4.1,
+v0.4.2 and v0.4.3, each time by a separate reviewer agent. Each worked on a read-only clone,
+reproduced
 the build, and ran its own exact OpenCascade and mesh checks rather than relying on the
 project's tests. The reports are in `docs/reviews/`.
 
@@ -434,14 +435,71 @@ and every mesh and tolerance case is saved as it finishes, under a fingerprint o
 source files and the configuration, so a stopped run continues with exactly the same code.
 This release's validation was assembled from 2 runs of the same code (`validation.json`, `checkpoint`).
 
+v0.4.3's full validation (`VALIDATION_RESULTS.md`): **DIGITAL CHECKS PASS** (37 of 37 checks,
+164 minutes in two runs of the same code). The complete test suite passes on the same code
+(`pytest --runslow`: 107 passed, 63 minutes).
+
+### Fifth review (v0.4.3, snapshot `0e5e1eb`): PRINT-READY PROVISIONAL
+
+> "PRINT-READY PROVISIONAL is justified at `0e5e1eb`. v0.4.3 closes both MAJOR findings of the
+> fourth review on evidence I reproduced independently." (`reviews/REVIEW_v0.4.3.md`)
+
+The reviewer rebuilt the release byte for byte (83 of 83 manifest hashes, 100 of 100 tracked
+output files) and ran the fast suite (101 passed, 6 slow ones skipped). The checkpoint
+fingerprint recorded in `validation.json` matches the committed code, settings and libraries,
+and the stages carried over between the validation's two runs, the hood seat, the worst mesh
+case and a tolerance sweep recomputed without the checkpoint are identical.
+- **U1 closed.** On the CAD the key's back bears on the land and its tail in the channel, 1.5 mm
+  off the hood behind it, so the stand carries the key's moment. At rest the hood needs no pad
+  friction: the only friction needed, μ 0.021, is the wedge's own self-locking.
+- **The reviewer's own model,** built from contact faces measured on the meshes, holds 8.2–9.3 N
+  on the knob in the weakest direction (project 7.2–9.2 N; required 4.03 N), and reproduces the
+  frictionless-pad bound exactly (4.18 N). A 1,200-direction search confirms the weakest
+  direction found by `scripts/knob_directions.py`. An all-faces mesh model gives the same
+  no-preload free play as `scripts/hood_free_play.py` with the CAD's 0.02 mm offsets closed.
+- **U2 closed in substance.** The band is drawn on the taper, its whole 4 mm face touches, and
+  the head and pull hole stay above the roof in every case.
+- **U3–U9:** U3, U4, U5, U6, U8 and U9 closed; U7 mostly (the pads are still 0.7 mm long along
+  the ring).
+
+New findings, all minor:
+
+| ID | Finding (short) | Checked by the author |
+|---|---|---|
+| V1 | The stroke estimate leaves out the drawn gaps the key closes before it bears on its tail: 0.10 mm of tip-back through the tail's channel clearance, the back wall's 0.02 mm offset, and the pads' offsets on 45° faces, together 1.2 mm more travel. It also uses only the largest band force. With the gaps, the deepest stroke is 7.2–8.5 mm against the 7.5 mm budget, so the gate as coded would fail. Over μ 0.2–0.4 the head ends 2.0–7.6 mm above the roof, wider than the rig's pass band of 3.4–6.8 mm. The head and pull hole stay above the roof, and the taper covers the band to 8.7 mm | **Confirmed** in the code: `key_stroke` closes only the band's and one pad's 0.02 mm offsets before its elastic terms |
+| V2 | The documented remedy for a head out of range, a key printed with `crank.key_t` ±0.1, changes nothing where the key bears. The taper is fixed by the tail and the taper's start; only the body above it grows | **Confirmed** in `stand.key_geom` |
+| V3 | An axial knob force is applied without its couple about the 18 mm crank arm. With it, the limits are 6.8 / 7.2 / 8.4 N at μ 0.4 / 0.3 / 0.2, and the frictionless-pad bound is 3.84 N | **Confirmed**: `hoodkey._load_vec` applies only the axial share at the end stop |
+| V4 | The margin is proportional to the hand push and to a preload that PLA relaxes (4 N at half the preload). The rig's knob check uses about 3 N | agreed (the model is linear in the preload) |
+| V5 | With the CAD's 0.02 mm offsets open, the no-preload free play grows to 0.48 mm at the bearings and 0.046 mm into the mesh | not re-run; `hood_free_play.py` closes those offsets |
+| V6 | `output/reports/crank_directions.json` is v0.4.2's | **Confirmed** |
+| V7 | The direction refinement finds the free family's minimum, not the full-float family's: 0.269° at 310–315°, against the 0.2875° its gated cases show. The global minimum of 0.194° stands | plausible: the refinement window was centred on 0°; not re-run |
+
 ### Label decision
 
-**DIGITAL PROTOTYPE until the fifth independent review reports.** The coupons may be printed
-now. The rig and the full set wait for the label decision.
+**PRINT-READY PROVISIONAL (v0.4.3, snapshot `0e5e1eb`).** The printable files, BOM, guides and
+digital evidence are complete; every fit is an assumed value; nothing has been printed. The
+fifth review found both of the fourth review's major findings closed on evidence it reproduced
+independently, and nothing critical or major left.
+
+**Print the coupons first** (`calibration/`). Their measurements set the real clearances, and
+every later step uses them.
+
+Before the sector rig's key test is used as a pass/fail gate, V1 and V2 are fixed. Until then,
+the rig and commissioning documents record the key's head height as a reading, with the
+reviewer's model spread of 2.0–7.6 mm, instead of a pass band. They no longer offer the
+`crank.key_t` remedy. v0.4.4 (in progress) fixes V1–V7 in the model and the CAD. Its own
+re-validation and a focused re-review decide whether the label carries over to it.
+
+**What PHYSICALLY VERIFIED needs:**
+- the coupons measured and `config.Fits` updated;
+- the sector rig passing its checks: the drive both ways, the rotor on the bearer, the key's
+  head height recorded, the key pulled and refitted, the hood still under a push in the weak
+  direction, and the segment seat and joints;
+- the full build commissioned per `COMMISSIONING.md`.
 
 ## Version
 
-`0.4.3`, label DIGITAL PROTOTYPE (fifth independent review pending). No version tag: a tag
-follows a review that grants a higher label. The label changes to PHYSICALLY VERIFIED only when
-the owner confirms gate G5 (`COMMISSIONING.md`). Until then no document here claims a
-successful print.
+`0.4.3`, label PRINT-READY PROVISIONAL (fifth independent review, snapshot `0e5e1eb`). No version
+tag has been pushed; tagging the reviewed snapshot is left to the owner. The label changes to
+PHYSICALLY VERIFIED only when the owner confirms gate G5 (`COMMISSIONING.md`). Until then no
+document here claims a successful print.

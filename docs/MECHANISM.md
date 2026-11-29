@@ -181,7 +181,9 @@ How hard it clamps (`hoodkey.py`; a model with an assumed push and assumed frict
   0.1 mm off, which is 1.2 mm of key travel): from first touch the key goes down
   4.9–5.9 mm (±1.2 mm), within its 7.5 mm budget. Its head's underside then stands
   4.6–5.6 mm above the roof (3.4–6.8 mm with the print scatter), the pull hole's centre
-  2.1–5.5 mm. The taper covers the band over the whole budget.
+  2.1–5.5 mm. The taper covers the band over the whole budget. (The fifth review finds 1.2 mm
+  more travel once the drawn gaps the key closes before it bears on its tail are counted, and a
+  head 2.0–7.6 mm above the roof over friction 0.2–0.4 with scatter; V1, fixed in v0.4.4.)
 - PLA creeps, so the key is pushed home again after a week.
 - **Without preload** (the key resting at first touch; it self-locks, so it does not rise;
   `scripts/hood_free_play.py`, rigid parts): the hood can move each crank bearing at most
