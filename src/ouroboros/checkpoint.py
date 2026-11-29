@@ -2,10 +2,11 @@
 
 The full validation takes about three hours.  With a checkpoint directory every stage, and
 every case of the long mesh and tolerance stages, is saved as it finishes, under a key that
-includes a fingerprint of the package's source code and the configuration.  A run that was
-stopped part-way then continues where it stopped, with exactly the same code; a change to
-any source file or setting starts a fresh directory.  The report records how many runs it
-was assembled from and what was carried over.
+includes a fingerprint of the package's source code, the configuration and the versions of
+the libraries it uses.  A run that was stopped part-way then continues where it stopped,
+with exactly the same code; a change to any source file, setting or library version starts
+a fresh directory.  The report records how many runs it was assembled from and what was
+carried over.
 """
 from __future__ import annotations
 
@@ -18,12 +19,25 @@ from pathlib import Path
 _STATE: dict = {}
 
 
+LIBRARIES = ("cadquery", "cadquery-ocp", "numpy", "scipy", "trimesh", "python-fcl", "vtk")
+
+
 def fingerprint(cfg, extra: str = "") -> str:
-    """SHA-256 of every source file of the package, the configuration and ``extra``."""
+    """SHA-256 of every source file of the package, the configuration, the versions of the
+    geometry and numerics libraries, the Python version and ``extra``."""
+    import platform
+    from importlib.metadata import PackageNotFoundError, version
     h = hashlib.sha256()
     for f in sorted(Path(__file__).resolve().parent.glob("*.py")):
         h.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
     h.update(json.dumps(cfg.as_dict(), sort_keys=True, default=str).encode())
+    for lib in LIBRARIES:
+        try:
+            v = version(lib)
+        except PackageNotFoundError:
+            v = "-"
+        h.update(f"{lib}=={v};".encode())
+    h.update(platform.python_version().encode())
     h.update(extra.encode())
     return h.hexdigest()
 
@@ -38,7 +52,7 @@ def open_dir(root, cfg, extra: str = "") -> Path:
     now = time.time()
     sessions.append([now, now])
     _STATE.clear()
-    _STATE.update(dir=d, fingerprint=fp, sessions=sessions, reused=[])
+    _STATE.update(dir=d, fingerprint=fp, sessions=sessions, reused=[], cfg=cfg, extra=extra)
     _write_sessions()
     return d
 
@@ -79,6 +93,9 @@ def load(key: str):
 def save(key: str, value) -> None:
     if not active():
         return
+    if fingerprint(_STATE["cfg"], _STATE["extra"]) != _STATE["fingerprint"]:
+        raise RuntimeError("the source code, the configuration or a library changed during the run; "
+                           "its results would be filed under the old fingerprint")
     p = _path(key)
     tmp = p.with_suffix(".tmp")
     tmp.write_bytes(pickle.dumps((key, value)))

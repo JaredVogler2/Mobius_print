@@ -512,6 +512,9 @@ def test_checkpoint_resumes_with_the_same_code_only(tmp_path):
         CK.open_dir(tmp_path, CFG, extra="other")              # another fingerprint
         assert CK.load("case mesh ('a', 3)") == (False, None)
         assert CK.stage("stage", work) and len(calls) == 2
+        CK._STATE["extra"] = "changed"                         # code changed during the run
+        with pytest.raises(RuntimeError):
+            CK.save("late", 1)
     finally:
         CK.close()
     assert not CK.active() and CK.load("stage") == (False, None)
