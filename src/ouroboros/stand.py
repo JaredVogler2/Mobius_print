@@ -343,6 +343,10 @@ KEY_TRAVEL = 5.0          # the stand's slot runs on below the tip (room to driv
 KEY_BAND = 4.0            # height of the hood's bearing band above the hood's bottom face
 KEY_TAPER_LEN = 18.0      # the key's front face tapers over its lower 18 mm
 KEY_PROUD = 4.0           # key head above the roof (a 2 mm hole through it to pull it)
+KEY_WALL = 1.0            # stand between the key's slot and the pinion tray (the key sits as
+                          # close to the cheek as it can: the cheek pad's share grows)
+HOOD_PAD_W = 2.0          # the hood's outer seat pad: the last 2 mm of the journal wall (as far
+                          # beyond the key as it goes, for the same reason)
 
 
 def key_geom(cfg: Config = CFG) -> dict:
@@ -355,7 +359,7 @@ def key_geom(cfg: Config = CFG) -> dict:
     # the hood's front face (relieved off the upper jaw) leaves the roof at y_front
     y_front = ax[1] + (tb["z_top"] - ax[2]) - rj * r2 + HOOD_RELIEF * r2
     y_r = y_front + 1.2 + KEY_SLACK + c.key_t
-    x = tb["xt"] + 1.5 + 0.5 * c.key_w + f.snug       # 1.5 mm of stand to the pinion tray
+    x = tb["xt"] + KEY_WALL + 0.5 * c.key_w + f.snug  # KEY_WALL of stand to the pinion tray
 
     def z_ramp(y, gap=0.0):                           # journal-wall ramp (or the hood's
         return ax[2] + ax[1] - y - (rj - gap) * r2    # bottom face, ``gap`` above it)
@@ -368,7 +372,7 @@ def key_geom(cfg: Config = CFG) -> dict:
     band0 = z_ramp(yf, HOOD_RELIEF)                   # the hood's bottom face at the key
     return dict(x=x, y_r=y_r, z0=z0, t_tip=t_tip, t=t, band=(band0, band0 + KEY_BAND),
                 length=tb["z_top"] + KEY_PROUD - z0, z_ramp_rear=z_ramp(y_r),
-                x_pad=x + 0.5 * c.key_w + f.snug + 0.4)
+                x_pad=tb["x1"] - HOOD_PAD_W)
 
 
 @lru_cache(maxsize=None)

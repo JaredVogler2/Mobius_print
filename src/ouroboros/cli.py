@@ -135,8 +135,9 @@ def cmd_validate(args) -> int:
     _log("[validate] hood key: seat pads loaded")
     rep["hood_seat"] = ST.hood_seat(CFG, rep["statics"])
     hs = rep["hood_seat"]
-    _log(f"    pads {hs['pad_share_N']['spigot_cheek']:.1f} / {hs['pad_share_N']['journal_wall']:.1f} N "
-         f"of {hs['key_preload_N']:.0f} N; knob force limit {hs['knob_force_limit_N']:.1f} N")
+    _log(f"    worst mu {hs['worst_mu']}: clamp {hs['clamp_N']:.1f} N, pads "
+         f"{hs['pad_share_N']['spigot_cheek']:.1f} / {hs['pad_share_N']['journal_wall']:.1f} N; knob force "
+         f"limit {hs['knob_force_limit_N']:.2f} N (required {hs['required_N']:.2f})")
     _log("[validate] joints (static)")
     rep["joints"] = AN.static_check(CFG)
     _log("[validate] collision sweep")
@@ -318,8 +319,9 @@ def verdict(rep: dict) -> dict:
         "(nominal and envelope crank poses)": rep["housing"]["ok"],
         f"contact pairs: other surfaces >= {AN.SURFACE_MIN} mm (nominal and envelope crank poses)":
             rep["surfaces"]["min_mm"] >= AN.SURFACE_MIN,
-        f"hood key holds the hood on both seat pads at {ST.HOOD_MARGIN:.0f} x the cranking force "
-        "(lever rule, assumed preload)": rep["hood_seat"]["ok"],
+        f"hood key holds the hood on both seat pads at {ST.HOOD_MARGIN:.0f} x the cranking force, "
+        f"any direction, mu {ST.KEY_MU[0]}-{ST.KEY_MU[-1]} (assumed {ST.KEY_PUSH_N:.0f} N push); the key "
+        "self-locks": rep["hood_seat"]["ok"],
         f"rotor stays seated both ways up to mu {rep['statics']['target_mu']} for teeth and rollers "
         "alike (worst case, bearer friction not relied on)": rep["statics"]["seated_to_target"],
         f"every seat (roller flanks, bearer) carries >= {rep['statics']['min_seat_required_N']} N "
@@ -474,17 +476,32 @@ def results_markdown(rep: dict) -> str:
           f"{stx['forces_at_mu_0_3']['cw']['forces']['bearer']:.2f} N"]
     hs = rep.get("hood_seat")
     if hs:
-        L += ["", "## Hood key (seat pads)", "",
-              f"The key pushes the hood into the tower's V with an assumed {hs['key_preload_N']:.0f} N "
-              f"(a firm push on a 1:12 wedge); the spigot-cheek pad and the journal-wall pad beyond "
-              f"the key share it by the lever rule. Method: {hs['method']}.", "",
-              f"- pad shares: spigot cheek {hs['pad_share_N']['spigot_cheek']:.1f} N, journal wall "
-              f"{hs['pad_share_N']['journal_wall']:.1f} N",
-              f"- service loads under them (bearer + tooth force at mu 0.3): "
-              f"{hs['service_load_N']['spigot']:.2f} / {hs['service_load_N']['journal']:.2f} N",
-              f"- largest force on the knob, square to the crank, with both pads loaded: "
-              f"{hs['knob_force_limit_N']:.1f} N (required {hs['required_N']:.1f} N: "
-              f"{hs['required_N'] / hs['cranking_force_N']:.0f} x the largest cranking force, {hs['cranking_force_N']:.2f} N)"]
+        L += ["", "## Hood key (wedge and seat pads)", "",
+              f"The key is pushed home with an assumed {hs['key_push_N']:.0f} N (about 3 kg). Its tapered "
+              "face bears on the hood's band just above the ramp, its back on the stand's edge just "
+              "below; the band is higher, so the key tips back onto the hood's slot at the roof, which "
+              "takes part of the clamp back. The hood sits on two pads (the spigot cheek and the outer "
+              "end of the journal wall); each must keep its reaction inside the friction cone of its "
+              "90 deg V. The friction coefficient is the same on the key and the pads, over "
+              f"{hs['mu_range'][0]}-{hs['mu_range'][-1]}. Method: {hs['method']}.", "",
+              "| mu | band force N | net clamp N | roof N | cheek pad N | journal pad N | key bending MPa | "
+              "self-locking x | knob limit N | (no pad friction) N |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        L += [f"| {m} | {c['key']['band_N']:.1f} | {c['key']['clamp_N']:.1f} | {c['key']['roof_N']:.1f} | "
+              f"{c['pad_share_N']['spigot_cheek']:.1f} | {c['pad_share_N']['journal_wall']:.1f} | "
+              f"{c['key']['bending_MPa']:.1f} | {c['key']['lock_factor']:.1f} | "
+              f"{c['knob_force_limit_N']:.2f} | {c['knob_force_limit_no_pad_friction_N']:.2f} |"
+              for m, c in hs["cases"].items()]
+        L += ["", f"- service loads (bearer + tooth force at mu 0.3, any direction): spigot "
+              f"{hs['service_load_N']['spigot']:.2f} N, journal {hs['service_load_N']['journal']:.2f} N",
+              f"- largest force on the knob, any direction square to the crank, with both pads holding: "
+              f"{hs['knob_force_limit_N']:.2f} N at mu {hs['worst_mu']} (required {hs['required_N']:.2f} N: "
+              f"{hs['required_N'] / hs['cranking_force_N']:.0f} x the largest cranking force, "
+              f"{hs['cranking_force_N']:.2f} N); without friction at the pads it would be "
+              f"{hs['knob_force_limit_no_pad_friction_N']:.2f} N (a bound: the pads are the same PLA as the key)",
+              f"- the key self-locks with at least {hs['key_lock_factor_min']:.1f} x the friction it needs; its "
+              f"largest bending stress is {hs['key_bending_max_MPa']:.1f} MPa (at the lowest mu, where the band "
+              "force is largest)"]
     L += ["", "## Collision sweep (full repeat cycle)", "",
           f"- {sw['n_poses']} poses at {sw['step_deg_crank']:.1f} deg of crank over "
           f"{rep['kinematics']['repeat_period_crank_turns']:.0f} crank turns (one rotor turn), the "

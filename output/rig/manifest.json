@@ -39,16 +39,16 @@
    ],
    "step": "step/rig_stand.step",
    "stl": "stl/rig_stand.stl",
-   "stl_sha256": "2755ae2e41f021f735e17015c05a903e7e3fc09f38f1ca4ba9e537a7abea16d2",
-   "step_sha256": "9fac4e0c97c0fcdf3e6e761a7605c4527926fc86e7d2c0f0b61ebf7c232f61db",
+   "stl_sha256": "15560ea8a9178278cda9134ccbf4316850acb8aa3457c647f53e9203a68e4f7f",
+   "step_sha256": "33a3a776e58281d61c77497f68ec46ccf5a169f3841fe7ad6acc501af61148e9",
    "mesh": {
     "triangles": 6764,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 224086.21368315336,
-    "volume_rel_err": 0.0003612507073328305,
+    "volume_mm3": 224086.213683138,
+    "volume_rel_err": 0.0003612506223948035,
     "bbox_mm": [
      110.0,
      171.985,
@@ -146,7 +146,7 @@
   "crank_cap": {
    "quantity": 1,
    "stl": "../release/stl/crank_cap.stl",
-   "stl_sha256": "cfbe1c5948750ab4bb39c56fd78201576ce5a9dc25464fad78374430f48af581"
+   "stl_sha256": "0d48312bf99c000e745898181141659348cbb399574906c6be8abaa929007724"
   },
   "key_hood": {
    "quantity": 1,

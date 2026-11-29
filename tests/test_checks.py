@@ -370,7 +370,24 @@ def test_hood_key_drives_the_hood_home():
     assert secs[-1][0] > kg["x"] + 0.5 * CFG.crank.key_w     # the outer pad lies beyond the key
     r = ST.hood_seat(CFG)
     assert r["ok"], r
-    assert r["pad_share_N"]["spigot_cheek"] > 0.15 * r["key_preload_N"]
+    assert r["pad_share_N"]["spigot_cheek"] > 0.25 * r["clamp_N"]   # the key sits close to the cheek
+
+
+def test_hood_key_wedge_statics():
+    """D58: the key tips back onto the roof (part of the clamp returns to the
+    hood there), self-locks, and is not overstressed by the assumed push."""
+    from ouroboros import statics as ST
+    for mu in ST.KEY_MU:
+        k = ST.key_wedge(CFG, ST.KEY_PUSH_N, mu)
+        assert 0.0 < k["roof_N"] < 0.25 * k["band_N"]
+        assert k["clamp_N"] < k["band_N"]
+        assert k["lock_factor"] >= ST.KEY_LOCK_MIN
+        assert k["bending_MPa"] < 30.0
+    lo, hi = ST.key_wedge(CFG, 30.0, 0.4), ST.key_wedge(CFG, 30.0, 0.2)
+    assert lo["clamp_N"] < hi["clamp_N"]          # more friction, less clamp for the same push
+    q = np.array([[1.0, 2.0], [1.0, 0.5], [-0.1, 0.0]])
+    assert ST._pad_holds(q, 0.4).tolist() == [True, True, False]
+    assert ST._pad_holds(q, 0.0).tolist() == [False, True, False]
 
 
 def test_roller_pin_holes_key_the_print_flat():
