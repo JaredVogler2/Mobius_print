@@ -19,7 +19,7 @@ Record both in `calibration/measurements.yaml`.
 
 ## Staged prints
 
-Release v0.4.1: the label and what may be printed now are in `STATUS.md`. Print step 1 first
+Release v0.4.3: the label and what may be printed now are in `STATUS.md`. Print step 1 first
 in any case: every later step needs its measurements.
 
 | Step | Print | Purpose | Go / no-go |
@@ -46,23 +46,29 @@ rollers, and step 6 checks seating.
     clearance 0.05 mm larger than drawn and both rollers sitting back in their fits.
   - If the rim touches, the pinion sits lower than modelled, or the bearer or lip carries
     flash.
-- **Hood key** (step 3). *Known issue (fourth review, U1/U2): as drawn, the key may end almost flush with the roof and the hood may move under a rearward push on the knob; a redesign is pending, so the figures below are the superseded v0.4.2 model.* Push the key down with about 3 kg (feel it on a kitchen scale first;
-  press with a screwdriver handle if your thumb hurts); about 4 mm of it stays above the roof.
-  Then push the hood gently towards the rear at each end, and push the knob sideways and up and
-  down (about 0.3 kg): the hood must not move at all. The model assumes that 3 kg push and a
-  friction coefficient between 0.2 and 0.4; the key then clamps the hood with 29–52 N, and the
-  hood stays seated up to about 5.5 N on the knob in its worst direction
-  (`VALIDATION_RESULTS.md`, "Hood key"); cranking takes about 0.4 N. If the hood moves, push the
-  key further; if the key's head reaches the roof first, print a key 0.2 mm thicker
-  (`crank.key_t`). Record how far the key stands proud. Push it home again after a week (PLA
-  creep).
+- **Hood key** (step 3). Push the key down with about 3 kg (feel it on a kitchen scale first;
+  press with a screwdriver handle if your thumb hurts). Pass criteria:
+  - its head's underside ends 3.4–6.8 mm above the roof (the model gives 4.6–5.6 mm as drawn;
+    the wider range allows for print scatter); record the figure;
+  - the hood does not move when you push it gently towards the rear at each end, or the knob
+    sideways, up and down and towards the rear (about 0.3 kg);
+  - the key comes out with a straight pull on a paper clip through its hole (model about
+    2.5–2.9 kg), or levered under its head, and goes back.
+  The model assumes the 3 kg push and a friction coefficient between 0.2 and 0.4: the band then
+  presses the hood with 21–39 N, and hood and key hold 7.3–9.2 N on the knob in their weakest
+  direction (rearwards and up; `VALIDATION_RESULTS.md`, "Hood key and hood seat"); cranking takes
+  about 0.4 N. If the hood moves, push the key further. If the head ends lower than 3.4 mm,
+  print a key 0.1 mm thicker (`crank.key_t`; each 0.1 mm raises it about 1.2 mm); if higher
+  than 6.8 mm, one 0.1 mm thinner. Push it home again after a week (PLA creep).
 - **Rim and catcher** (step 3). The rim should clear the V groove on the bottom post by about
   0.6 mm (both rollers sit back in their fits under the rotor's weight; the catcher is only a
   stop). It must never touch.
 - **Segments** (steps 4, 5). With the key out, a segment can rock a little about its tenon;
   with the key in, it must not move at all. If it still moves, its rib is not down in its
   groove or a pad is lifted: clean the groove's mouth (first-layer squash), the rib and the
-  pads.
+  pads. Check the joints with feeler gauges: 1.0 mm drawn; a joint under 0.6 mm or a
+  difference of more than 0.4 mm between a segment's two joints means its seat printed more
+  than about 0.1 mm off (the joints touch at 0.79° of tilt).
 - **Seams** (steps 5, 6, and again after a week). Each key must be tight; a loose key lets
   its segment turn about its tenon and close a seam.
 
@@ -95,7 +101,7 @@ rollers, and step 6 checks seating.
 | journal tight or loose | clearance | `Fits.rotating` | stand, hood, sleeve, pinion |
 | roller tight on its pin | clearance | `Fits.rotating` (roller bore), `Fits.snug` (pin in the fork) | rollers, stand |
 | rim touches the notch in service | crank sits lower than modelled, or flash on the bearer or lip | clean the bearer and lip; `Track.notch_clear` | stand (and hood) |
-| hood moves, or the key bottoms | key too thin, or the hood's seat pads print high | push the key; `crank.key_t` +0.2 | key only |
+| hood moves, or the key's head ends too low | key too thin, or the hood's seat pads print high | push the key; `crank.key_t` +0.1 | key only |
 | rim touches the catcher | rollers sit back further than modelled | `Track.catcher_clear`; `Fits.rotating` / `Fits.snug` for the roller | stand (rollers) |
 | tenon tight or loose | clearance | `Fits.snug`; `Strut.key_w1` | ring or keys only |
 | gear noisy, tight | tooth geometry or bearer | `Gear.backlash`; `Gear.toe_relief` / `heel_relief`; clean the bearer | ring + pinion |

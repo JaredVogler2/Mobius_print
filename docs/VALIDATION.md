@@ -23,11 +23,11 @@ those numbers mean and what they do not prove.
 | Closure / periodicity / DOF | closed-form tests on the reference field and drive graph | half twist, 1 DOF, 5 crank turns per repeat |
 | Gear mesh | exact boolean intersection of the pinion and ring tooth solids at the kinematic pose, at phases across one tooth pitch; then bisection on extra pinion rotation until interference starts, both senses | 0 mm³ at nominal; free play ≈ design backlash, symmetric and constant |
 | Bearer | exact distance and boolean between the pinion's bearer cone and the ring's lip | in contact (< 0.02 mm), no interference |
-| Mesh at the crank's tolerance extremes | each of 34 extremes solved (below; pure motions, tilt/yaw mixes every 30°, float then tilt or mix) with every clearance 0.05 mm larger than drawn; rotor at rest on rollers (sitting back in their fits, same envelope) and bearer; teeth centred in their backlash; then exact interference (tooth solids plus both gears' root lands), free play both ways at three phases, lip-to-pinion overlap, tip clearance (FCL, 0.005 mm meshes) and the rim's gaps to the notch and the bottom catcher | 0 mm³; play > 0.05° each side; no lip overlap; tip clearance ≥ 0.1 mm; rotor never on the notch, ≥ 0.3 mm from it and from the catcher |
+| Mesh at the crank's tolerance extremes | each of 34 extremes solved (below; pure motions, tilt/yaw mixes every 30°, float then tilt or mix), then the mixes every 5° over ±25° round the least-play direction of each float family, with every clearance 0.05 mm larger than drawn; rotor at rest on rollers (sitting back in their fits, same envelope) and bearer; teeth centred in their backlash; then exact interference (tooth solids plus both gears' root lands), free play both ways at three phases (nine at the worst case), lip-to-pinion overlap, tip clearance (FCL, 0.005 mm meshes) and the rim's gaps to the notch and the bottom catcher | 0 mm³; play > 0.05° each side; no lip overlap; tip clearance ≥ 0.1 mm; rotor never on the notch, ≥ 0.3 mm from it and from the catcher |
 | Rotor seating | quasi-static linear programme: unilateral roller-flank and bearer contacts; **one friction coefficient μ** for the roller drag (pin and thrust friction scaled to the rim, plus slip) and the tooth flanks (friction +μ, 0 or −μ along the tooth profile); the tooth force on the drive flank, or on the coast flank when gravity overruns the crank; the bearer's static friction not relied on; centre of mass ± 2.5 mm; rotor angle every 30°. Also: the largest load the lightest seat can carry at zero friction | steady turning exists in both crank directions for every μ from 0.02 up to 0.5; every seat ≥ 0.05 N at zero friction |
-| Surface clearances | contact parts split into zones (roller groove / rest; rim, teeth with their root cone, lip, rest of the ring; teeth with their root cone, bearer, rest of the pinion); every zone may touch only its partner; FCL on 0.01 mm tessellations of the exact zone solids, nominal and at the same 34 envelope extremes as the mesh check (rollers back in their fits) | ≥ 0.2 mm |
+| Surface clearances | contact parts split into zones (roller groove / rest; rim, teeth with their root cone, lip, rest of the ring; teeth with their root cone, bearer, rest of the pinion); every zone may touch only its partner; FCL on 0.01 mm tessellations of the exact zone solids, nominal and at the 34 envelope extremes of the mesh check (rollers back in their fits; the refined directions are for the mesh alone) | ≥ 0.2 mm |
 | Pinion against its housing | the pinion minus its spigot and end face (which are running fits) against the tower part of the stand and the hood; FCL on 0.01 mm tessellations, nominal and at the 34 envelope extremes | ≥ 0.2 mm |
-| Hood key | the wedge's plane statics after an assumed 30 N push (band, stand edge, roof; friction μ on every face): net clamp, bending stress, self-locking; the hood rigid on its two seat pads (spigot cheek, last 2 mm of the journal wall), loads shared by the lever rule in y and z, each pad inside the friction cone of its 90° V; bearing loads (bearer and tooth forces, any direction; a force on the knob, any direction square to the crank) reach the hood only outside the stand's 90° arc; μ 0.2–0.4 for key and pads alike | both pads hold at ten times the cranking force in every direction, at every μ; the key self-locks by ≥ 2× |
+| Hood key | rigid-body statics of hood and key after an assumed 30 N push: the key on the hood's band, the stand's edge land and its channel; the hood on its two seat pads (both V faces each) and its axial steps; six equations per body, every face as its corner points with an 8-sided friction pyramid; the band force fixed at the preload; weights; bearing loads (bearer and tooth forces; a force on the knob in 62 directions, along the crank too) reach the hood only outside the stand's 90° arc; μ 0.2–0.4 for key and pads alike; the key's stroke from a compliance estimate with ±0.1 mm print scatter | hood and key stand at rest with friction ≤ 0.10; they hold ten times the cranking force on the knob in every direction at every μ; the key self-locks by ≥ 2×; the stroke fits its budget and leaves the head above the roof |
 | Joints | exact boolean intersection of every pair inside one rigid group (tenon in slot, key in window, hex in bore, pins in holes, hood and stand) | 0 mm³ |
 | Collision sweep | every part of the full assembly at 2° of crank over the whole repeat (900 poses), the rotor at rest with both rollers back in their fits and turned to centre its teeth in their backlash (it is free to turn); bounding-box broad phase, then FCL triangle-mesh distance for every close pair, filed by class (below) | no collision; no penetration of a contact; fits ≥ 0.10, guards ≥ 0.15, free ≥ 1.0 mm |
 | Tolerance cases | the sweep again (10° steps) at: the rotor turned through its backlash either way, stopping 0.04 mm short of tooth contact; every crank extreme 0.06 mm short of contact with the rotor at rest; every band segment turned about its tenon, or tilted about its seat pads, by its seat's print tolerance, neighbours in opposite senses, with the band joints measured | no collision, no penetration, free ≥ 0.5 mm, joints open |
@@ -55,9 +55,9 @@ Pairs are classified once, by name and surface (`analysis.classify`):
   `stand@guards` and `stand@main`): ≥ 0.15 mm.
 - **rigid:** parts of the same rigid group (rotor, crank or base) are checked once by the
   joint test. In the tolerance poses the pinion, the shaft and the sleeve move on their own
-  inside their fits (the hood is clamped by its key), and the rollers and their pins sit back
-  in their fits; in the segment yaw and tilt cases the band segments are measured against each
-  other too.
+  inside their fits (the hood is clamped by its key, within its axial play), and the rollers
+  and their pins sit back in their fits; in the segment yaw and tilt cases the band segments
+  are measured against each other too.
 - **free:** everything else, which must keep clearance at every pose.
 
 On an assembly path the part being moved is checked against *everything*, including the
@@ -72,9 +72,16 @@ parts it will later be fixed to.
   hexagon's corner circle, valid at any shaft angle);
 - the sleeve on it: the same, plus its slide between the pinion hub and the crank arm.
 
-The hood does not move: its wedge key drives it into the tower's 90° V and holds it on two
-seat pads with preload (checked separately, "Hood key" above, with an assumed push). Up to v0.4.1 the hood was held
-by a vertical pin with clearance and could turn about it; that freedom (about 1°) has gone.
+The hood is clamped: its wedge key drives it into the tower's 90° V and holds it on two seat
+pads with preload (checked separately, "Hood key" above, with an assumed push). Along the crank
+it may sit anywhere within its steps' play (±0.15 mm as drawn, ±0.20 mm at the envelope), a
+variable of every case, so every gap to the hood moves with it (fourth review, U3). Up to v0.4.1
+the hood was held by a vertical pin with clearance and could turn about it; that freedom (about
+1°) has gone. Without preload the hood could move each bearing at most 0.33 mm, of which
+0.035 mm into the mesh (`scripts/hood_free_play.py`, a bound, not a gate); the push takes it out.
+The hood-seat gate samples the knob force in 62 directions; refined round the weakest one
+(`scripts/knob_directions.py`, a check) the limits are at most 1.3 % lower (7.24 N against
+the required 4.03 N; 4.18 N with frictionless pads).
 
 How the constraints are made:
 
@@ -85,22 +92,25 @@ How the constraints are made:
   into a false wall.
 - Each case extremises one motion of the pinion (its pitch point, a tilt, a yaw, a mix of tilt
   and yaw every 30°, the end float, a tilt and then the float, the full float and then a tilt
-  or a mix) with every gap ≥ margin, then takes the smallest motion that reaches it. Positive margins (poses kept short of contact
-  for the meshes) leave the internal fits alone; the envelope widens every clearance.
+  or a mix) with every gap ≥ margin, then takes the smallest motion that reaches it. Round the
+  direction with the least play in each family (free float, full outward float) the mixes are
+  then taken every 5° over ±25°, and the case with the least play of all is measured again at
+  nine mesh phases. Positive margins (poses kept short of contact for the meshes) leave the
+  internal fits alone; the envelope widens every clearance.
 - The second-order error of the linearisation is under 0.01 mm. The exact mesh check uses
   clearances 0.05 mm larger than drawn to cover it and print scatter.
 
-**Coverage between the sampled directions** (`scripts/crank_directions.py`, a check, not a
-gate). At the envelope the crank's reachable tilt and yaw fill nearly a disc, about 1.78° in
-every direction, and the gated cases sample its rim every 30°. The script solves the same
-programme for the twelve directions halfway between (15°, 45°, …, 345°), at free and at full
-outward float, and runs the same exact mesh check on all 24
-(`output/reports/crank_directions.json`):
-- no interference anywhere;
-- free play at least 0.219° per side, at 315° (the gated cases: 0.231° at 300°, so the 30°
-  sampling overstates the smallest play by about 5 %);
-- tip clearance at least 0.218 mm;
-- rim at least 0.604 mm from the notch and 0.406 mm from the catcher.
+**Direction refinement** (part of the gate since v0.4.3). At the envelope the crank's reachable
+tilt and yaw form a nearly round polygon, about 1.8° in every direction, with long straight
+edges whose normals are exactly the 30° directions (the hex plays enter as 12-sided bounds).
+A case at a multiple of 30° therefore lands on one end of such an edge and never sees the
+other: the fourth review found 0.194° of play at 305° against the 0.231° gated at 300° (U9).
+The validation now takes the mixes every 5° over ±25° round the least-play direction of each
+family (20 more cases; sampled worst 300° at free float, 0° at full float) and measures the
+worst case of all at nine phases. Smallest play: 0.194° (dir_305), also 0.194° over nine
+phases, against 0.231° (comb_300) with the 30° cases alone; still about four times the 0.05°
+gate.
+`scripts/crank_directions.py` runs the same programme and mesh check at any other direction.
 
 **Rotor at rest** (`tolerance.rotor_rest`). For any crank pose, the rotor's pose is the least
 gravity potential subject to exact gaps on sampled surfaces:
@@ -151,6 +161,12 @@ The checks centre the teeth in their backlash for each pose (`tolerance.ring_lag
   depends on μ.
 - **Rigid-body model.** Creep, warping, elephant foot, layer shift and assembly error are not
   simulated; that is what the coupons, the rig and commissioning are for.
+- **Thin walls on the stand and hood** are exempt from the sliver gate: their 45° cut volumes
+  meet in knife edges. In v0.4.3 every such edge was mapped back to the design (fourth review,
+  U4) and none lies on a bearing face: the key's land, the band's lower edge and the slot's
+  mouth have no wall under 0.6 mm; the seat pads stand 0.3 mm off where the jaw's top or the
+  first printed layers end in an edge. The band itself is the underside of a 5 mm bridge in
+  print; the stroke estimate counts it as a yielding line.
 - **Nothing here is a physical test.**
 
 ## Diagnostic visuals

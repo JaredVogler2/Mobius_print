@@ -64,7 +64,7 @@ beside its slots on the plain (front) face.
 2. Take segment 01. Push its tenon straight down into slot 01. The small V rib under the far
    end of its foot drops into its V groove in the ring; the two small pads at the foot's joint
    end rest on the ring face, either side of the slot. The rest of the foot stays a hair
-   (0.15 mm) off the ring. The joint face with the number points clockwise seen from above.
+   (0.3 mm) off the ring. The joint face with the number points clockwise seen from above.
 3. Push a tusk key, **thin end first**, through the tenon window under the ring until it is
    finger tight. Its pull acts between the pads and the rib, so both are pressed down: the rib
    fixes the segment along the ring and against turning, pads and rib fix its tilt. The key's
@@ -110,9 +110,10 @@ beside its slots on the plain (front) face.
    it. It is a wedge: its sloping face presses on the hood just above the ramp and its flat back
    on the tower behind, so it drives the hood forward into the tower's V and holds it there.
    The hood then sits on two pads, the spigot cheek and the outer 2 mm of the journal wall; it
-   does not touch the jaws anywhere else. About 4 mm of the key stays proud (more if the parts
-   printed large, less if small); it must not bottom on the hood's roof. Do not lubricate the
-   key.
+   does not touch the jaws anywhere else. The key's tail goes into a narrow channel in the
+   tower, so the tower, not the hood, holds the key upright. Its head's underside should end
+   about 4.6–5.6 mm above the hood's roof (3.4–6.8 mm allowing for print scatter), with the
+   pull hole above the roof; it must not reach the roof. Do not lubricate the key.
 7. Press the knob on the handle post.
 
 ## 5. First rotation checks
@@ -125,9 +126,11 @@ beside its slots on the plain (front) face.
   The rim must not touch either flank. If it does, see Troubleshooting.
 - **The rim never touches the bottom catcher** (the V groove on the post under the rotor):
   about 0.6 mm with the rollers sitting back in their fits.
-- **The hood is solid:** push the knob gently sideways and up and down (about 0.3 kg). The
-  crank may move a little in its bearings, but the hood must not move. If it does, push the
-  hood key further down (about 3 kg).
+- **The hood is solid:** push the knob gently sideways, up and down, and towards the rear
+  (about 0.3 kg; cranking needs about 0.04 kg). The crank may move a little in its bearings,
+  but the hood must not move. If it does, push the hood key further down (about 3 kg). Do not
+  lean on the knob: in its weakest direction (rearwards and up) the clamp is modelled to hold
+  about 0.7 kg.
 - No clicking, no tooth skipping, no rub against the tower, forks or legs.
 - Reverse direction: the crank turns about 1.2° before the band follows (the backlash).
 - If anything binds, stop and look; do not push through it.
@@ -137,8 +140,8 @@ beside its slots on the plain (front) face.
 ## Service
 
 - **Replace the pinion** (the intended first-to-fail part):
-  1. Pull the hood key: hook a paper clip through the hole in its head and pull straight up
-     (or lever it up under the head with a screwdriver).
+  1. Pull the hood key: hook a paper clip through the hole under its head and pull straight
+     up, about 2.5–2.9 kg (or lever it up under the head with a screwdriver).
   2. Slide the hood out to the rear.
   3. Draw the crank down the ramp and out to the rear; the rotor settles back onto the notch.
   4. Push out the cross pin.
@@ -167,7 +170,7 @@ beside its slots on the plain (front) face.
 | Tight once per turn | one segment sits high, or flash on the rim | reseat the segment; clean the rim's V |
 | Rim touches the notch while cranking | hood or crank sits lower than modelled; rotor not on the bearer | check the pinion is fully home up the ramp; clean the bearer cone and the ring lip; check the hood is pushed fully home |
 | Clicks at the gear | flash on the teeth, or on the bearer | clean the teeth, the bearer cone and the lip |
-| Crank shaft rattles in the tower, hood moves | hood key not pushed home | push the key down with about 3 kg; if its head reaches the roof, print a key with `crank.key_t` +0.2 |
+| Crank shaft rattles in the tower, hood moves | hood key not pushed home | push the key down with about 3 kg; if its head reaches the roof, print a key with `crank.key_t` +0.1 |
 | Hood will not slide in | first-layer flash on the hood's rear face or the ramp | deburr; never force it against the pinion |
 | Lost motion at the crank ≫ 1.2° | hex shaft loose in pinion or sleeve | use the next tighter hex clearance from the coupon |
 | Uneven seams, a segment wobbles | rib or pads not down (flash on the groove's mouth or a pad), or tusk key not seated | clean the groove's mouth, the rib and the pads; press the key further; print a key with `key_w1` +0.2 |

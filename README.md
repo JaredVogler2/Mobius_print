@@ -24,12 +24,12 @@ Do not label the final design physically validated until a real printed assembly
 
 ## Project status (added by the build)
 
-**DIGITAL PROTOTYPE — version 0.4.2, never printed. The fourth independent review kept this label: the hood key that clamps the crank's hood does not hold it as modelled and cannot be pulled out as documented (`docs/STATUS.md`, `docs/FINAL_REPORT.md`, `docs/reviews/REVIEW_v0.4.2.md`).** The sculpture built here is
+**DIGITAL PROTOTYPE — version 0.4.3, never printed. v0.4.3 answers the fourth independent review (the hood key now bears on the stand; complete hood statics; the minor findings), and its validation passes every digital check; the fifth review decides the label (`docs/STATUS.md`, `docs/FINAL_REPORT.md`, `docs/reviews/`).** The sculpture built here is
 the owner-selected **slatted Möbius knot band**: a 68 mm wide, 7 mm thick band of 60 flat
 slats (12 printable segments) that turns as one piece on a hidden bevel ring gear, driven by
 a side crank. The rotor rides on two V rollers and rests on the pinion through a pitch-cone
-bearer, so the gear mesh depth is set by the gears themselves; a wedge key clamps the crank's
-hood in its tower. Why the band turns whole
+bearer, so the gear mesh depth is set by the gears themselves; a wedge key that bears on the stand
+clamps the crank's hood in its tower. Why the band turns whole
 instead of each vane pivoting: `docs/ARCHITECTURE.md` §3.
 
 | I want to… | Go to |

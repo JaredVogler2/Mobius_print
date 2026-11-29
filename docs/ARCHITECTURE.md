@@ -76,7 +76,7 @@ motion. It is the only way to have the knot shape in rigid PLA+.
 | Supports | 2 V rollers (r 16) at ±40° from the bottom + the pitch-cone bearer at the mesh; notch and catcher as safety stops |
 | Envelope incl. crank sweep | see `VALIDATION_RESULTS.md` (target 195, limit 203.2) |
 | Parts | 37 printed parts, 24 unique designs, no purchased hardware (bumper pads recommended) |
-| Mass (estimate) | ≈ 438 g (stand at 40 % infill) |
+| Mass (estimate) | ≈ 443 g (stand at 40 % infill) |
 
 ### Drive path (single degree of freedom)
 
@@ -101,7 +101,7 @@ slat is rigidly part of the body the gear turns.
 | Tip (face) / root cone | 79.954° / 76.935° | 12.714° / 9.695° |
 | Base cone (20° pressure angle) | 67.138° | 10.620° |
 | Virtual teeth z / cos γ | 408 | 16.3 |
-| Top land at the outer end | 1.26 mm | 0.89 mm |
+| Top land at the outer end | 1.24 mm | 0.86 mm |
 
 - Tooth flanks are **spherical involutes** (`gears.py`): conical ruled surfaces through the
   common apex, so the pair is conjugate with constant ratio.
@@ -174,10 +174,10 @@ a segment in the wrong slot does not line up with its neighbours — indexing is
 | R6 | Light sculpture tips or skids when pushed | medium | falls over | CoM well inside the rim (numbers in `VALIDATION_RESULTS.md`); bumper pads and higher plinth infill recommended |
 | R7 | Mesh distances are sampled, not continuous | — | undetected near-miss | 900 poses at 2°, 22 tolerance cases; rigid rotation about a fixed axis makes clearances periodic |
 | R8 | Pinch point at the bevel mesh | low | finger pinch | mesh behind the ring inside the tower under the hood; residual risk documented |
-| R9 | The hood is held by friction, not by the key's geometry (fourth review, U1), and the key cannot be pushed home and pulled out as drawn (U2) | **high** | under a few newtons pushed rearwards and upwards on the knob the hood and key rock together about an axis behind the tower; the crank's position then wanders; the hood cannot be removed for service as documented | open: v0.4.3 must carry the key's moment in the stand, draw the band on the key's taper and give the key a stroke that leaves its head and pull feature above the roof (`reviews/REVIEW_v0.4.2.md` §7) |
+| R9 | The hood shifts under a hard push on the knob, or its key creeps loose | medium | the crank wanders; more backlash | the stand carries the key's moment (tail in a channel, back on a land); complete rigid-body statics: at rest from μ 0.02, 7.3–9.2 N on the knob in the weakest direction at μ 0.4–0.2 (18× the cranking force); without preload the bearings move ≤ 0.33 mm (0.035 into the mesh); push the key home again after a week; the rig checks the push, the head height and the pull (assumed push and friction) |
 | R10 | The rim leaves the rollers' flank lines unevenly (printed V profiles) | medium | ticking, uneven drag | matched V profiles, 0.35 mm tip relief in the groove; coupon of the rim and roller fit |
 | R12 | Printed hex bores of the pinion and sleeve looser than 0.05 mm per flat | medium | the pinion rocks on the shaft; more tilt | the hex coupon picks the tightest hand fit; the model includes 0.05 + 0.05 mm |
-| R11 | Knife edges on the stand and hood where two cut volumes meet | low | ragged edges | listed in `VALIDATION_RESULTS.md` (printability); they carry nothing |
+| R11 | Knife edges on the stand and hood where two cut volumes meet | low | ragged edges | listed in `VALIDATION_RESULTS.md` (printability) and mapped against the bearing faces: none bears (the pads stand 0.3 mm off at the jaw's top and over their first layers; the key bears on a land, not on the ramp's edge) |
 
 ## 6. Acceptance criteria (measurable)
 

@@ -1,0 +1,88 @@
+{
+ "method": "`hoodkey.hood_seat` takes the knob force in 62 directions: square to the crank every 10 deg, tilted 30 deg towards and away from its axis every 30 deg, and along it.  The largest force the clamped hood carries along a direction is the radial function of a convex set, which can dip between the sampled directions.  For each friction (key and pads alike) and with frictionless pads, this script starts from the sampled worst direction and refines it: every 1 deg about the crank over +-12 deg and every 3 deg of axial tilt over +-36 deg, then every 0.25 / 0.75 deg round the best.  It uses the validation's own statics (`output/reports/validation.json`) and writes `output/reports/knob_directions.json`.",
+ "cases": {
+  "0.2_pads": {
+   "sampled_N": 9.23726139153814,
+   "sampled_deg": [
+    40.0,
+    0.0
+   ],
+   "refined_N": 9.193361273897763,
+   "refined_deg": [
+    37.75,
+    5.25
+   ],
+   "change_pct": -0.47525035591818865
+  },
+  "0.2_frictionless_pads": {
+   "sampled_N": 6.323598538277942,
+   "sampled_deg": [
+    40.0,
+    0.0
+   ],
+   "refined_N": 6.243214410124143,
+   "refined_deg": [
+    44.74999999999999,
+    0.0
+   ],
+   "change_pct": -1.2711769677853368
+  },
+  "0.3_pads": {
+   "sampled_N": 8.009795683745237,
+   "sampled_deg": [
+    29.999999999999996,
+    0.0
+   ],
+   "refined_N": 7.938704603818645,
+   "refined_deg": [
+    25.249999999999996,
+    6.000000000000001
+   ],
+   "change_pct": -0.8875517270791389
+  },
+  "0.3_frictionless_pads": {
+   "sampled_N": 4.945463452491771,
+   "sampled_deg": [
+    40.0,
+    0.0
+   ],
+   "refined_N": 4.882258464221661,
+   "refined_deg": [
+    44.74999999999999,
+    0.0
+   ],
+   "change_pct": -1.2780397404062116
+  },
+  "0.4_pads": {
+   "sampled_N": 7.308408221170937,
+   "sampled_deg": [
+    20.0,
+    0.0
+   ],
+   "refined_N": 7.241689363879721,
+   "refined_deg": [
+    15.25,
+    6.000000000000001
+   ],
+   "change_pct": -0.912905454541324
+  },
+  "0.4_frictionless_pads": {
+   "sampled_N": 4.229330127586835,
+   "sampled_deg": [
+    40.0,
+    0.0
+   ],
+   "refined_N": 4.1750520977047625,
+   "refined_deg": [
+    44.74999999999999,
+    0.0
+   ],
+   "change_pct": -1.2833717928054655
+  }
+ },
+ "refined_min_N": 7.241689363879721,
+ "refined_min_frictionless_N": 4.1750520977047625,
+ "largest_change_pct": -1.2833717928054655,
+ "required_N": 4.032001527462061,
+ "seconds": 119.8665018081665
+}

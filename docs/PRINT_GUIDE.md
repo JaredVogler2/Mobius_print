@@ -1,6 +1,6 @@
 # Print guide
 
-**Release label: DIGITAL PROTOTYPE (v0.4.1), third independent review pending.** Print the
+**Release label: DIGITAL PROTOTYPE (v0.4.3), fifth independent review pending.** Print the
 calibration coupons now (`calibration/`). The sector rig and the full set wait for the label
 decision after that review (`STATUS.md`).
 
@@ -21,7 +21,7 @@ unit), **ELEGOO PLA+ white** (1 kg) and **ELEGOO Rapid PETG black** (1 kg).
 
 - **Everything fits.** The largest part is the stand, 172 × 172 × 71 mm. The plates are laid
   out for a 195 mm bed, so on your 256 mm bed each fits with room for its brim.
-- **Filament: one spool of PLA+ is enough.** The sculpture is about 438 g. The coupons, the
+- **Filament: one spool of PLA+ is enough.** The sculpture is about 443 g. The coupons, the
   sector rig (which re-uses production parts) and the spares take well under the rest of a
   1 kg spool.
 - **Use the PLA+ for every part. Leave the PETG out of this build.**
@@ -69,7 +69,7 @@ unit), **ELEGOO PLA+ white** (1 kg) and **ELEGOO Rapid PETG black** (1 kg).
 | pin_shaft | 1 (+2) | accent | 0.16 | 4 | 100 % | no | Lying on its flat. |
 | pin_roller | 2 (+2) | accent | 0.16 | 4 | 100 % | no | Lying on its flat. The fork's D holes key the flat (it faces along the ring). |
 
-Mass estimate for the whole sculpture ≈ 438 g at these settings (solid volume × 1.24 g/cm³ ×
+Mass estimate for the whole sculpture ≈ 443 g at these settings (solid volume × 1.24 g/cm³ ×
 an assumed solidity per part, not from a slicer). **Print time is not estimated**: no slicer
 was available, so take it from your slicer.
 
@@ -143,7 +143,9 @@ combine plates as you like; the 256 mm bed holds more per plate.
   - both roller forks have a clear pocket between their cheeks;
   - the four shallow rings under the plinth mark the bumper positions.
 - **Crank hood:** lies on its flat rear face; its cavities open upwards; the key slot is a
-  clean bridge across it.
+  5 mm bridge across it, and the key's bearing band is the underside of that bridge: print it
+  with bridge detection on, full cooling and slow bridge speed, and look at it before
+  assembly (no hanging strands; trim any with a knife).
 - **Rollers:** the V groove prints without support.
 - No floating islands on the first layers of the stand's legs.
 
