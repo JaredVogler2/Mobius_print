@@ -30,8 +30,8 @@ coupons:
   rim_rolls_in_roller: null               # smooth / tight / ticking
 rig:
   hood_slides_in_by_hand: null            # true / false (never force it against the pinion)
-  hood_key_proud_mm: null                 # key head's underside above the roof after a push of about 3 kg (fifth review's estimate: about 2-7.6; record it)
-  hood_moves_with_key_in: null            # no / yes (push it rearwards at each end, the knob sideways, up, down and rearwards)
+  hood_key_proud_mm: null                 # key head's underside above the roof after a push of about 3 kg (model 5.2-8.6; pass 4-10)
+  hood_moves_with_key_in: null            # no / yes (push it rearwards at each end; the knob sideways, up, down, and rearwards and up with about 0.5 kg)
   hood_key_pulls_out: null                # true / false (paper clip through the hole under the head; model about 2.5-2.9 kg)
   crank_shaft_rattle_in_tower: null       # none / slight / clear
   crank_end_float_changes_mesh: null      # no / describe (push and pull the knob along the shaft)

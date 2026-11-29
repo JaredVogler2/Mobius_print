@@ -38,7 +38,7 @@ It exercises every interface of the design:
 | Rim and roller | V rim 4.2 × 2.2 (88°); V wheel r 16 on a Ø2.5 pin in D holes, in from the front |
 | Tower notch | 0.75 off the rim's front flank, 1.40 off its rear flank |
 | Tenon and seat | 7 × 3 in a 7.2 × 3.5 slot at r 48.6; two seat pads at the joint end of a 12 mm foot, V rib at its far end in a V groove in the ring; key 2.8 high, 2.6 → 3.4 wide, 11 long; joints 1.0 |
-| Hood key | 4.8 wide, 5.45 thick, 69 long: a 4.2 mm tail in a narrow channel in the stand, a 1:12 taper over 15.0 mm on a 4 mm band of the hood, a T-head with a Ø1.8 pull hole; pushed home with about 3 kg it drives the hood onto its two seat pads. Head's underside 4.6–5.6 above the roof (model; 3.4–6.8 with print scatter) |
+| Hood key | 4.8 wide, 5.45 thick, 71 long: a 4.2 mm tail in a narrow channel in the stand, a 1:12 taper over 15.0 mm on a 4 mm band of the hood, a T-head with a Ø1.8 pull hole; pushed home with about 3 kg it drives the hood onto its two seat pads. Head's underside 5.2–8.6 above the roof (model; 4.0–9.8 with print scatter) |
 
 A dimensioned section through the drive is in `images/fig_drive_section.png`.
 
@@ -58,13 +58,12 @@ a sector, so the rig shows fits, mesh and bearer, not the rotor's seating.
    carries the ring.
 3. Hold the ring and rock the crank: note the free play in degrees (design about 1.2° at the
    crank). Push and pull the knob along the shaft, about 0.45 mm in all: it must not change
-   the feel of the mesh. Push it sideways, up and down and towards the rear (about 0.3 kg):
-   note any rattle; the hood must not move.
+   the feel of the mesh. Push it sideways, up and down, and towards the rear and up with about
+   0.5 kg (the weakest direction): note any rattle; the hood must not move.
    - **Hood key.** Measure how far the head's underside stands above the roof after the 3 kg
-     push and record it. It must stay clear of the roof with the pull hole above it; the fifth
-     review's estimate over friction and print scatter is about 2–7.6 mm (V1: a reading, not a
-     pass band, until v0.4.4). Then pull the key with a paper clip through its hole: it must come
-     out with a straight pull (model about 2.5–2.9 kg) and go back.
+     push: pass 4–10 mm, with the pull hole above the roof (record it; outside the band,
+     reprint the key with `crank.key_fit` ±0.1). Then pull the key with a paper clip through
+     its hole: it must come out with a straight pull (model about 2.5–2.9 kg) and go back.
    - **Mesh depth on the real lip.** The ring's bearer lip prints as about one layer (its
      contact face lies on the 11° pitch cone, `PRINT_GUIDE.md`). Measure the free play at four
      ring positions 30° apart: a spread of more than about 0.3° means the lip's terrace edge

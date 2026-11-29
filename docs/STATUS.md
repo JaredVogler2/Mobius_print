@@ -1,19 +1,20 @@
 # Status
 
-**Release label: PRINT-READY PROVISIONAL (version 0.4.3, fifth independent review, snapshot
-`0e5e1eb`).** Never printed. v0.4.3 answers the fourth review's findings (U1–U9), its full
-validation passes every digital check (37 of 37, `VALIDATION_RESULTS.md`), and the fifth review
-found the label justified, with seven minor findings (V1–V7, `reviews/REVIEW_v0.4.3.md`). Every
-fit is an assumed baseline until the owner's coupon and rig measurements (gates G2, G5).
+**Release label: PRINT-READY PROVISIONAL (version 0.4.4).** Never printed. The fifth
+independent review granted the label to v0.4.3 (snapshot `0e5e1eb`) with seven minor findings
+(V1–V7, `reviews/REVIEW_v0.4.3.md`); v0.4.4 fixes them, and its full validation passes every
+digital check (37 of 37, `VALIDATION_RESULTS.md`). The label carries over under the review's
+stated conditions; a focused re-review of the changes is pending (`FINAL_REPORT.md`, last
+section). Every fit is an assumed baseline until the owner's coupon and rig measurements (gates
+G2, G5).
 - **Print the coupons now.** Their results set the real fits.
-- **Then the sector rig, then the full set.** Its key test becomes pass/fail once V1 and V2 are
-  fixed (v0.4.4, in progress, `FINAL_REPORT.md`, last section).
+- **Then the sector rig, then the full set.**
 
 | Gate | Meaning | State | Evidence |
 |---|---|---|---|
 | G1 | mathematical target, selected transmission, DOF/closure | **passed (digital)** | `ARCHITECTURE.md`, `tests/test_kinematics.py` |
 | G2 | coupons + sector rig pass digital checks; owner fit test | **digital part passed; physical part PENDING OWNER** | `calibration/`, `output/rig/`, `calibration/MEASUREMENT_SHEET.md` |
-| G3 | complete assembly valid over the full repeat cycle, including the tolerance extremes | **passed (digital)**, confirmed by the fifth review: full-cycle sweep, 32 tolerance cases and the exact mesh at 54 crank extremes clean; seating, notch, catcher, surface, housing, hood and segment margins met | `VALIDATION_RESULTS.md`, `FINAL_REPORT.md` |
+| G3 | complete assembly valid over the full repeat cycle, including the tolerance extremes | **passed (digital)**: full-cycle sweep, 32 tolerance cases and the exact mesh at 56 crank extremes clean; seating, notch, catcher, surface, housing, hood and segment margins met | `VALIDATION_RESULTS.md`, `FINAL_REPORT.md` |
 | G4 | printable release, parts = BOM | **PRINT-READY PROVISIONAL** (fifth review): files, BOM and guides complete; fits assumed | `output/release/manifest.json`, `BOM.csv`, `PRINT_GUIDE.md` |
 | G5 | physical commissioning | **PENDING OWNER** | `COMMISSIONING.md`, `PHYSICAL_TEST_LOG.md` |
 
@@ -28,7 +29,7 @@ fit is an assumed baseline until the owner's coupon and rig measurements (gates 
 | 05 Verification + animation | Full-cycle sweep at 2° of crank (900 poses) with the rotor at rest and the rollers back in their fits; exact mesh at 54 crank extremes of a three-body crank model (the hood anywhere in its axial play) with every clearance 0.05 mm larger, directions refined to 5° round the least play; zone and housing gates; 32 tolerance cases; every assembly step walked on the meshes; renders and a 144-frame looped animation from CAD transforms. |
 | 06 Print release | 24 unique parts (37 in all) as oriented watertight STL + canonical STEP, assembly STEP, manifest with hashes, BOM, plate layouts. Support-free printability and wall thickness measured on every STL; knife edges checked against the bearing faces. |
 | 07 Commissioning | Plan, measurement templates and failure-to-fix table written, with pass criteria for the hood key (head height, pull-out) and the band joints. No physical data exists. |
-| 08 Independent review | v0.3.0 reviewed and downgraded (C1, M1–M5), fixed in v0.4.0; v0.4.0 reviewed (N1–N10), closed in v0.4.1; v0.4.1 reviewed (T1–T10), answered in v0.4.2; v0.4.2 reviewed (U1, U2 major; U3–U9 minor), answered in v0.4.3; v0.4.3 reviewed: PRINT-READY PROVISIONAL, minor V1–V7 (fixes in v0.4.4). See `FINAL_REPORT.md` and `reviews/`. |
+| 08 Independent review | v0.3.0 reviewed and downgraded (C1, M1–M5), fixed in v0.4.0; v0.4.0 reviewed (N1–N10), closed in v0.4.1; v0.4.1 reviewed (T1–T10), answered in v0.4.2; v0.4.2 reviewed (U1, U2 major; U3–U9 minor), answered in v0.4.3; v0.4.3 reviewed: PRINT-READY PROVISIONAL, minor V1–V7, fixed in v0.4.4; focused re-review pending. See `FINAL_REPORT.md` and `reviews/`. |
 
 ## What is measured, simulated, assumed
 
@@ -57,7 +58,7 @@ black PETG is not used. Printer-specific notes: `PRINT_GUIDE.md`.
    - does pushing and pulling the knob change the mesh;
    - is the rim clear of the notch;
    - with the hood key pushed home (about 3 kg): how far its head's underside stands above
-     the roof (model 4.6–5.6 mm), does the hood move at all, and does the key pull out;
+     the roof (model 5.2–8.6 mm, pass 4–10), does the hood move at all, and does the key pull out;
    - does a segment move with its key in, and its two joints with feeler gauges;
    - handle force;
    - any tooth marks after 50 slow cycles.
