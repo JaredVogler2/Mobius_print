@@ -32,7 +32,7 @@ write "not measured" rather than guessing. Note the uncertainty of each measurem
 | Item | Result | Uncertainty |
 |---|---|---|
 | hood slides in by hand and meets both jaws | | |
-| hood key: how far its head stands above the roof after a firm thumb push (mm; model about 4) | | |
+| hood key: how far its head stands above the roof after a push of about 3 kg (mm; model about 4) | | |
 | hood key pulls out again (paper clip through the head) | | |
 | crank shaft rattle in the tower with the key in | | |
 | push / pull the knob along the shaft: does the mesh feel change? | | |

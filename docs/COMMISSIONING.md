@@ -46,13 +46,16 @@ rollers, and step 6 checks seating.
     clearance 0.05 mm larger than drawn and both rollers sitting back in their fits.
   - If the rim touches, the pinion sits lower than modelled, or the bearer or lip carries
     flash.
-- **Hood key** (step 3). Push the key down firmly with a thumb (about 2 kg); about 4 mm of
-  it stays above the roof. Then push the hood gently towards the rear at each end, and push
-  the knob sideways and up and down (about 0.5 kg): the hood must not move at all. The model
-  assumes the key presses the hood into the tower's V with about 30 N, so it stays seated up to
-  about 5–6 N at the knob (`VALIDATION_RESULTS.md`, "Hood key"); cranking takes about 0.4 N.
-  If the hood moves, push the key further; if the key's head reaches the roof first, print a
-  key 0.2 mm thicker (`crank.key_t`). Record how far the key stands proud.
+- **Hood key** (step 3). Push the key down with about 3 kg (feel it on a kitchen scale first;
+  press with a screwdriver handle if your thumb hurts); about 4 mm of it stays above the roof.
+  Then push the hood gently towards the rear at each end, and push the knob sideways and up and
+  down (about 0.3 kg): the hood must not move at all. The model assumes that 3 kg push and a
+  friction coefficient between 0.2 and 0.4; the key then clamps the hood with 29–52 N, and the
+  hood stays seated up to about 5.5 N on the knob in its worst direction
+  (`VALIDATION_RESULTS.md`, "Hood key"); cranking takes about 0.4 N. If the hood moves, push the
+  key further; if the key's head reaches the roof first, print a key 0.2 mm thicker
+  (`crank.key_t`). Record how far the key stands proud. Push it home again after a week (PLA
+  creep).
 - **Rim and catcher** (step 3). The rim should clear the V groove on the bottom post by about
   0.6 mm (both rollers sit back in their fits under the rotor's weight; the catcher is only a
   stop). It must never touch.

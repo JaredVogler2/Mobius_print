@@ -309,49 +309,163 @@ def seating(cfg: Config = CFG, psis=range(0, 360, 30), quick: bool = False) -> d
                        "(scipy linprog); bearer static friction not relied on")
 
 
-KEY_PRELOAD_N = 30.0           # ASSUMED hood-key preload: a firm 20 N push on the 1:12 key head with
-                               # friction 0.3 on both faces (20 / (1/12 + 0.6) = 29 N); check in G5
+KEY_PUSH_N = 30.0              # ASSUMED push on the hood key's head at assembly (about 3 kg; check in G5)
+KEY_MU = (0.2, 0.3, 0.4)       # PLA on PLA, assumed range: the key's faces and the hood's pads alike
 HOOD_MARGIN = 10.0             # the hood stays seated at this multiple of the cranking force
+KEY_LOCK_MIN = 2.0             # the key self-locks with this factor on friction at the lowest mu
+STAND_ARC_DEG = 45.0           # the stand's half of each crank bearing: the V's corner, +-45 deg
+                               # about straight forward (the jaw and ramp leave it tangentially)
+
+
+def key_wedge(cfg: Config = CFG, push: float = KEY_PUSH_N, mu: float = 0.3) -> dict:
+    """Quasi-static equilibrium of the hood key, in the plane across the crank
+    (world y rearwards, z up).  Forces on the key: the hood's 4 mm bearing band
+    on its tapered front face (normal, plus friction along the face); the
+    stand's slot wall behind it, which it bears on only at the ramp's edge (the
+    band is 7 mm higher, so the key tips back about that edge); the hood's slot
+    wall at the roof, which the tipped key leans on; the push on its head.
+    While it is pushed home it slides down with friction ``mu`` on every face;
+    released, it stays (self-locking) and the band force stays.  Returns the
+    band force, the net clamp on the hood (the key's horizontal pull on the
+    hood, = the stand's reaction), the roof reaction, the vertical force the
+    released key can put on the hood (between that value and 0: the friction
+    sharing is indeterminate), the key's largest bending stress and its
+    self-locking factor.  A model with an assumed push, not a test."""
+    c = cfg.crank
+    kg, tb = S.key_geom(cfg), S.tower_box(cfg)
+    al = math.atan(c.key_taper)
+    sa, ca = math.sin(al), math.cos(al)
+    z_b = kg["band"][0] + 0.5 * S.KEY_BAND                  # band centre
+    t_b = kg["t"](z_b)                                      # key thickness there
+    h_b = z_b - kg["z_ramp_rear"]                           # band above the stand's edge
+    h_t = tb["z_top"] - kg["z_ramp_rear"]                   # roof above the stand's edge
+    # pushed home: unknowns band N_b, stand N_r, roof N_t (sum y, sum z, moment about the edge)
+    M = np.array([[ca - mu * sa, -1.0, -1.0],
+                  [sa + mu * ca, mu, mu],
+                  [-t_b * (sa + mu * ca) - h_b * (ca - mu * sa), 0.0, h_t]])
+    n_b, n_r_push, n_t_push = np.linalg.solve(M, np.array([0.0, push, -0.5 * c.key_t * push]))
+    # released: the band force stays; friction takes the band's lift; moment about the edge again
+    n_t = n_b * (t_b * sa + h_b * ca) / h_t
+    n_r = n_b * ca - n_t
+    sigma = 6.0 * n_r * h_b / (c.key_w * t_b ** 2)          # bending at the band (MPa)
+    lock = mu * (n_b * ca + n_r + n_t) / (n_b * sa)
+    return dict(push_N=push, mu=mu, band_N=float(n_b), clamp_N=float(n_r), roof_N=float(n_t),
+                clamp_while_pushed_N=float(n_r_push), lift_on_hood_N=float(n_b * sa),
+                bending_MPa=float(sigma), lock_factor=float(lock),
+                band_above_edge_mm=h_b, roof_above_edge_mm=h_t, taper_deg=math.degrees(al))
+
+
+def _pad_holds(q: np.ndarray, mu: float) -> np.ndarray:
+    """A pad (the hood's two faces on the tower's 90 deg V, ramp below and jaw
+    above) holds while the reaction it must give, q = (q_y rearwards, q_z up),
+    lies inside the V's friction cone: q_y > 0 and |q_z| <= q_y (1+mu)/(1-mu)."""
+    return (q[..., 0] > 0.0) & (np.abs(q[..., 1]) <= q[..., 0] * (1.0 + mu) / (1.0 - mu))
 
 
 def hood_seat(cfg: Config = CFG, statics: dict | None = None) -> dict:
-    """Does the hood key hold the hood on its two seat pads?  The key pushes
-    the hood into the tower's V at ``x_key`` with ``KEY_PRELOAD_N``; the
-    spigot-cheek pad and the journal-wall pad (beyond the key) share it by
-    the lever rule.  Each pad stays loaded while the bearing reaction under
-    it is smaller than its share.  Reported: the pad shares, the service
-    loads under them (bearer + tooth force from the seating LP at mu 0.3,
-    split between the spigot and the journal by the lever rule), and the
-    largest force on the knob, square to the crank, that leaves both pads
-    loaded (the knob overhangs the journal, so it unloads the cheek pad).
-    A model with an assumed preload, not a test."""
+    """Does the hood key hold the hood on its two seat pads?  For each
+    friction coefficient in ``KEY_MU`` (key faces and pads alike):
+
+      * the key's net clamp on the hood (``key_wedge``, after an assumed
+        ``KEY_PUSH_N`` push), at the key's x, and the vertical force the
+        released key may leave on the hood (anywhere between that and 0);
+      * the loads on the two crank bearings (spigot in the cheek, journal in
+        the tower): the bearer and tooth forces (seating model, mu 0.3, any
+        direction) and a force on the knob, square to the crank, in any
+        direction.  A bearing load reaches the hood only where it points out
+        of the stand's half of the bearing (the V's corner, ``STAND_ARC_DEG``
+        either side of straight forward); otherwise the stand carries it;
+      * the hood as a rigid body on its two pads (spigot cheek, outer end of
+        the journal wall), the loads shared between them by the lever rule
+        across the crank in y and in z; each pad must keep its reaction
+        inside the friction cone of its V (``_pad_holds``).
+
+    Reported per mu: the key's figures, the pad shares, and the largest knob
+    force (worst direction) the pads hold; the gate takes the smallest over
+    mu against ``HOOD_MARGIN`` times the largest cranking force, and asks the
+    key to self-lock by ``KEY_LOCK_MIN`` at the lowest mu.  The figure with
+    no friction at the pads is reported as a bound.  A model with an
+    assumed push, not a test."""
     from . import drive as D
     st = D.stations(cfg)
-    tb, kg = S.tower_box(cfg), S.key_geom(cfg)
+    kg = S.key_geom(cfg)
     secs = S._hood_sections(cfg)
-    x_c = 0.5 * (secs[0][0] + secs[0][1])
-    x_j = 0.5 * (secs[-1][0] + secs[-1][1])
+    x_c = 0.5 * (secs[0][0] + secs[0][1])                  # cheek pad
+    x_j = 0.5 * (secs[-1][0] + secs[-1][1])                # journal-wall pad, beyond the key
     x_k = kg["x"]
-    P = KEY_PRELOAD_N
-    r_c, r_j = P * (x_j - x_k) / (x_j - x_c), P * (x_k - x_c) / (x_j - x_c)
-    x_sp = 0.5 * (st["cheek0"] + st["cheek1"])           # spigot bearing
-    x_jn = 0.5 * (st["tower0"] + st["tower1"])           # journal bearing
-    x_p = 0.5 * (st["pin0"] + st["bearer1"])             # tooth and bearer forces act here
-    x_kb = st["arm1"] + 0.5 * cfg.crank.knob_len         # knob
+    x_sp = 0.5 * (st["cheek0"] + st["cheek1"])             # spigot bearing
+    x_jn = 0.5 * (st["tower0"] + st["tower1"])             # journal bearing
+    x_p = 0.5 * (st["pin0"] + st["bearer1"])               # tooth and bearer forces act here
+    x_kb = st["arm1"] + 0.5 * cfg.crank.knob_len           # knob
     if statics is None:
         statics = seating(cfg, quick=True)
     f_serv = max(r["gear_N"] + r["forces"].get("bearer", 0.0)
                  for r in statics["forces_at_mu_0_3"].values() if r)
     s_sp, s_jn = f_serv * (x_jn - x_p) / (x_jn - x_sp), f_serv * (x_p - x_sp) / (x_jn - x_sp)
-    k_c = r_c * (x_jn - x_sp) / (x_kb - x_jn)          # knob force that unloads the cheek pad
-    k_j = r_j * (x_jn - x_sp) / (x_kb - x_sp)          # ... the journal pad
+    k_sp, k_jn = -(x_kb - x_jn) / (x_jn - x_sp), (x_kb - x_sp) / (x_jn - x_sp)   # knob -> bearings
     from . import metrics as M
     crank_force = max(c["handle_force_N"] for c in M.torque_estimate(cfg)["cases"])
-    knob_max = min(k_c, k_j)
-    return dict(key_preload_N=P, key_x_mm=x_k, pad_x_mm=[x_c, x_j],
-                pad_share_N=dict(spigot_cheek=r_c, journal_wall=r_j),
+    span = x_j - x_c
+    th = np.radians(np.arange(0.0, 360.0, 2.0))
+    d_knob = np.stack([np.cos(th), np.sin(th)], -1)                      # (T, 2)
+    ps = np.radians(np.arange(0.0, 360.0, 15.0))
+    d_serv = np.stack([np.cos(ps), np.sin(ps)], -1)                      # (P, 2)
+
+    def to_hood(b):                                   # bearing loads (.., 2) -> what the hood carries
+        ang = np.degrees(np.arctan2(b[..., 1], b[..., 0]))
+        stand = np.abs(((ang - 180.0) + 180.0) % 360.0 - 180.0) < STAND_ARC_DEG
+        return np.where(stand[..., None], 0.0, b)
+
+    def holds(F, clamp, lift, mu, friction=True):    # (T, P) pads hold for knob force F?
+        m = mu if friction else 0.0
+        b_sp = (k_sp * F) * d_knob[:, None, :] + s_sp * d_serv[None, :, :]
+        b_jn = (k_jn * F) * d_knob[:, None, :] + s_jn * d_serv[None, :, :]
+        h_sp, h_jn = to_hood(b_sp), to_hood(b_jn)
+        ok = np.ones(h_sp.shape[:2], bool)
+        for v in (0.0, -lift):
+            key = np.array([-clamp, v])
+            loads = ((key, x_k), (h_sp, x_sp), (h_jn, x_jn))
+            q_c = -sum(L * (x_j - x) / span for L, x in loads)
+            q_j = -sum(L * (x - x_c) / span for L, x in loads)
+            ok &= _pad_holds(q_c, m) & _pad_holds(q_j, m)
+        return ok
+
+    def knob_limit(clamp, lift, mu, friction=True):
+        lo, hi = 0.0, 60.0
+        if not holds(0.0, clamp, lift, mu, friction).all():
+            return 0.0
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            if holds(mid, clamp, lift, mu, friction).all():
+                lo = mid
+            else:
+                hi = mid
+        return lo
+    cases = {}
+    for mu in KEY_MU:
+        kw = key_wedge(cfg, KEY_PUSH_N, mu)
+        r_c, r_j = kw["clamp_N"] * (x_j - x_k) / span, kw["clamp_N"] * (x_k - x_c) / span
+        cases[f"{mu:.1f}"] = dict(
+            key=kw, pad_share_N=dict(spigot_cheek=r_c, journal_wall=r_j),
+            knob_force_limit_N=knob_limit(kw["clamp_N"], kw["lift_on_hood_N"], mu),
+            knob_force_limit_no_pad_friction_N=knob_limit(kw["clamp_N"], kw["lift_on_hood_N"], mu,
+                                                          friction=False))
+    worst = min(cases, key=lambda k: cases[k]["knob_force_limit_N"])
+    w = cases[worst]
+    knob_max = w["knob_force_limit_N"]
+    lock_min = min(c["key"]["lock_factor"] for c in cases.values())
+    return dict(key_push_N=KEY_PUSH_N, mu_range=list(KEY_MU), worst_mu=float(worst),
+                key_x_mm=x_k, pad_x_mm=[x_c, x_j], cases=cases,
+                clamp_N=w["key"]["clamp_N"], pad_share_N=w["pad_share_N"],
                 service_load_N=dict(spigot=s_sp, journal=s_jn),
-                knob_force_limit_N=knob_max, cranking_force_N=crank_force,
-                required_N=HOOD_MARGIN * crank_force,
-                ok=(r_c > s_sp and r_j > s_jn and knob_max >= HOOD_MARGIN * crank_force),
-                method="lever rule on the two seat pads; preload ASSUMED, see KEY_PRELOAD_N")
+                knob_force_limit_N=knob_max,
+                knob_force_limit_no_pad_friction_N=w["knob_force_limit_no_pad_friction_N"],
+                key_bending_max_MPa=max(c["key"]["bending_MPa"] for c in cases.values()),
+                key_lock_factor_min=lock_min,
+                cranking_force_N=crank_force, required_N=HOOD_MARGIN * crank_force,
+                ok=bool(knob_max >= HOOD_MARGIN * crank_force and lock_min >= KEY_LOCK_MIN),
+                method="key: plane statics of the wedge (band, stand edge, roof; friction mu on "
+                       "every face); hood: rigid on two pads, lever rule in y and z, each pad "
+                       "inside the friction cone of its 90-deg V; bearing loads reach the hood only "
+                       "outside the stand's 90-deg arc; knob force any direction square to the "
+                       "crank, service loads any direction; push and mu ASSUMED")
