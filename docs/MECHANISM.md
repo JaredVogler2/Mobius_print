@@ -48,7 +48,7 @@ rocking about the rollers, is taken by the **bearer**:
 - On the pinion, beyond the heels of its teeth, a smooth cone lies **on the pinion's pitch
   cone** (cone distance 61.45–63.6 mm); behind its end the pinion steps 0.5 mm down.
 - On the back of the ring, a lip lies **on the ring's pitch cone** (contact at cone distance
-  62.35–63.2 mm). It starts 0.9 mm past the pinion's tooth heels and is relieved at 1.8:1
+  62.55–63.2 mm). It starts 1.1 mm past the pinion's tooth heels and is relieved at 1.45:1
   inside that. Its root on the ring is 0.8 mm wide.
 - Pitch cones roll on each other without slipping, so the ring can rest its weight on the
   pinion. Gravity and the tooth forces press the lip onto the bearer.

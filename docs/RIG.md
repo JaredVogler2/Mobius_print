@@ -32,7 +32,7 @@ It exercises every interface of the design:
 |---|---|
 | Ring sector | 150°, rim radius 61.0–63.0 |
 | Bevel | 16 : 80, module 1.5, cone distance 61.19, pitch cones 11.31° / 78.69°, backlash 0.25 (1.2° at the crank); pinion crowned, ring teeth short of both face ends (0.35 heel, 0.25 toe) |
-| Bearer | pinion cone on its pitch cone at cone distance 61.45–63.6; ring lip 62.35–63.2 |
+| Bearer | pinion cone on its pitch cone at cone distance 61.45–63.6; ring lip 62.55–63.2 |
 | Crank bearings | spigot Ø9.6 in Ø10.0 (cheek), journal Ø10 in Ø10.4 (tower); pinion and sleeve on the hex at 0.05 per flat |
 | Crank end float | −0.15 / +0.30 |
 | Rim and roller | V rim 4.2 × 2.2 (88°); V wheel r 16 on a Ø2.5 pin in D holes, in from the front |

@@ -1,8 +1,8 @@
 part_id,description,qty,spares,colour_group,material,mass_each_g_est,mass_total_g_est,file,source
-stand,"Stand (plinth, roller forks, catcher post, tower)",1,0,charcoal,PLA+,196.7,196.7,stl/stand.stl,printed
-crank_cap,Crank hood (rear bearing half + pinion guard),1,0,charcoal,PLA+,10.53,10.5,stl/crank_cap.stl,printed
+stand,"Stand (plinth, roller forks, catcher post, tower)",1,0,charcoal,PLA+,196.68,196.7,stl/stand.stl,printed
+crank_cap,Crank hood (rear bearing half + pinion guard),1,0,charcoal,PLA+,10.5,10.5,stl/crank_cap.stl,printed
 key_hood,Hood key (wedge),1,1,accent,PLA+,1.38,1.4,stl/key_hood.stl,printed
-track_ring,Track ring (bevel ring gear + V rim),1,0,gray,PLA+,51.6,51.6,stl/track_ring.stl,printed
+track_ring,Track ring (bevel ring gear + V rim),1,0,gray,PLA+,51.56,51.6,stl/track_ring.stl,printed
 tusk_key,Tusk key (wedge),12,3,accent,PLA+,0.11,1.3,stl/tusk_key.stl,printed
 pinion,Bevel pinion 16T,1,2,gray,PLA+,5.58,5.6,stl/pinion.stl,printed
 crank_sleeve,Crank journal sleeve,1,0,gray,PLA+,1.29,1.3,stl/crank_sleeve.stl,printed
@@ -15,7 +15,7 @@ band_01,Band segment 01,1,0,blue,PLA+,11.86,11.9,stl/band_01.stl,printed
 band_02,Band segment 02,1,0,blue,PLA+,12.49,12.5,stl/band_02.stl,printed
 band_03,Band segment 03,1,0,blue,PLA+,12.95,12.9,stl/band_03.stl,printed
 band_04,Band segment 04,1,0,blue,PLA+,13.19,13.2,stl/band_04.stl,printed
-band_05,Band segment 05,1,0,blue,PLA+,13.3,13.3,stl/band_05.stl,printed
+band_05,Band segment 05,1,0,blue,PLA+,13.29,13.3,stl/band_05.stl,printed
 band_06,Band segment 06,1,0,blue,PLA+,13.29,13.3,stl/band_06.stl,printed
 band_07,Band segment 07,1,0,purple,PLA+,13.21,13.2,stl/band_07.stl,printed
 band_08,Band segment 08,1,0,purple,PLA+,13.07,13.1,stl/band_08.stl,printed
