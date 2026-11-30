@@ -112,8 +112,9 @@ beside its slots on the plain (front) face.
    The hood then sits on two pads, the spigot cheek and the outer 2 mm of the journal wall; it
    does not touch the jaws anywhere else. The key's tail goes into a narrow channel in the
    tower, so the tower, not the hood, holds the key upright. Its head's underside should end
-   about 4–10 mm above the hood's roof (the model: 5.2–8.6 mm, more with low friction, less with
-   high; print scatter widens it), with the pull hole above the roof. Do not lubricate the key.
+   a few millimetres above the hood's roof, about 3–10 mm (lower with low friction, which gives
+   more clamp; higher with high; print scatter widens it), with the pull hole above the roof.
+   Do not lubricate the key.
 7. Press the knob on the handle post.
 
 ## 5. First rotation checks
@@ -170,7 +171,7 @@ beside its slots on the plain (front) face.
 | Tight once per turn | one segment sits high, or flash on the rim | reseat the segment; clean the rim's V |
 | Rim touches the notch while cranking | hood or crank sits lower than modelled; rotor not on the bearer | check the pinion is fully home up the ramp; clean the bearer cone and the ring lip; check the hood is pushed fully home |
 | Clicks at the gear | flash on the teeth, or on the bearer | clean the teeth, the bearer cone and the lip |
-| Crank shaft rattles in the tower, hood moves | hood key not pushed home | push the key down with about 3 kg; if its head ends below 4 mm above the roof, print a key with `crank.key_fit` +0.1 (it stops about 1.2 mm higher) |
+| Crank shaft rattles in the tower, hood moves | hood key not pushed home | push the key down with about 3 kg; if its head ends below 3 mm above the roof, print a key with `crank.key_fit` +0.1 (it stops about 1.2 mm higher) |
 | Hood will not slide in | first-layer flash on the hood's rear face or the ramp | deburr; never force it against the pinion |
 | Lost motion at the crank ≫ 1.2° | hex shaft loose in pinion or sleeve | use the next tighter hex clearance from the coupon |
 | Uneven seams, a segment wobbles | rib or pads not down (flash on the groove's mouth or a pad), or tusk key not seated | clean the groove's mouth, the rib and the pads; press the key further; print a key with `key_w1` +0.2 |

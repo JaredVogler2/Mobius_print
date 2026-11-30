@@ -1,7 +1,7 @@
 # Print guide
 
-**Release label: PRINT-READY PROVISIONAL (v0.4.4; granted to v0.4.3 by the fifth independent
-review, carried over under its conditions, focused re-review pending).** Every fit is
+**Release label: PRINT-READY PROVISIONAL (v0.4.4; granted by the fifth independent review,
+confirmed for v0.4.4 by the sixth).** Every fit is
 still an assumed value. Print the calibration coupons first (`calibration/`): their results set
 the real clearances. Then the sector rig, then the full set (`STATUS.md`).
 

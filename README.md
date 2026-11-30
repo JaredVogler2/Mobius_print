@@ -24,7 +24,7 @@ Do not label the final design physically validated until a real printed assembly
 
 ## Project status (added by the build)
 
-**PRINT-READY PROVISIONAL — version 0.4.4, never printed. The fifth independent review granted the label to v0.4.3 (printable files, BOM, guides and digital evidence complete; every fit an assumed value); v0.4.4 fixes its minor findings and passes its validation; print the calibration coupons first (`docs/STATUS.md`, `docs/FINAL_REPORT.md`, `docs/reviews/`).** The sculpture built here is
+**PRINT-READY PROVISIONAL — version 0.4.4, never printed. The fifth independent review granted the label (printable files, BOM, guides and digital evidence complete; every fit an assumed value) and the sixth confirmed it for v0.4.4; print the calibration coupons first (`docs/STATUS.md`, `docs/FINAL_REPORT.md`, `docs/reviews/`).** The sculpture built here is
 the owner-selected **slatted Möbius knot band**: a 68 mm wide, 7 mm thick band of 60 flat
 slats (12 printable segments) that turns as one piece on a hidden bevel ring gear, driven by
 a side crank. The rotor rides on two V rollers and rests on the pinion through a pitch-cone

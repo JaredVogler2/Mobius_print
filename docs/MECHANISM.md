@@ -151,9 +151,12 @@ in it.
 the key's back bears on the stand: the front edge of a level land 0.65 mm under the ramp's edge,
 a square corner with stand behind it (the ramp alone would leave a 45° knife edge there).
 12.0 mm below that line the tail bears forwards on the channel's front wall, 0.10 mm away at
-first touch. These two contacts in the stand take the key's whole moment, so the key never
-leans on the hood: it stands 1.5 mm off the hood's slot behind it, all the way up. The hood
-feels only the band's push and its friction.
+first touch. These two contacts in the stand take the key's moment. Unloaded, the key stands
+1.5 mm off the hood's slot behind it, all the way up. Under the preload at low friction it bends
+back far enough to touch the slot's back wall at the roof (sixth review, W1): the hood then
+takes up to about 2–3 N there, about a third of the key's moment, and the reviewer's models
+with that contact still hold at least 6.8 N on the knob, with the hood standing at rest without
+pad friction. The stroke model below does not include this contact yet (W1, W2).
 
 How hard it clamps (`hoodkey.py`; a model with an assumed push and assumed friction):
 
@@ -190,7 +193,14 @@ How hard it clamps (`hoodkey.py`; a model with an assumed push and assumed frict
   Over friction 0.2–0.4 and E 2.5–3.5 GPa the key goes down 3.9–7.3 mm (±1.2 mm): at most
   8.5 mm against its 9.5 mm budget. The taper leaves the band only after 10.5 mm and its
   start reaches the channel after 10.0 mm. The head's underside then stands 5.2–8.6 mm
-  above the roof (4.0–9.8 mm with the print scatter), the pull hole's centre 2.7–8.5 mm.
+  above the roof (4.0–9.8 mm with the print scatter), the pull hole's centre 2.7–8.5 mm:
+  lower with low friction (more band force, more travel), higher with high. The sixth review
+  finds the estimate incomplete: the band force is taken at first touch, and at the final depth
+  the same push gives 10–17 % more (W2), which for a freely bending key brings the deepest
+  stroke to the 9.5 mm budget and the head down to about 2.8 mm; the roof contact above (W1)
+  stops the key earlier (head 5.4–9.5 mm). The head and the pull hole stay above the roof and
+  the taper on the band in every case. Until both are settled the head height is a reading
+  that chooses a `key_fit` reprint, not a pass/fail gate.
 - **If the head ends too low or too high**, print another key with `crank.key_fit` +0.1 or
   −0.1 mm: it is thicker or thinner from its taper's start up, the tail unchanged, so it stops
   about 1.2 mm higher or lower in the same hood and stand.

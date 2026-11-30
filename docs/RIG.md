@@ -58,11 +58,15 @@ a sector, so the rig shows fits, mesh and bearer, not the rotor's seating.
    carries the ring.
 3. Hold the ring and rock the crank: note the free play in degrees (design about 1.2° at the
    crank). Push and pull the knob along the shaft, about 0.45 mm in all: it must not change
-   the feel of the mesh. Push it sideways, up and down, and towards the rear and up with about
-   0.5 kg (the weakest direction): note any rattle; the hood must not move.
+   the feel of the mesh. Push it sideways, up and down, and towards the rear and up, a little
+   outwards along the crank, with about 0.5 kg (1.2 times the required force, near the model's
+   weakest direction, the crank arm pointing forwards and down): note any rattle; the hood must
+   not move.
    - **Hood key.** Measure how far the head's underside stands above the roof after the 3 kg
-     push: pass 4–10 mm, with the pull hole above the roof (record it; outside the band,
-     reprint the key with `crank.key_fit` ±0.1). Then pull the key with a paper clip through
+     push and record it; the pull hole must stay above the roof. The models expect about 3–10 mm;
+     below 3 mm reprint the key with `crank.key_fit` +0.1, above 10 mm with −0.1. This is an
+     action band, not a pass/fail figure, until the key's bending under the preload is settled
+     (sixth review, W1/W2). Then pull the key with a paper clip through
      its hole: it must come out with a straight pull (model about 2.5–2.9 kg) and go back.
    - **Mesh depth on the real lip.** The ring's bearer lip prints as about one layer (its
      contact face lies on the 11° pitch cone, `PRINT_GUIDE.md`). Measure the free play at four
