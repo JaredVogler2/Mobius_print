@@ -5,7 +5,7 @@
    "part": "rig_stand",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 225246.04,
+   "volume_mm3": 225192.21,
    "print_bbox_mm": [
     110.065,
     172.073,
@@ -39,16 +39,16 @@
    ],
    "step": "step/rig_stand.step",
    "stl": "stl/rig_stand.stl",
-   "stl_sha256": "2d04e1dde39372d7e1b31ff1f08a42b80d6fef510524036de9ff7261efdc7282",
-   "step_sha256": "9d19814f79d2e81f60adb716200f031aca2b26547df535eadcd30de7e2429c55",
+   "stl_sha256": "37d3c6edf9b59a0f4801a51d7d664f63af68aa51846ea1c237ff6fa91af2342e",
+   "step_sha256": "4a457066e264394b5f205c517524c0ac7f9097800ec712ea5e633dba683d3d11",
    "mesh": {
     "triangles": 7028,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 225163.5756872873,
-    "volume_rel_err": 0.00036609080030844117,
+    "volume_mm3": 225109.75318959518,
+    "volume_rel_err": 0.00036617858018823734,
     "bbox_mm": [
      109.974,
      171.991,
@@ -62,7 +62,7 @@
    "spares": 0,
    "color": "any",
    "material": "PLA+",
-   "mass_est_g": 83.79,
+   "mass_est_g": 83.77,
    "layer_mm": 0.2,
    "walls": 3,
    "infill_pct": 15,
@@ -146,12 +146,12 @@
   "crank_cap": {
    "quantity": 1,
    "stl": "../release/stl/crank_cap.stl",
-   "stl_sha256": "949a4ffb92e2e05c4b50fc4546c460984d9180291d5fbe2795be747fc4b88b59"
+   "stl_sha256": "6cd0fc7a2cf36806f0f947f8bc7eab64a6c0c4322728f76cc6d27ef0d84b1fe7"
   },
   "key_hood": {
    "quantity": 1,
    "stl": "../release/stl/key_hood.stl",
-   "stl_sha256": "dcbbeed911b13ce8a8722df40a0f0e2d969ee7c14ace062de59584fc8a8f6fd6"
+   "stl_sha256": "c4f0dd17a645d816c5717e87f071e3898052e1faeb5df1b8c3821bf6d495d260"
   },
   "roller": {
    "quantity": 1,

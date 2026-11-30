@@ -422,6 +422,12 @@ def verdict(rep: dict) -> dict:
                 status="DIGITAL CHECKS PASS (physical gates pending)" if ok else "BLOCKED")
 
 
+def _arm_text(case: dict) -> str:
+    """The crank arm's direction in a hood-seat case (only an axial knob force depends on it)."""
+    arm = case.get("worst_arm_deg")
+    return "-" if arm is None else f"{arm:.0f}"
+
+
 def results_markdown(rep: dict) -> str:
     v, sw, m, e = rep["verdict"], rep["sweep"], rep["mesh"], rep["envelope"]
     mt, bc, sf, stx = rep["mesh_tolerance"], rep["bearer"], rep["surfaces"], rep["statics"]
@@ -480,8 +486,10 @@ def results_markdown(rep: dict) -> str:
     rf = mt.get("refinement", {})
     if rf.get("phases"):
         p = rf["phases"]
-        L += ["", f"Direction refinement: sampled worst direction {rf['free']['sampled_worst_deg']:.0f} deg "
-              f"(free float) and {rf['out']['sampled_worst_deg']:.0f} deg (outward float); "
+        cen = {f: ", ".join(f"{a:.0f}" for a in rf[f].get("centres_deg", [rf[f]["sampled_worst_deg"]]))
+               for f in ("free", "out")}
+        L += ["", f"Direction refinement: every 5 deg over +-15 deg round the sampled directions with "
+              f"the least play, {cen['free']} deg (free float) and {cen['out']} deg (outward float); "
               f"{len(rf['added'])} mixes added.  The case with the least play, {p['case']}, re-run at "
               f"{p['n_phase']} mesh phases: min play {p['min_play_deg']:.3f} deg, interference "
               f"{p['max_interference_mm3']:.4f} mm^3, tip clearance {p['tip_clearance_mm']:.3f} mm."]
@@ -559,16 +567,17 @@ def results_markdown(rep: dict) -> str:
               "and the hood feels only the band. The hood and key are checked as rigid bodies with all six "
               "equilibrium equations each, every contact face as corner points with a friction pyramid, "
               "the band's normal force fixed at the preload (no gain from wedge jamming), and the knob "
-              f"force in {hs['n_directions']} directions (also along the crank). Friction is the same on "
+              f"force in {hs['n_directions']} directions (also along the crank; an axial force with its "
+              "couple about the crank arm, the arm in its worst direction). Friction is the same on "
               f"the key and the pads, over {hs['mu_range'][0]}-{hs['mu_range'][-1]}. Method: {hs['method']}.",
               "",
               "| mu | band force N | edge N | tail N | key bending MPa | self-locking x | stands at rest from mu "
-              "| knob limit N | (frictionless pads) N | worst direction (x, y, z) |",
-              "|---|---|---|---|---|---|---|---|---|---|"]
+              "| knob limit N | (frictionless pads) N | worst direction (x, y, z) | crank arm deg |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
         L += [f"| {m} | {c['key']['band_N']:.1f} | {c['key']['edge_N']:.1f} | {c['key']['tail_N']:.1f} | "
               f"{c['key']['bending_MPa']:.1f} | {c['key']['lock_factor']:.1f} | {c['rest_mu']:.3f} | "
               f"{c['knob_force_limit_N']:.2f} | {c['knob_force_limit_no_pad_friction_N']:.2f} | "
-              f"{', '.join(f'{v:+.2f}' for v in c['worst_direction'])} |"
+              f"{', '.join(f'{v:+.2f}' for v in c['worst_direction'])} | {_arm_text(c)} |"
               for m, c in hs["cases"].items()]
         L += ["", f"- required: {hs['required_N']:.2f} N on the knob ({hs['required_N'] / hs['cranking_force_N']:.0f} x "
               f"the largest cranking force, {hs['cranking_force_N']:.2f} N); the seat must stand at rest with "
@@ -577,10 +586,15 @@ def results_markdown(rep: dict) -> str:
               f"- service loads (bearer + tooth force at mu 0.3, aligned with the knob's): spigot "
               f"{hs['service_load_N']['spigot']:.2f} N, journal {hs['service_load_N']['journal']:.2f} N",
               f"- the key's stroke from its drawn (first touch) position to the clamp: "
-              f"{stk['travel_mm'][0]:.1f}-{stk['travel_mm'][1]:.1f} mm (estimate: bending and bearing "
-              f"compliance, E 2.5-3.5 GPa), {stk['scatter_mm']:.1f} mm more for 0.1 mm of print scatter; "
-              f"budget {stk['budget_mm']:.1f} mm; at the deepest the T-head's underside stays "
-              f"{stk['head_gap_at_deepest_mm']:.1f} mm above the roof"]
+              f"{stk['travel_mm'][0]:.1f}-{stk['travel_mm'][1]:.1f} mm over mu "
+              f"{hs['mu_range'][0]}-{hs['mu_range'][-1]} and E 2.5-3.5 GPa (estimate: the drawn gaps the "
+              "key closes first, bending and bearing compliance), "
+              f"+/-{stk['scatter_mm']:.1f} mm for 0.1 mm of print scatter: deepest {stk['deepest_mm']:.1f} mm "
+              f"against the {stk['budget_mm']:.1f} mm budget (the taper leaves the band at "
+              f"{stk['cover_mm']:.1f} mm, its start reaches the channel at {stk['channel_mm']:.1f} mm); the "
+              f"T-head's underside ends {stk['head_with_scatter_mm'][0]:.1f}-"
+              f"{stk['head_with_scatter_mm'][1]:.1f} mm above the roof, the pull hole's centre "
+              f"{stk['hole_with_scatter_mm'][0]:.1f}-{stk['hole_with_scatter_mm'][1]:.1f} mm"]
     L += ["", "## Collision sweep (full repeat cycle)", "",
           f"- {sw['n_poses']} poses at {sw['step_deg_crank']:.1f} deg of crank over "
           f"{rep['kinematics']['repeat_period_crank_turns']:.0f} crank turns (one rotor turn), the "

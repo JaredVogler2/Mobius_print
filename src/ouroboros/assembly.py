@@ -184,7 +184,7 @@ def build(phi: float = 0.0, cfg: Config = CFG, lag=None, explode: float = 0.0,
     add(PartInst("CAP-01", "crank_cap", HD @ F.trans(ex * np.array([0.0, 105.0, 0.0])),
                  "charcoal", group="base"))                  # hood: straight back
     kg = S.key_geom(cfg)
-    add(PartInst("HKY-01", "key_hood", F.trans([kg["x"], kg["y_r"], kg["z0"] + 70.0 * ex]),
+    add(PartInst("HKY-01", "key_hood", F.trans([kg["x"], kg["y_r"], kg["z_key"] + 70.0 * ex]),
                  "accent", group="base"))
     for k in range(len(cfg.roller.angles_deg)):
         th = S.roller_polar(k, cfg)

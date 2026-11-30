@@ -1,42 +1,81 @@
 {
+ "version": "0.4.4",
  "points_mm": {
   "spigot": {
-   "rear": 0.2088,
+   "rear": 0.2028,
    "front": -0.0,
-   "up": 0.2553,
-   "down": 0.1429,
-   "rear_up": 0.3281,
-   "rear_down": 0.202,
-   "out": 0.1614,
-   "in": 0.1553,
-   "out_of_mesh": 0.202,
-   "into_mesh": 0.033
+   "up": 0.2481,
+   "down": 0.1355,
+   "rear_up": 0.3187,
+   "rear_down": 0.1917,
+   "out": 0.1607,
+   "in": 0.155,
+   "out_of_mesh": 0.1917,
+   "into_mesh": 0.0321
   },
   "journal": {
-   "rear": 0.2086,
+   "rear": 0.2026,
    "front": -0.0,
-   "up": 0.2573,
-   "down": 0.0549,
-   "rear_up": 0.3294,
-   "rear_down": 0.0777,
-   "out": 0.1614,
-   "in": 0.1553,
-   "out_of_mesh": 0.0777,
-   "into_mesh": 0.0345
+   "up": 0.25,
+   "down": 0.0519,
+   "rear_up": 0.32,
+   "rear_down": 0.0734,
+   "out": 0.1607,
+   "in": 0.155,
+   "out_of_mesh": 0.0734,
+   "into_mesh": 0.0335
   },
   "roof_at_key": {
-   "rear": 0.3628,
-   "front": 0.011,
-   "up": 0.0848,
-   "down": 0.054,
-   "rear_up": 0.3165,
-   "rear_down": 0.1966,
-   "out": 0.2875,
-   "in": 0.2163,
-   "out_of_mesh": 0.1966,
-   "into_mesh": 0.0115
+   "rear": 0.3524,
+   "front": 0.0103,
+   "up": 0.0824,
+   "down": 0.0511,
+   "rear_up": 0.3075,
+   "rear_down": 0.191,
+   "out": 0.2796,
+   "in": 0.2128,
+   "out_of_mesh": 0.191,
+   "into_mesh": 0.0108
+  }
+ },
+ "points_mm_offsets_open": {
+  "spigot": {
+   "rear": 0.4075,
+   "front": 0.0283,
+   "up": 0.5093,
+   "down": 0.2366,
+   "rear_up": 0.6343,
+   "rear_down": 0.3146,
+   "out": 0.1617,
+   "in": 0.1614,
+   "out_of_mesh": 0.3146,
+   "into_mesh": 0.0859
+  },
+  "journal": {
+   "rear": 0.3877,
+   "front": 0.0283,
+   "up": 0.5132,
+   "down": 0.1361,
+   "rear_up": 0.6371,
+   "rear_down": 0.1725,
+   "out": 0.1617,
+   "in": 0.1614,
+   "out_of_mesh": 0.1725,
+   "into_mesh": 0.0888
+  },
+  "roof_at_key": {
+   "rear": 0.6953,
+   "front": 0.0558,
+   "up": 0.1693,
+   "down": 0.1353,
+   "rear_up": 0.6113,
+   "rear_down": 0.3721,
+   "out": 0.503,
+   "in": 0.3124,
+   "out_of_mesh": 0.3721,
+   "into_mesh": 0.0489
   }
  },
  "n_contacts": 68,
- "note": "no preload; rigid hood and key; key does not rise (self-locking); linear in small motions; drawn gaps"
+ "note": "no preload; rigid hood and key; the key does not rise (self-locking); linear in small motions; drawn gaps, the touching faces' 0.02 mm CAD offsets closed (points_mm) or open (points_mm_offsets_open)"
 }

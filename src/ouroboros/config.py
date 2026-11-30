@@ -250,6 +250,10 @@ class Crank:
     key_t: float = 5.45           # ... thickness (front to rear) above its taper (v0.4.3: the
                                   # taper runs 15.0 mm from a 4.2 mm tail: over the band for its whole stroke)
     key_taper: float = 1.0 / 12.0 # ... taper of its front face (self-locking: < mu 0.15)
+    key_fit: float = 0.0          # extra thickness of the printed key from its taper's start up
+                                  # (the tail is unchanged): +0.1 makes it stop 1.2 mm higher in
+                                  # the same hood and stand.  Set it to reprint a key whose head
+                                  # ends too low or too high (COMMISSIONING.md); 0 as designed
 
 
 @dataclass(frozen=True)
@@ -294,9 +298,9 @@ class Config:
     colors: Colors = field(default_factory=Colors)
     envelope_target: float = 195.0
     envelope_limit: float = 203.2
-    version: str = "0.4.3"
+    version: str = "0.4.4"
     # DIGITAL PROTOTYPE | PRINT-READY PROVISIONAL | PHYSICALLY VERIFIED (only after the owner's G5)
-    release_label: str = "DIGITAL PROTOTYPE"
+    release_label: str = "PRINT-READY PROVISIONAL"   # fifth independent review (v0.4.3)
 
     # ---- band ---------------------------------------------------------
     @property

@@ -1,4 +1,4 @@
-# Mechanism (v0.4.2)
+# Mechanism (v0.4.4)
 
 ## Parts and drive graph
 
@@ -130,41 +130,88 @@ corner on the crank axis:
 - **hood (CAP-01):** the wedge that fills the V from behind. Its cavities are level slots open
   to the front, so it slides in over the seated crank. It is the rear half of both bearings
   and the guard over the pinion.
-- **hood key (HKY-01):** a wedge, 4.8 × 4.5 mm, driven down through a slot in the hood into a
-  slot in the stand behind it. Its flat back bears on the stand just below the ramp; its front
-  face, tapered 1:12, bears on a 4 mm band of the hood just above the ramp. Driving it pushes
-  the hood forward into the V.
+- **hood key (HKY-01):** a wedge 4.8 mm wide along the crank, 5.45 mm thick and
+  71 mm long, driven down through a slot in the hood into a slot in the stand behind it.
+  From the bottom: a 4.2 mm tail, which runs 8 mm into a narrow channel in the stand
+  (0.10 mm clearance, `Fits.snug`); a 1:12 taper on its front face (15.0 mm long, starting
+  0.5 mm below the band), which bears on a 4 mm band of the hood just above the hood's
+  bottom face; the body; and a T-head, 8 mm front to back, with a Ø1.8 mm hole for a paper
+  clip just under it.
 
 **The hood is clamped.** It touches the jaws only at two **seat pads**: the spigot cheek, and
 the last 2 mm of the journal wall, beyond the key. Everywhere else it stands 0.5 mm off. The
-key sits between the pads, 1 mm of stand from the pinion tray, as close to the cheek as the
-crank's way in allows.
+pads themselves stand 0.3 mm off over the last 0.5 mm before the hood's rear face (its
+first printed layers, which spread) and under the roof (where the stand's jaw ends in a knife
+edge), so no pad bears on an edge that will not print true. The key sits between the pads,
+1 mm of stand from the pinion tray, as close to the cheek as the crank's way in allows. Along
+the crank the hood has 0.15 mm of play between its steps; the crank model lets it sit anywhere
+in it.
 
-How hard it clamps (`statics.key_wedge`, `statics.hood_seat`; a model with an assumed push):
+**The stand carries the key.** The band pushes the key rearwards 8.5 mm above the line where
+the key's back bears on the stand: the front edge of a level land 0.65 mm under the ramp's edge,
+a square corner with stand behind it (the ramp alone would leave a 45° knife edge there).
+12.0 mm below that line the tail bears forwards on the channel's front wall, 0.10 mm away at
+first touch. These two contacts in the stand take the key's whole moment, so the key never
+leans on the hood: it stands 1.5 mm off the hood's slot behind it, all the way up. The hood
+feels only the band's push and its friction.
 
-- The key is pushed home with about 3 kg (30 N, assumed). Friction on its faces takes most of
-  the push; the 1:12 taper turns the rest into the band force.
-- The band is 6.8 mm higher than the stand's edge behind the key, so the key tips back onto
-  the hood's slot at the roof, and about a sixth of the clamp returns to the hood there. The
-  hood's net clamp is 29–52 N for friction 0.4–0.2 (the same friction on the key and the pads).
-- The pads share it by the lever rule; each holds while its reaction stays inside the friction
-  cone of its 90° V. A bearing load reaches the hood only where it points out of the stand's
-  half of the bearing.
-- The pads hold up to 5.6 N on the knob in its worst direction, at friction 0.4 (required
-  4.0 N: ten times the largest cranking force, 0.40 N). Without friction at the pads it would
-  be 3.9 N.
-- The key self-locks with at least 4.8 times the friction it needs. Its bending stress is at
-  most 24 MPa (at friction 0.2, where the band force is largest), about half of PLA+'s
-  tensile strength along its layers. PLA creeps, so the key is pushed home again after a week.
-- A wedge takes up every clearance: even if creep relaxes the clamp, the hood cannot back out.
+How hard it clamps (`hoodkey.py`; a model with an assumed push and assumed friction):
 
-The key's head stands about 4 mm proud, with a hole for a paper clip to pull it.
+- The key is pushed home with about 3 kg (30 N, assumed). Friction on its three bearings
+  (band, land, channel) takes most of the push: the band force is 22–40 N for friction 0.4–0.2
+  (the same friction on the key and the pads). The clamp is proportional to the push, and PLA
+  relaxes under it: with half the preload the hood would hold about half the forces below,
+  roughly the required minimum.
+- Hood and key are two rigid bodies with all six equilibrium equations each. Every contact
+  face enters as its corner points, each with an eight-sided friction pyramid: both V faces of
+  each pad, the band, the land, the channel and the hood's axial steps (one at a time: two
+  faces with clearance between them cannot bear at once). The band force is fixed at the
+  preload; the weights, the bearing loads that reach the hood (outside the stand's 90° arc)
+  and a force on the knob in 62 directions are applied. A force along the crank acts at the
+  knob, 18 mm off the axis, so its couple goes to the two bearings; the crank arm is taken in
+  its worst direction (every 30°).
+- At rest they stand with friction of 0.022 or more (required: no more than 0.10): only the
+  wedge's own self-locking, no pad friction.
+- They hold 7.1 / 7.5 / 8.6 N on the knob in its weakest direction (rearwards, up and
+  tilted along the crank) at friction 0.4 / 0.3 / 0.2: 18–21 times the largest cranking force
+  (0.40 N; required ten times, 4.0 N). With frictionless pads, 4.1 N. Refined round the
+  weakest direction and crank arm (`scripts/knob_directions.py`) these limits are at most
+  5.8 % lower: 6.87 N at friction 0.4, 3.88 N with frictionless pads, just under the
+  requirement: in that one direction the pads' friction carries the last few percent.
+- The key self-locks with at least 8.3 times the friction it needs; its bending stress is at
+  most 24 MPa (at friction 0.2), about half of PLA+'s strength along its layers. Pulling
+  it out takes about 24–28 N (2.5–3 kg) on a paper clip through the hole, or a lever under
+  the head.
+- **Stroke** (an estimate, `hoodkey.key_stroke`). From first touch the key first closes the drawn
+  gaps: the band's and the back wall's 0.02 mm offsets, the pads' on their 45° faces, and its
+  tip-back about the land through the tail's channel clearance. Then it bends between the
+  land and the channel and each bearing yields a little (the band on the slot's bridge counted
+  as a yielding line); the slots and the key may print 0.1 mm off, which is 1.2 mm of travel.
+  Over friction 0.2–0.4 and E 2.5–3.5 GPa the key goes down 3.9–7.3 mm (±1.2 mm): at most
+  8.5 mm against its 9.5 mm budget. The taper leaves the band only after 10.5 mm and its
+  start reaches the channel after 10.0 mm. The head's underside then stands 5.2–8.6 mm
+  above the roof (4.0–9.8 mm with the print scatter), the pull hole's centre 2.7–8.5 mm.
+- **If the head ends too low or too high**, print another key with `crank.key_fit` +0.1 or
+  −0.1 mm: it is thicker or thinner from its taper's start up, the tail unchanged, so it stops
+  about 1.2 mm higher or lower in the same hood and stand.
+- PLA creeps, so the key is pushed home again after a week and after a month.
+- **Without preload** (the key resting at first touch; it self-locks, so it does not rise;
+  `scripts/hood_free_play.py`, rigid parts): the hood can move each crank bearing at most
+  0.32 mm (rearwards and up), 0.034 mm into the mesh and 0.16 mm along the crank before the key,
+  the relieved faces and the steps stop it. With the touching faces' 0.02 mm CAD offsets taken
+  as gaps the bound grows to 0.64 mm, 0.089 mm into the mesh. Either way the rotor rides the
+  pinion's bearer, so the mesh depth follows the pinion: the mesh check's `crank_up` extreme,
+  0.31 mm towards the ring, keeps 0.70° of play. An unclamped hood loosens the mesh but
+  cannot jam it, and a push on the knob beyond the limits above can move the hood only within
+  the same bounds. The 3 kg push takes this play out.
 
-Up to v0.4.1 the hood was held by one vertical pin with clearance, in an 11.5 mm blind hole:
-the hood settled down its ramp, turned up to about 1° on the pin, and the pin could tilt and
-carried a print flat. The third review found that, under the 0.05 mm envelope, this left the
-mesh only 0.03–0.11° of play. The key removes all of it: the crank now moves only inside its
-own bearings and hex fits.
+In v0.4.3 the stroke estimate left out the gaps the key closes first and used only the
+largest band force; the fifth review found 1.2 mm more travel and a head 2.0–7.6 mm above the
+roof, and that the documented remedy (`crank.key_t`) did not change the key where it bears
+(V1, V2). v0.4.4 gives the key 2 mm more stroke and the `key_fit` adjustment (D62). In v0.4.2
+the key's tail was free and its band 6.8 mm above the stand's edge, so the key leaned back on
+the hood at the roof; the hood then stood only by pad friction (fourth review, D60). Up to
+v0.4.1 the hood was held by one vertical pin with clearance and could turn about 1° on it.
 
 ## Tolerance extremes (what the analysis assumes)
 
@@ -173,13 +220,19 @@ own bearings and hex fits.
 - **Bodies and their small motions:** the hex shaft (three translations, tilt, yaw; its turn is
   the drive); the pinion on it, shifting and rocking inside its hex bore's 0.05 mm play; the
   sleeve, shifting and rocking in its own hex play and sliding along the shaft between the
-  pinion hub and the crank arm. The hood is clamped (above) and does not move.
+  pinion hub and the crank arm. The hood is clamped (above) but may sit anywhere within its
+  steps' play along the crank (±0.15 mm): a variable of every case, so every gap to the hood
+  moves with it.
 - **Constraints:** every gap under 1.2 mm between these bodies and what holds them, read from
   the meshes with faces sampled every 1.5 mm, must stay open; the hex plays are bounds of their
   own.
 - **What is extremised:** one motion of the pinion per case: its pitch point, a tilt, a yaw, a
   mix of tilt and yaw every 30°, the end float, a tilt and then the float, or the full float
-  and then a tilt or a mix: 34 cases.
+  and then a tilt or a mix: 34 cases. Round the two directions with the least play in each
+  family (free float, full outward float) the mixes are then taken every 5° over ±15°
+  (22 more; a vertex of the reachable tilt/yaw polygon lies within 15° of a sampled
+  direction), and the case with the least play of all is measured at nine mesh phases instead
+  of three.
 
 With the gaps as drawn:
 
@@ -189,24 +242,26 @@ With the gaps as drawn:
 | sideways (along the pitch line) | ±0.23 mm | as above |
 | tilt, spigot towards / away from the ring | ±1.21° | bearing ends, toe face, sleeve flange, hex plays |
 | yaw | ±1.21° | as above |
-| tilt and yaw mixed | up to 1.2° in any direction | as above |
+| tilt and yaw mixed | up to 1.25° in any direction | as above |
 | end float | −0.15 / +0.30 mm | toe face on the cheek / hub, sleeve flange, tower |
-| tilt, then float | ±0.85° | as above |
-| full float, then tilt | ±0.76° at +0.30 mm | as above; at −0.15 mm the toe face holds the pinion square |
+| tilt, then float | up to ±0.85° | as above |
+| full float, then tilt | up to ±0.86° at +0.30 mm | as above (the hood's axial play adds to it); at −0.15 mm the toe face holds the pinion square |
 | pinion rocking on the shaft | ≤ 0.35° | its hex bore |
 
 The exact mesh check (`analysis.mesh_tolerance_check`) re-solves every case with each
-clearance 0.05 mm *larger* than drawn (the extremes grow to ±1.75° of tilt or yaw and ±0.32 mm
+clearance 0.05 mm *larger* than drawn (the extremes grow to ±1.76° of tilt or yaw and ±0.32 mm
 up or down), rests the rotor on the bearer with both rollers back in their fits, centres the
-teeth in their backlash, and measures on the exact tooth solids:
+teeth in their backlash, and measures on the exact tooth solids (56 cases with the refinement):
 
 - interference, including a tip reaching the other gear's root land: none;
-- free play on both flanks: at least 0.231° of crank (comb_300);
+- free play on both flanks: at least 0.194° of crank (dir_305; nine phases at the
+  worst case: 0.194°); in the full-float family at least
+  0.269° (dir_315_out);
 - tip clearance: at least 0.22 mm;
 - overlap of the lip with the pinion: none;
 - the rim's gap to the notch: at least 0.39 mm.
 
-The surface zones of the contact pairs and the pinion's housing are checked at the same 34
+The surface zones of the contact pairs and the pinion's housing are checked at the 34
 envelope poses. Results are in `VALIDATION_RESULTS.md`.
 
 ## Bevel pair
@@ -249,9 +304,10 @@ not turn the sculpture upside down.
 
 **Band segments.** Each segment stands on the ring face on a 12 mm foot. Two small pads at
 the foot's joint end, inside and outside the tenon slot, rest on the face; a radial V rib
-(0.9 mm high, 45° flanks) at its far end sits in a V groove in the ring. The rest of the foot
-stands 0.15 mm off. The tusk key pulls the tenon down 0.7 mm beyond the pads, between pads and
-rib, so all three stay loaded (the rib takes about a tenth of the pull). The rib fixes the
+(45° flanks, reaching 0.75 mm into the groove) at its far end sits in a V groove in the ring.
+The rest of the foot stands 0.30 mm off, so the pads stand 0.28 mm proud of it: bumps on a
+face that is vertical in print, tall enough not to print flush. The tusk key pulls the tenon
+down 0.7 mm beyond the pads, between pads and rib, so all three stay loaded (the rib takes about a tenth of the pull). The rib fixes the
 segment along the ring and against turning about its tenon; pads and rib, 9.5 mm apart, fix its
 tilt. Its place is set positively, not by friction.
 
@@ -259,7 +315,8 @@ tilt. Its place is set positively, not by friction.
 - A rib printed 0.05 mm off at one end leaves ±0.28° of yaw; its seat printed 0.05 mm deeper or
   shallower tilts the segment ±0.30° about the pads.
 - A segment touches its neighbour only beyond 1.34° of yaw and 0.79° of tilt (worst cases), so the
-  1.0 mm joints stay open at twice either tolerance.
+  1.0 mm joints stay open at twice either tolerance, and at a seat error of up to
+  0.13 mm (the rig checks the joints with feeler gauges).
 
 The slot has 0.25 mm of tangential clearance on purpose: the seat, not the slot, locates the
 segment along the ring, and two fits doing the same job would fight. In v0.4.1 the key pulled
@@ -276,7 +333,9 @@ the rib; the pads at the joint end now take that pull.
 4. Sleeve and pinion on the hex shaft, cross pin pressed in. Bring the crank in level from
    behind and slide it **up the tower ramp, along the rotor axis** (forward and up at 45°,
    12 mm). The bearer meets the lip and lifts the rotor off the notch.
-5. Slide the hood in level from behind, drive the hood key down through it, press on the knob.
+5. Slide the hood in level from behind, push the hood key down through it with about 3 kg (its
+   head then stands 5.2–8.6 mm above the roof, 4.0–9.8 mm with print scatter), press on the
+   knob.
 
 Every step is walked on the meshes in `ouroboros validate`, with the rotor resting where it
 really would at each step (on the notch, then on the bearer). Negative controls are in the

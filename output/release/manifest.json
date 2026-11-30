@@ -1,13 +1,13 @@
 {
- "version": "0.4.3",
+ "version": "0.4.4",
  "units": "mm",
- "status": "DIGITAL PROTOTYPE (digital validation only; physical gates G2/G5 pending)",
+ "status": "PRINT-READY PROVISIONAL (digital validation only; physical gates G2/G5 pending)",
  "parts": {
   "stand": {
    "part": "stand",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 318343.53,
+   "volume_mm3": 318289.71,
    "print_bbox_mm": [
     172.045,
     172.06,
@@ -41,16 +41,16 @@
    ],
    "step": "step/stand.step",
    "stl": "stl/stand.stl",
-   "stl_sha256": "fb84a348aa6a313450c013ef94bced5be06ef1dd8ad4db8d84ffa2fb123f29e1",
-   "step_sha256": "73717b26655c47edb9142b0ff4cc4c2d6c1e02f46c785abcc7bd1df10f9dcc61",
+   "stl_sha256": "303a098660274714c8e92b2099644fcd56a4344dfd16a4a9fbf04eee9a9a45e6",
+   "step_sha256": "63abbcbd3598ecd846225683e3daf4b0f8eaefa1a41c424a52d9af7e5c467f2b",
    "mesh": {
     "triangles": 12300,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 318194.25399144244,
-    "volume_rel_err": 0.0004689254175224591,
+    "volume_mm3": 318140.43149375037,
+    "volume_rel_err": 0.0004690046104180731,
     "bbox_mm": [
      171.965,
      171.98,
@@ -64,7 +64,7 @@
    "spares": 0,
    "color": "charcoal",
    "material": "PLA+",
-   "mass_est_g": 197.37,
+   "mass_est_g": 197.34,
    "layer_mm": 0.2,
    "walls": 4,
    "infill_pct": 40,
@@ -77,7 +77,7 @@
    "part": "crank_cap",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 20682.28,
+   "volume_mm3": 20684.88,
    "print_bbox_mm": [
     27.773,
     59.052,
@@ -111,16 +111,16 @@
    ],
    "step": "step/crank_cap.step",
    "stl": "stl/crank_cap.stl",
-   "stl_sha256": "949a4ffb92e2e05c4b50fc4546c460984d9180291d5fbe2795be747fc4b88b59",
-   "step_sha256": "3d6d64791732afdc6f7344a551d5c19cb1d9971eecabfa194361a87939b5e59e",
+   "stl_sha256": "6cd0fc7a2cf36806f0f947f8bc7eab64a6c0c4322728f76cc6d27ef0d84b1fe7",
+   "step_sha256": "6e59afc6f6a74074aa6689a9bc89d1cf369aec3a8d5850abff48283584062099",
    "mesh": {
     "triangles": 1268,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 20684.790609631968,
-    "volume_rel_err": 0.00012133404445298296,
+    "volume_mm3": 20687.390659998568,
+    "volume_rel_err": 0.00012132122823476994,
     "bbox_mm": [
      27.769,
      59.021,
@@ -147,9 +147,9 @@
    "part": "key_hood",
    "valid_solid": true,
    "solids": 1,
-   "volume_mm3": 1683.66,
+   "volume_mm3": 1733.14,
    "print_bbox_mm": [
-    69.08,
+    71.43,
     8.0,
     4.801
    ],
@@ -158,7 +158,7 @@
      0.0,
      0.0,
      -1.0,
-     34.540125
+     35.715125
     ],
     [
      0.0,
@@ -181,22 +181,22 @@
    ],
    "step": "step/key_hood.step",
    "stl": "stl/key_hood.stl",
-   "stl_sha256": "dcbbeed911b13ce8a8722df40a0f0e2d969ee7c14ace062de59584fc8a8f6fd6",
-   "step_sha256": "ce83e2e1a45e2a244555e8336b349691c8404f02b182529267815c8c5ebc5992",
+   "stl_sha256": "c4f0dd17a645d816c5717e87f071e3898052e1faeb5df1b8c3821bf6d495d260",
+   "step_sha256": "e95d7ccc95285246a5aab787ca33143bee03c3cdb2fc36f517becf21328e630d",
    "mesh": {
     "triangles": 492,
     "watertight": true,
     "winding_consistent": true,
     "nonmanifold_edges": 0,
     "bodies": 1,
-    "volume_mm3": 1683.6682138670933,
-    "volume_rel_err": 4.371933796574219e-06,
+    "volume_mm3": 1733.1441890684916,
+    "volume_rel_err": 4.232819335936752e-06,
     "bbox_mm": [
-     69.08,
+     71.43,
      8.0,
      4.8
     ],
-    "bbox_abs_err": 0.0008056311548445549,
+    "bbox_abs_err": 0.0008056311548454431,
     "z_min": 0.0
    },
    "title": "Hood key (wedge)",
@@ -204,7 +204,7 @@
    "spares": 1,
    "color": "accent",
    "material": "PLA+",
-   "mass_est_g": 2.09,
+   "mass_est_g": 2.15,
    "layer_mm": 0.16,
    "walls": 4,
    "infill_pct": 100,
