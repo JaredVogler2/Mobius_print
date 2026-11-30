@@ -1,18 +1,19 @@
 # OUROBOROS — final report (stage 08)
 
-**Release label: PRINT-READY PROVISIONAL — version 0.4.4.** The fifth independent review found
-the label justified for v0.4.3 (snapshot `0e5e1eb`), with seven minor findings. v0.4.4 fixes
+**Release label: PRINT-READY PROVISIONAL — version 0.4.4 (sixth independent review, snapshot
+`e6bbac4`).** The fifth independent review found the label justified for v0.4.3 (snapshot
+`0e5e1eb`), with seven minor findings. v0.4.4 fixes
 them in the model and the CAD: the key's stroke estimate counts the gaps it closes first and
 every friction, the key has 2 mm more stroke and a `key_fit` adjustment, and the hood model
 includes the couple of an axial knob force. Its full validation passes every digital check
-(37 of 37, `VALIDATION_RESULTS.md`). The label carries over under the fifth review's stated
-conditions; a focused re-review checks the changes (last section). Every fit is still an
+(37 of 37, `VALIDATION_RESULTS.md`), and the sixth, focused review confirmed that the label
+carries over, with six minor findings (last section). Every fit is still an
 assumed value. **Never printed, never physically tested.**
 
 | Label | Meaning | Is this release there? |
 |---|---|---|
 | DIGITAL PROTOTYPE | CAD exists, mechanism proven on solids, not ready to print the full set | v0.3.0–v0.4.2 |
-| **PRINT-READY PROVISIONAL** | printable files, BOM, guides and digital evidence complete; every fit is an *assumed* value | **v0.4.3 (fifth review, snapshot `0e5e1eb`); v0.4.4 carried over** |
+| **PRINT-READY PROVISIONAL** | printable files, BOM, guides and digital evidence complete; every fit is an *assumed* value | **this release: v0.4.3 (fifth review) and v0.4.4 (sixth review, snapshot `e6bbac4`)** |
 | PHYSICALLY VERIFIED | a real printed assembly has run its full motion and the owner confirmed it | **no — nothing has been printed** |
 
 ## Start here (owner)
@@ -208,8 +209,8 @@ Single steps: `make build`, `make validate`, `make test-all`, `make render`.
 
 Stage 08 asks for a skeptical independent audit, fixes for every critical and major issue
 (or a blocked release), and a re-run after edits. It has been done for v0.3.0, v0.4.0, v0.4.1,
-v0.4.2 and v0.4.3, each time by a separate reviewer agent. Each worked on a read-only clone,
-reproduced
+v0.4.2 and v0.4.3, and as a focused re-review for v0.4.4, each time by a separate reviewer
+agent. Each worked on a read-only clone, reproduced
 the build, and ran its own exact OpenCascade and mesh checks rather than relying on the
 project's tests. The reports are in `docs/reviews/`.
 
@@ -488,33 +489,85 @@ New findings, all minor:
 | V7 | The refinement takes the mixes every 5° over ±15° round the two least-play sampled directions of each float family | 22 refined cases; least play 0.194° (dir_305); full-float family 0.269° (dir_315_out) |
 
 v0.4.4's full validation (`VALIDATION_RESULTS.md`): **DIGITAL CHECKS PASS** (37 of 37 checks,
-175 minutes in 2 runs of the same code).
+175 minutes in 2 runs of the same code). The complete test suite passes on the same code
+(`pytest --runslow`: 111 passed, 74 minutes).
+
+### Sixth review (v0.4.4, snapshot `e6bbac4`): PRINT-READY PROVISIONAL carries over
+
+> "PRINT-READY PROVISIONAL carries over to v0.4.4. … No finding is CRITICAL or MAJOR in my
+> judgement." (`reviews/REVIEW_v0.4.4.md`)
+
+The reviewer worked on a read-only clone:
+- rebuilt the release byte for byte (83 of 83 manifest hashes, 99 of 99 tracked output
+  files);
+- ran the fast suite (105 passed, 6 skipped);
+- matched the checkpoint fingerprint to `validation.json`, and recomputed `hood_seat` and the
+  refined mesh case `dir_315_out` without the checkpoint, with no differences.
+
+**V2–V7 closed** on the reviewer's own evidence:
+- `key_fit` thickens the printed key from its taper up and nowhere else, and moves its final
+  position 1.2 mm per 0.1 mm;
+- the axial couple has the right sign and size;
+- a 3-D search over direction and crank arm finds the same weakest combination (6.865 N
+  against the project's 6.866 N; frictionless pads 3.871 N);
+- the open-offset free-play figure is conservative against an all-faces mesh model;
+- every report is versioned;
+- the full-float family's least play (0.269°) is in the gate, and the one vertex region the
+  gate skips gives the same 0.269°.
+
+**V1 improved, not finished.**
+
+New findings, all minor:
+
+| ID | Finding (short) | Checked by the author |
+|---|---|---|
+| W1 | Under the preload at low friction the key bends far enough to lean back on the hood's slot at the roof (1.6–2.9 mm of travel there against 1.47 mm of room). D60's "the key never leans on the hood" holds only unloaded. The hood then takes up to 2.4–3.0 N at its top edge, about 30 % of the key's moment. With that load the weakest knob limit is 6.79 N (required 4.03 N), and the hood still stands at rest with friction ≤ 0.03. Present since v0.4.3 | **Confirmed** by a hand estimate: at μ 0.2 (40 N on the band, E 2.5 GPa) the key's slope at the band (0.038 rad) and its tip-back through the tail's clearance (0.008 rad) move its back about 1.7 mm at the roof; at μ 0.4 about 1.1 mm, no contact |
+| W2 | `key_stroke` takes the lever at the final depth but the band force at first touch. At the final depth the same push gives 10–17 % more band force, and a 0.02·a/L gap term is missing. For a freely bending key the deepest stroke reaches 9.5–9.7 mm against the 9.5 mm budget, and the head drops to about 2.8 mm. With W1's roof contact the deepest stroke is 7.1 mm. Head and pull hole stay above the roof, and the taper on the band, in every case | agreed (`key_push` uses the first-touch tail lever); not re-run |
+| W3 | ASSEMBLY and COMMISSIONING gave the head's friction dependence backwards | **Confirmed**: low friction gives more band force, more travel and a lower head; corrected |
+| W4 | The deeper channel reaches into the corbel's underside, leaving 1.0 mm of floor at one corner; the floor carries nothing | agreed; no action |
+| W5 | `key_fit` is not carried through `hoodkey`: `contacts` and `_loads` use the default key's tip, and `key_stroke` uses the default head, cover and channel figures | **Confirmed** in the code |
+| W6 | The 0.5 kg knob check was called the weakest direction. The model's weakest also pulls 16–23° outwards along the crank, with the crank arm pointing forwards and down | agreed; wording corrected |
+
 
 ### Label decision
 
-**PRINT-READY PROVISIONAL (v0.4.4).** The fifth review granted the label to v0.4.3 at
-`0e5e1eb` and named what would take it back: a corrected model in which the hood holds less
-than 4 N with friction, or in which the head, the pull hole or the end of the taper reaches the
-roof or the band within the expected stroke; a stale or irreproducible evidence set; or rig
-results that contradict the models. v0.4.4's corrected models keep every one of those margins
-(above), and its evidence is regenerated from the committed code. A focused independent
-re-review of the v0.4.4 changes follows; its verdict is recorded here.
+**PRINT-READY PROVISIONAL (v0.4.4, sixth review, snapshot `e6bbac4`).** The printable files,
+BOM, guides and digital evidence are complete; every fit is an assumed value; nothing has been
+printed. Two independent reviews in a row found the label justified: the fifth for v0.4.3, the
+sixth (focused) for v0.4.4. None of the conditions the fifth review named for taking the label
+back is met.
 
 **Print the coupons first** (`calibration/`). Their measurements set the real clearances, and
-every later step uses them. Then the sector rig, whose key test is now a pass/fail check, then
-the full set.
+every later step uses them. Then the sector rig, then the full set.
+
+**The hood key's head height on the rig is a reading, not a pass/fail figure,** until the key's
+bending under the preload is settled (W1, W2). The models expect about 3–10 mm. Below 3 mm,
+reprint the key with `crank.key_fit` +0.1; above 10 mm, with −0.1. The pass/fail checks on the
+key are:
+- the pull hole above the roof;
+- the hood not moving under 0.5 kg;
+- the key pulling out and going back.
+
+W3 and W6 are corrected in this release.
+
+**Open for the regeneration with the coupons' fits**, which needs a full validation anyway:
+- W1: decide whether the key may lean on the hood at the roof, and model the contact or give
+  the key room;
+- W2: take the band force at the final depth inside the stroke estimate, add the missing gap
+  term, and derive the head band from the result;
+- W5: carry `key_fit` through `hoodkey`;
+- the 0.7 mm length of the band segments' seat pads (fifth review).
 
 **What PHYSICALLY VERIFIED needs:**
 - the coupons measured and `config.Fits` updated;
 - the sector rig passing its checks: the drive both ways, the rotor on the bearer, the key's
-  head height inside its band, the key pulled and refitted, the hood still under 0.5 kg in the
-  weak direction, and the segment seat and joints;
+  head reading recorded, the key pulled and refitted, the hood still under 0.5 kg, and the
+  segment seat and joints;
 - the full build commissioned per `COMMISSIONING.md`.
 
 ## Version
 
-`0.4.4`, label PRINT-READY PROVISIONAL (granted to v0.4.3 by the fifth independent review,
-carried over under its conditions; focused re-review of v0.4.4 pending). No version tag has been
-pushed; tagging is left to the owner. The label changes to PHYSICALLY VERIFIED only when the
-owner confirms gate G5 (`COMMISSIONING.md`). Until then no document here claims a successful
-print.
+`0.4.4`, label PRINT-READY PROVISIONAL (granted by the fifth independent review, confirmed for
+v0.4.4 by the sixth, snapshot `e6bbac4`). No version tag has been pushed; tagging is left to the
+owner. The label changes to PHYSICALLY VERIFIED only when the owner confirms gate G5
+(`COMMISSIONING.md`). Until then no document here claims a successful print.

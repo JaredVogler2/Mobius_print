@@ -48,19 +48,21 @@ rollers, and step 6 checks seating.
     flash.
 - **Hood key** (step 3). Push the key down with about 3 kg (feel it on a kitchen scale first;
   press with a screwdriver handle if your thumb hurts). Pass criteria:
-  - its head's underside ends 4–10 mm above the roof (the model gives 5.2–8.6 mm as drawn,
-    more with low friction and less with high; the wider range allows for print scatter),
-    with the pull hole above the roof; record the figure;
+  - its head's underside stays above the roof with the pull hole clear of it; record how far
+    (the models expect about 3–10 mm: lower with low friction, higher with high; print scatter
+    and the key's bending under the preload widen it, sixth review W1/W2). The reading chooses
+    a reprint (below), it is not a pass/fail figure;
   - the hood does not move when you push it gently towards the rear at each end, or the knob
-    sideways, up and down, and towards the rear and up with about 0.5 kg (the weakest
-    direction);
+    sideways, up and down, and towards the rear and up, a little outwards along the crank,
+    with about 0.5 kg, 1.2 times the required force (the model's weakest direction has the crank
+    arm pointing forwards and down);
   - the key comes out with a straight pull on a paper clip through its hole (model about
     2.5–2.9 kg), or levered under its head, and goes back.
   The model assumes the 3 kg push and a friction coefficient between 0.2 and 0.4: the band then
   presses the hood with 22–40 N, and hood and key hold 7.1–8.6 N on the knob in their weakest
   direction (`VALIDATION_RESULTS.md`, "Hood key and hood seat"); cranking takes about
   0.4 N. The clamp is proportional to the push. If the hood moves, push the key further.
-  If the head ends lower than 4 mm, print a key with `crank.key_fit` +0.1 (thicker from its
+  If the head ends lower than 3 mm, print a key with `crank.key_fit` +0.1 (thicker from its
   taper up; it stops about 1.2 mm higher); if higher than 10 mm, one with −0.1. Push it home
   again after a week and after a month (PLA creep).
 - **Rim and catcher** (step 3). The rim should clear the V groove on the bottom post by about
